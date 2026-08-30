@@ -1,0 +1,52 @@
+import {
+  CreateDepartmentInput,
+  Department,
+  UpdateDepartmentInput,
+} from "@/interface/department";
+import { apiClient } from "./client";
+import { PaginatedDataRes } from "@/interface/http";
+const PATH = "/departments";
+export async function fetchDepartments(): Promise<Department[]> {
+  const { data } = await apiClient.get(`${PATH}`);
+  return data.data;
+}
+export async function getPaginatedDepartments(
+  params: any,
+): Promise<PaginatedDataRes<Department>> {
+  const data = await apiClient.get(
+    `${PATH}?page=${params.page}&limit=${params.limit}`,
+  );
+  return data.data;
+}
+export async function getDepartment(id: string): Promise<Department> {
+  const { data } = await apiClient.get(`${PATH}/${id}`);
+  return data.data;
+}
+
+export async function createDepartment(
+  input: CreateDepartmentInput,
+): Promise<Department> {
+  const { data } = await apiClient.post(`${PATH}`, input);
+  return data.data;
+}
+
+export async function updateDepartment(
+  id: string,
+  input: UpdateDepartmentInput,
+): Promise<Department> {
+  const { data } = await apiClient.patch(`${PATH}/${id}`, input);
+  return data.data;
+}
+
+export async function deactivateDepartment(id: string): Promise<void> {
+  await apiClient.patch(`${PATH}/${id}`, { status: "INACTIVE" });
+}
+
+export const DepartmentApi = {
+  updateDepartment,
+  createDepartment,
+  fetchDepartments,
+  deactivateDepartment,
+  getPaginatedDepartments,
+  getDepartment,
+};

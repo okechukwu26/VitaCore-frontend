@@ -1,0 +1,171 @@
+import { useCallback, useMemo, useState } from "react";
+import { Building2, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useGetPaginatedDepartment } from "@/hooks/query/department";
+import { useGetAllLocations } from "@/hooks/query/location";
+import { Department } from "@/interface/department";
+import { DepartmentCard } from "./departmentCard";
+import { DepartmentFormDialog } from "./departformDialog";
+
+export function DepartmentsSection() {
+  const { data, isLoading, isError, refetch } = useGetPaginatedDepartment();
+  const { data: locations } = useGetAllLocations();
+  const departments = data?.result;
+  // const deactivateMutation = useUpdateLocation();
+
+  const [locationFilter, setLocationFilter] = useState("all");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingDepartment, setEditingDepartment] = useState<Department | null>(
+    null,
+  );
+  const [pendingDeactivation, setPendingDeactivation] =
+    useState<Department | null>(null);
+
+  const filteredDepartments = useMemo(() => {
+    if (!departments) return [];
+    if (locationFilter === "all") return departments;
+    if (locationFilter === "none")
+      return departments.filter((d) => !d.locationId);
+    return departments.filter((d) => d.locationId === locationFilter);
+  }, [departments, locationFilter]);
+
+  const handleAddClick = useCallback(() => {
+    setEditingDepartment(null);
+    setFormOpen(true);
+  }, []);
+
+  const handleEditClick = useCallback((department: Department) => {
+    setEditingDepartment(department);
+    setFormOpen(true);
+  }, []);
+
+  // const handleConfirmDeactivate = useCallback(() => {
+  //   if (!pendingDeactivation) return;
+  //   deactivateMutation.mutate(pendingDeactivation.id, {
+  //     onSettled: () => setPendingDeactivation(null),
+  //   });
+  // }, [pendingDeactivation, deactivateMutation]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {filteredDepartments.length} departments
+          </p>
+          <Select value={locationFilter} onValueChange={setLocationFilter}>
+            <SelectTrigger className="h-7 w-[180px] text-xs">
+              <SelectValue placeholder="Filter by location" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All locations</SelectItem>
+              <SelectItem value="none">Tenant-wide only</SelectItem>
+              {locations?.map((loc) => (
+                <SelectItem key={loc.id} value={loc.id}>
+                  {loc.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          size="sm"
+          className="rounded-xl text-xs"
+          onClick={handleAddClick}
+        >
+          <Plus className="size-3.5 mr-1.5" />
+          Add Department
+        </Button>
+      </div>
+
+      {isLoading && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-36 rounded-xl" />
+          ))}
+        </div>
+      )}
+
+      {isError && !isLoading && (
+        <div className="flex flex-col items-center gap-3 py-10 text-center">
+          <p className="text-sm text-muted-foreground">
+            Couldn't load departments.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {!isLoading && !isError && filteredDepartments.length === 0 && (
+        <div className="flex flex-col items-center gap-2 py-10 text-center">
+          <Building2 className="size-6 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            No departments match this filter.
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !isError && filteredDepartments.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredDepartments.map((department) => (
+            <DepartmentCard
+              key={department.id}
+              department={department}
+              onEdit={handleEditClick}
+              onDeactivate={setPendingDeactivation}
+            />
+          ))}
+        </div>
+      )}
+
+      <DepartmentFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        department={editingDepartment}
+      />
+
+      <AlertDialog
+        open={Boolean(pendingDeactivation)}
+        onOpenChange={(open) => !open && setPendingDeactivation(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Deactivate {pendingDeactivation?.name}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Staff currently assigned to this department will keep their
+              assignment, but it won't be selectable for new assignments until
+              reactivated.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            {/* <AlertDialogAction onClick={handleConfirmDeactivate}>
+              Deactivate
+            </AlertDialogAction> */}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

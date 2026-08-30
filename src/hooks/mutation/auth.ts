@@ -1,0 +1,143 @@
+"use client";
+
+import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import {
+  AuthApi,
+  type IdentifyUserResult,
+  type LoginResult,
+  type PatientLoginResult,
+  type PatientRegisterInput,
+  type PatientRegisterResult,
+  type SignupTenantResult,
+} from "@/lib/api/auth";
+import { getApiErrorMessage } from "@/lib/api/client";
+import { useAuthStore } from "@/stores/auth-store";
+
+export const authMutationKeys = {
+  identify: ["auth", "identify"] as const,
+  login: ["auth", "login"] as const,
+  signup: ["tenant", "signup"] as const,
+  patientRegister: ["patient-auth", "register"] as const,
+  patientLogin: ["patient-auth", "login"] as const,
+};
+
+export function useIdentifyUserMutation(
+  options?: UseMutationOptions<IdentifyUserResult, Error, { email: string; password: string }>
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.identify,
+    mutationFn: AuthApi.identifyUser,
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Failed to verify credentials"));
+    },
+    ...options,
+  });
+}
+
+export function useLoginUserMutation(
+  options?: UseMutationOptions<
+    LoginResult,
+    Error,
+    { tenantId: string; email: string; password: string }
+  >
+) {
+  const setSession = useAuthStore((state) => state.setSession);
+
+  return useMutation({
+    mutationKey: authMutationKeys.login,
+    mutationFn: AuthApi.loginUser,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      setSession(data);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Login failed. Please check your credentials."));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+
+export function useSignupTenantMutation(
+  options?: UseMutationOptions<
+    SignupTenantResult,
+    Error,
+    {
+      tenantName: string;
+      ownerFirstName: string;
+      ownerLastName: string;
+      ownerEmail: string;
+      ownerPassword: string;
+      currency?: string;
+      country?: string;
+      timezone?: string;
+    }
+  >
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.signup,
+    mutationFn: AuthApi.signupTenant,
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Organization registration failed."));
+    },
+    ...options,
+  });
+}
+
+export function useRegisterPatientMutation(
+  options?: UseMutationOptions<PatientRegisterResult, Error, PatientRegisterInput>
+) {
+  const setPatientSession = useAuthStore((state) => state.setPatientSession);
+
+  return useMutation({
+    mutationKey: authMutationKeys.patientRegister,
+    mutationFn: AuthApi.registerPatient,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      setPatientSession(data);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Patient registration failed."));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+
+export function useLoginPatientMutation(
+  options?: UseMutationOptions<
+    PatientLoginResult,
+    Error,
+    { tenantId: string; email: string; password: string }
+  >
+) {
+  const setPatientSession = useAuthStore((state) => state.setPatientSession);
+
+  return useMutation({
+    mutationKey: authMutationKeys.patientLogin,
+    mutationFn: AuthApi.loginPatient,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      setPatientSession(data);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Patient sign-in failed. Please check credentials."));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
