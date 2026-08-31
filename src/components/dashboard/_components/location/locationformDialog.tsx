@@ -34,7 +34,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Location, LocationType } from "@/interface/location";
+import { Location, LocationImage, LocationType } from "@/interface/location";
 import {
   useCitiesByState,
   useCountries,
@@ -42,6 +42,7 @@ import {
 } from "@/hooks/query/geography-query";
 import {
   useCreateLocation,
+  useDeleteLocationImages,
   useUpdateLocation,
 } from "@/hooks/mutation/location";
 
@@ -82,7 +83,6 @@ interface FormState {
   postalCode: string;
   phone: string;
   email: string;
-
   countryId: string;
   stateId: string;
   cityId: string;
@@ -122,23 +122,34 @@ export function LocationFormDialog({
   const [error, setError] = useState<string | null>(null);
   const [cityPopoverOpen, setCityPopoverOpen] = useState(false);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [existingImages, setExistingImages] = useState<LocationImage[]>([]);
   const [primaryIndex, setPrimaryIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: countries, isLoading: countriesLoading } = useCountries();
-  const { data: states, isLoading: statesLoading } = useStatesByCountry(
-    form.countryId || undefined,
-  );
-  const { data: cities, isLoading: citiesLoading } = useCitiesByState(
-    form.stateId || undefined,
-  );
+  const {
+    data: states,
+    isLoading: statesLoading,
+    refetch: stateRefetch,
+  } = useStatesByCountry(form.countryId || undefined);
+  const {
+    data: cities,
+    isLoading: citiesLoading,
+    refetch: cityRefetch,
+  } = useCitiesByState(form.stateId || undefined);
 
   const createMutation = useCreateLocation({
     onSuccess: () => onOpenChange(false),
   });
   const updateMutation = useUpdateLocation({
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      cityRefetch();
+      stateRefetch();
+
+      onOpenChange(false);
+    },
   });
+  const deleteImageMutation = useDeleteLocationImages();
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   useEffect(() => {
@@ -146,6 +157,7 @@ export function LocationFormDialog({
     setError(null);
     setPendingImages([]);
     setPrimaryIndex(0);
+    setExistingImages(location?.locationImages ?? []);
     setForm(
       location
         ? {
@@ -206,12 +218,14 @@ export function LocationFormDialog({
     return form.cityName;
   }, [form.cityId, form.cityName, cities]);
 
+  const totalImageCount = existingImages.length + pendingImages.length;
+
   const handleFilesSelected = (fileList: FileList | null) => {
     if (!fileList) return;
     const incoming = Array.from(fileList).filter((f) =>
       f.type.startsWith("image/"),
     );
-    const room = MAX_IMAGES - pendingImages.length;
+    const room = MAX_IMAGES - totalImageCount;
 
     if (incoming.length > room) {
       setError(`You can only attach up to ${MAX_IMAGES} photos.`);
@@ -225,13 +239,28 @@ export function LocationFormDialog({
     setPendingImages((prev) => [...prev, ...newImages]);
   };
 
-  const removeImage = (index: number) => {
+  const removePendingImage = (index: number) => {
     setPendingImages((prev) => {
       URL.revokeObjectURL(prev[index].previewUrl);
       return prev.filter((_, i) => i !== index);
     });
     if (primaryIndex === index) setPrimaryIndex(0);
     else if (primaryIndex > index) setPrimaryIndex((p) => p - 1);
+  };
+
+  const removeExistingImage = (image: LocationImage) => {
+    if (!location) return;
+    setExistingImages((prev) => prev.filter((img) => img.id !== image.id));
+    deleteImageMutation.mutate(
+      { locationId: location.id, imageId: image.id },
+      {
+        onError: () => {
+          // Put it back if the backend delete failed.
+          setExistingImages((prev) => [...prev, image]);
+          setError("Couldn't remove that photo. Try again.");
+        },
+      },
+    );
   };
 
   const buildFormData = (): FormData => {
@@ -255,8 +284,9 @@ export function LocationFormDialog({
     if (form.phone.trim()) fd.append("phone", form.phone.trim());
     if (form.email.trim()) fd.append("email", form.email.trim());
 
-    // Primary image goes first — the backend has no separate isPrimary
-    // flag per file, so array order is the only signal it gets.
+    // Primary only matters among *new* uploads when there are no existing
+    // images left to hold that role — the backend keeps whichever existing
+    // image is already primary otherwise.
     const orderedFiles = pendingImages.length
       ? [
           pendingImages[primaryIndex].file,
@@ -284,7 +314,7 @@ export function LocationFormDialog({
       setError("Country is required.");
       return;
     }
-    if (pendingImages.length > MAX_IMAGES) {
+    if (totalImageCount > MAX_IMAGES) {
       setError(`You can only attach up to ${MAX_IMAGES} photos.`);
       return;
     }
@@ -293,7 +323,7 @@ export function LocationFormDialog({
     const formData = buildFormData();
 
     if (isEdit && location) {
-      // updateMutation.mutate({ id: location.id, input: formData });
+      updateMutation.mutate({ id: location.id, input: formData });
     } else {
       createMutation.mutate(formData);
     }
@@ -571,7 +601,7 @@ export function LocationFormDialog({
             <div className="flex items-center justify-between">
               <SectionHeading>Photos</SectionHeading>
               <span className="text-xs text-muted-foreground">
-                {pendingImages.length}/{MAX_IMAGES}
+                {totalImageCount}/{MAX_IMAGES}
               </span>
             </div>
 
@@ -588,10 +618,37 @@ export function LocationFormDialog({
             />
 
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              {existingImages.map((image) => (
+                <div
+                  key={image.id}
+                  className="relative aspect-square overflow-hidden rounded-lg border"
+                >
+                  <img
+                    src={image.url}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeExistingImage(image)}
+                    aria-label="Remove photo"
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                  {image.isPrimary && (
+                    <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-medium text-amber-950">
+                      <Star className="h-2.5 w-2.5" fill="currentColor" />
+                      Primary
+                    </span>
+                  )}
+                </div>
+              ))}
+
               {pendingImages.map((img, index) => (
                 <div
                   key={img.previewUrl}
-                  className="group relative aspect-square overflow-hidden rounded-lg border"
+                  className="relative aspect-square overflow-hidden rounded-lg border"
                 >
                   <img
                     src={img.previewUrl}
@@ -600,31 +657,34 @@ export function LocationFormDialog({
                   />
                   <button
                     type="button"
-                    onClick={() => removeImage(index)}
-                    className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                    onClick={() => removePendingImage(index)}
+                    aria-label="Remove photo"
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-3 w-3" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setPrimaryIndex(index)}
-                    className={cn(
-                      "absolute bottom-1 left-1 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium transition-colors",
-                      primaryIndex === index
-                        ? "bg-amber-400 text-amber-950"
-                        : "bg-black/50 text-white opacity-0 group-hover:opacity-100",
-                    )}
-                  >
-                    <Star
-                      className="h-2.5 w-2.5"
-                      fill={primaryIndex === index ? "currentColor" : "none"}
-                    />
-                    {primaryIndex === index ? "Primary" : "Set primary"}
-                  </button>
+                  {existingImages.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setPrimaryIndex(index)}
+                      className={cn(
+                        "absolute bottom-1 left-1 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium transition-colors",
+                        primaryIndex === index
+                          ? "bg-amber-400 text-amber-950"
+                          : "bg-black/50 text-white",
+                      )}
+                    >
+                      <Star
+                        className="h-2.5 w-2.5"
+                        fill={primaryIndex === index ? "currentColor" : "none"}
+                      />
+                      {primaryIndex === index ? "Primary" : "Set primary"}
+                    </button>
+                  )}
                 </div>
               ))}
 
-              {pendingImages.length < MAX_IMAGES && (
+              {totalImageCount < MAX_IMAGES && (
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}

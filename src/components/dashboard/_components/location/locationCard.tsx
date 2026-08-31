@@ -9,13 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Location } from "@/interface/location";
+import { Location, LocationStatus } from "@/interface/location";
 import { formatLocationPlace } from "./extractLocation";
 
 interface LocationCardProps {
   location: Location;
   onEdit: (location: Location) => void;
-  onDeactivate: (location: Location) => void;
+  onDeactivate: (location: Location, status: LocationStatus) => void;
 }
 
 function LocationCardImpl({
@@ -60,10 +60,18 @@ function LocationCardImpl({
               </DropdownMenuItem>
               {location.status === "ACTIVE" && (
                 <DropdownMenuItem
-                  onClick={() => onDeactivate(location)}
+                  onClick={() => onDeactivate(location, "ARCHIVED")}
                   className="text-rose-600 dark:text-rose-400"
                 >
                   Deactivate
+                </DropdownMenuItem>
+              )}
+              {location.status !== "ACTIVE" && (
+                <DropdownMenuItem
+                  onClick={() => onDeactivate(location, "ACTIVE")}
+                  className="text-emerald-600 focus:text-emerald-600"
+                >
+                  Activate
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

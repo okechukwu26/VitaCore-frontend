@@ -17,19 +17,35 @@ import { LocationCard } from "./locationCard";
 import { LocationTable } from "./locationTable";
 import { LocationPagination } from "./locationPagination";
 import { LocationFormDialog } from "./locationformDialog";
-import { useGetPaginatedLocation } from "@/hooks/query/location";
+import {
+  useGetLocationStats,
+  useGetPaginatedLocation,
+} from "@/hooks/query/location";
 
-import { Location } from "@/interface/location";
-import { useDeactivateLocation } from "@/hooks/mutation/location";
+import { Location, LocationStatus } from "@/interface/location";
+import { useUpdateLocationStatus } from "@/hooks/mutation/location";
 import { useState } from "react";
 import { CustomPagination } from "@/components/ui/custom-pagination";
 import { FilterBar, FilterFieldConfig } from "@/components/ui/filter-bar";
 import { SearchBar } from "@/components/ui/search-bar";
+import { cn } from "@/lib/utils";
 
 export function LocationsSection() {
   const { data, isLoading, isError, refetch, query, updateQuery } =
     useGetPaginatedLocation();
-  const deactivateMutation = useDeactivateLocation();
+  const [status, setStatus] = useState<LocationStatus | null>(null);
+  const updateLocationStatus = useUpdateLocationStatus(status!);
+
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    refetch: statRefetch,
+  } = useGetLocationStats();
+  const locationStat = stats as {
+    active: number;
+    inActive: number;
+  };
+
   const filterFields: FilterFieldConfig[] = useMemo(
     () => [
       {
@@ -57,6 +73,14 @@ export function LocationsSection() {
     ],
     [],
   );
+  const activeFilter = query.status ?? "ACTIVE";
+
+  const handleStatToggle = useCallback(
+    (status: "ACTIVE" | "INACTIVE") => {
+      updateQuery({ status, page: 1 });
+    },
+    [updateQuery],
+  );
 
   const locations = data?.data?.result;
   const total = data?.data?.total ?? 0;
@@ -79,14 +103,24 @@ export function LocationsSection() {
 
   const handleConfirmDeactivate = useCallback(() => {
     if (!pendingDeactivation) return;
-    deactivateMutation.mutate(pendingDeactivation.id, {
-      onSettled: () => setPendingDeactivation(null),
+    updateLocationStatus.mutate(pendingDeactivation.id, {
+      onSettled: () => {
+        statRefetch();
+        setPendingDeactivation(null);
+      },
     });
-  }, [pendingDeactivation, deactivateMutation]);
+  }, [pendingDeactivation, updateLocationStatus]);
 
   const handlePageChange = useCallback(
     (page: number) => updateQuery({ page }),
     [updateQuery],
+  );
+  const handleUpdateStatus = useCallback(
+    (location: Location, status: LocationStatus) => {
+      setPendingDeactivation(location);
+      setStatus(status);
+    },
+    [setStatus],
   );
 
   return (
@@ -102,12 +136,54 @@ export function LocationsSection() {
           fields={filterFields}
           values={{ status: query.status, sortOrder: query.sortOrder }}
           onChange={(key, value) =>
-            updateQuery({ [key]: value, page: 1 } as any)
+            updateQuery({
+              [key]: value === undefined ? "ACTIVE" : value,
+              page: 1,
+            } as any)
           }
           onClearAll={() =>
-            updateQuery({ status: undefined, sortOrder: undefined, page: 1 })
+            updateQuery({ status: "ACTIVE", sortOrder: undefined, page: 1 })
           }
         />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+        <button
+          type="button"
+          onClick={() => handleStatToggle("ACTIVE")}
+          className={cn(
+            "rounded-xl border p-3 text-left transition-colors",
+            activeFilter === "ACTIVE"
+              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              : "border-border hover:bg-muted/50",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Active</p>
+          {statsLoading ? (
+            <Skeleton className="h-6 w-10 mt-1" />
+          ) : (
+            <p className="text-lg font-semibold">{locationStat?.active ?? 0}</p>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleStatToggle("INACTIVE")}
+          className={cn(
+            "rounded-xl border p-3 text-left transition-colors",
+            activeFilter === "INACTIVE"
+              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              : "border-border hover:bg-muted/50",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Inactive</p>
+          {statsLoading ? (
+            <Skeleton className="h-6 w-10 mt-1" />
+          ) : (
+            <p className="text-lg font-semibold">
+              {locationStat?.inActive ?? 0}
+            </p>
+          )}
+        </button>
       </div>
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
@@ -166,7 +242,8 @@ export function LocationsSection() {
           <LocationTable
             locations={locations}
             onEdit={handleEditClick}
-            onDeactivate={setPendingDeactivation}
+            onDeactivate={handleUpdateStatus}
+            onActivate={handleUpdateStatus}
           />
 
           <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
@@ -175,7 +252,7 @@ export function LocationsSection() {
                 key={location.id}
                 location={location}
                 onEdit={handleEditClick}
-                onDeactivate={setPendingDeactivation}
+                onDeactivate={handleUpdateStatus}
               />
             ))}
           </div>
@@ -207,18 +284,19 @@ export function LocationsSection() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Deactivate {pendingDeactivation?.name}?
+              {status === "ACTIVE" ? "Activate" : "Deactivate"}{" "}
+              {pendingDeactivation?.name}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Staff and departments currently assigned to this location will
-              keep their assignment, but the location won't be selectable for
-              new assignments until reactivated.
+              {status === "ACTIVE"
+                ? "This location will become selectable again for staff and department assignments."
+                : "Staff and departments currently assigned to this location will keep their assignment, but the location won't be selectable for new assignments until reactivated."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmDeactivate}>
-              Deactivate
+              {status === "ACTIVE" ? "Activate" : "Deactivate"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

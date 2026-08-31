@@ -18,6 +18,7 @@ export interface LocationQuery {
 
 export const locationQueryKeys = {
   all: ["locations"] as const,
+  stats: ["location_stats"] as const,
 
   paginated: (query: LocationQuery) =>
     [...locationQueryKeys.all, "paginated", query] as const,
@@ -34,6 +35,10 @@ type LocationDetailQueryOptions = Omit<
   UseQueryOptions<Location, Error>,
   "queryKey" | "queryFn"
 >;
+type LocationStatsQueryOptions = Omit<
+  UseQueryOptions<{ active: number; inActive: number }, Error>,
+  "queryKey" | "queryFn"
+>;
 type AllLocationQueryOption = Omit<
   UseQueryOptions<Location[], Error>,
   "queryFn" | "queryKey"
@@ -44,7 +49,7 @@ export function useGetPaginatedLocation(options?: LocationQueryOptions) {
     page: 1,
     limit: 10,
     search: "",
-    status: "",
+    status: "ACTIVE",
   });
 
   const queryResult = useQuery<PaginatedDataRes<Location>, Error>({
@@ -97,5 +102,13 @@ export function useGetLocation(
     queryFn: () => LocationApi.getLocation(id),
 
     enabled: !!id && (options?.enabled ?? true),
+  });
+}
+export function useGetLocationStats(option?: LocationStatsQueryOptions) {
+  return useQuery<{ active: number; inActive: number }, Error>({
+    ...option,
+    queryKey: locationQueryKeys.stats,
+    queryFn: () => LocationApi.getLocationStats(),
+    staleTime: 5000,
   });
 }

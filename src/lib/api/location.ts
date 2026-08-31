@@ -37,14 +37,33 @@ export async function createLocation(formData: FormData): Promise<Location> {
 
 export async function updateLocation(
   id: string,
-  input: UpdateLocationInput,
+  input: FormData,
 ): Promise<Location> {
-  const { data } = await apiClient.patch(`${PATH}/${id}`, input);
+  const { data } = await apiClient.patch(`${PATH}/edit/${id}`, input, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return data.data;
 }
 
-export async function deactivateLocation(id: string): Promise<void> {
-  await apiClient.patch(`${PATH}/${id}`, { status: "INACTIVE" });
+export async function updateLocatioStatus(
+  id: string,
+  status: LocationStatus,
+): Promise<void> {
+  await apiClient.patch(`${PATH}/edit/status/${id}`, { status });
+}
+export async function getLocationStats(): Promise<{
+  active: number;
+  inActive: number;
+}> {
+  const data = await apiClient.get(`${PATH}/all/stats`);
+
+  return data.data.data;
+}
+export async function DeleteLocationImage(locationId: string, imageId: string) {
+  const data = await apiClient.delete(
+    `${PATH}/${locationId}/images/${imageId}`,
+  );
+  return data.data;
 }
 
 export const LocationApi = {
@@ -53,5 +72,7 @@ export const LocationApi = {
   getLocation,
   createLocation,
   updateLocation,
-  deactivateLocation,
+  updateLocatioStatus,
+  getLocationStats,
+  DeleteLocationImage,
 };

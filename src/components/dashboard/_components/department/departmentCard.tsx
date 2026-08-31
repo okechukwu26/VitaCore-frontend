@@ -9,7 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Department } from "@/types/department";
+import { Department } from "@/interface/department";
+import { formatLocationPlace } from "../location/extractLocation";
 
 interface DepartmentCardProps {
   department: Department;
@@ -75,16 +76,26 @@ function DepartmentCardImpl({
           </p>
         )}
 
-        <div className="flex items-center gap-3 pt-1 text-[11px] text-muted-foreground">
-          <span className="flex items-center">
-            <MapPin className="size-3 mr-1 opacity-70" />
-            {department.locationName ?? "Tenant-wide"}
+        <div className="flex sm:direction-column items-center gap-3 pt-1 text-[11px] text-muted-foreground">
+          <span className="flex items-center min-w-0 truncate">
+            <MapPin className="size-3 mr-1 shrink-0 opacity-70" />
+            <span className="truncate">
+              {department.location.name}{" "}
+              {formatLocationPlace(department.location)}
+            </span>
           </span>
-          <span className="flex items-center">
+
+          <span className="ml-auto flex shrink-0 items-center">
             <Users className="size-3 mr-1 opacity-70" />
             {department.staffCount ?? 0} staff
           </span>
         </div>
+        <Badge
+          variant="outline"
+          className="shrink-0 border-sky-500/30 bg-sky-500/10 text-[10px] font-medium capitalize text-sky-600 dark:text-sky-400"
+        >
+          {department.location.type.toLowerCase()}
+        </Badge>
       </CardContent>
     </Card>
   );

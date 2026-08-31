@@ -5,6 +5,7 @@ import {
 } from "@/interface/department";
 import { apiClient } from "./client";
 import { PaginatedDataRes } from "@/interface/http";
+import { buildQueryString } from "./queryBuilder";
 const PATH = "/departments";
 export async function fetchDepartments(): Promise<Department[]> {
   const { data } = await apiClient.get(`${PATH}`);
@@ -13,9 +14,9 @@ export async function fetchDepartments(): Promise<Department[]> {
 export async function getPaginatedDepartments(
   params: any,
 ): Promise<PaginatedDataRes<Department>> {
-  const data = await apiClient.get(
-    `${PATH}?page=${params.page}&limit=${params.limit}`,
-  );
+  const queryString = buildQueryString(params);
+
+  const data = await apiClient.get(`${PATH}${queryString}`);
   return data.data;
 }
 export async function getDepartment(id: string): Promise<Department> {
@@ -34,7 +35,7 @@ export async function updateDepartment(
   id: string,
   input: UpdateDepartmentInput,
 ): Promise<Department> {
-  const { data } = await apiClient.patch(`${PATH}/${id}`, input);
+  const { data } = await apiClient.patch(`${PATH}/edit/${id}`, input);
   return data.data;
 }
 

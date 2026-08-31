@@ -1,7 +1,22 @@
 import { useCallback, useMemo, useState } from "react";
-import { Building2, Plus } from "lucide-react";
+import { Building2, MoreHorizontal, Pencil, Plus, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -24,12 +39,13 @@ import { useGetAllLocations } from "@/hooks/query/location";
 import { Department } from "@/interface/department";
 import { DepartmentCard } from "./departmentCard";
 import { DepartmentFormDialog } from "./departformDialog";
+import { DepartmentTable } from "./departmentTable";
 
 export function DepartmentsSection() {
-  const { data, isLoading, isError, refetch } = useGetPaginatedDepartment();
+  const { data, isLoading, isError, refetch, updateQuery } =
+    useGetPaginatedDepartment();
   const { data: locations } = useGetAllLocations();
-  const departments = data?.result;
-  // const deactivateMutation = useUpdateLocation();
+  const departments = data?.data.result;
 
   const [locationFilter, setLocationFilter] = useState("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -39,13 +55,22 @@ export function DepartmentsSection() {
   const [pendingDeactivation, setPendingDeactivation] =
     useState<Department | null>(null);
 
+  // Client-side refinement of what the server already filtered by locationId —
+  // "none" (no location assigned) has no server-side equivalent, so it's
+  // applied here rather than as a query param.
   const filteredDepartments = useMemo(() => {
     if (!departments) return [];
-    if (locationFilter === "all") return departments;
-    if (locationFilter === "none")
+    if (locationFilter === "none") {
       return departments.filter((d) => !d.locationId);
-    return departments.filter((d) => d.locationId === locationFilter);
+    }
+    return departments;
   }, [departments, locationFilter]);
+
+  const locationNameFor = useCallback(
+    (locationId?: string | null) =>
+      locations?.find((l) => l.id === locationId)?.name ?? "No location",
+    [locations],
+  );
 
   const handleAddClick = useCallback(() => {
     setEditingDepartment(null);
@@ -56,6 +81,14 @@ export function DepartmentsSection() {
     setEditingDepartment(department);
     setFormOpen(true);
   }, []);
+
+  const handleLocationChange = useCallback(
+    (loc: string) => {
+      setLocationFilter(loc);
+      updateQuery({ locationId: loc === "all" || loc === "none" ? "" : loc });
+    },
+    [updateQuery],
+  );
 
   // const handleConfirmDeactivate = useCallback(() => {
   //   if (!pendingDeactivation) return;
@@ -71,13 +104,13 @@ export function DepartmentsSection() {
           <p className="text-xs text-muted-foreground">
             {filteredDepartments.length} departments
           </p>
-          <Select value={locationFilter} onValueChange={setLocationFilter}>
+          <Select value={locationFilter} onValueChange={handleLocationChange}>
             <SelectTrigger className="h-7 w-[180px] text-xs">
               <SelectValue placeholder="Filter by location" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All locations</SelectItem>
-              <SelectItem value="none">Tenant-wide only</SelectItem>
+              <SelectItem value="none">No location</SelectItem>
               {locations?.map((loc) => (
                 <SelectItem key={loc.id} value={loc.id}>
                   {loc.name}
@@ -97,11 +130,18 @@ export function DepartmentsSection() {
       </div>
 
       {isLoading && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-36 rounded-xl" />
-          ))}
-        </div>
+        <>
+          <div className="hidden md:block space-y-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-11 rounded-lg" />
+            ))}
+          </div>
+          <div className="grid gap-3 md:hidden">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 rounded-xl" />
+            ))}
+          </div>
+        </>
       )}
 
       {isError && !isLoading && (
@@ -125,22 +165,38 @@ export function DepartmentsSection() {
       )}
 
       {!isLoading && !isError && filteredDepartments.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredDepartments.map((department) => (
-            <DepartmentCard
-              key={department.id}
-              department={department}
-              onEdit={handleEditClick}
+        <>
+          {/* Desktop: table */}
+          <div className="hidden md:block rounded-xl border">
+            <DepartmentTable
+              departments={filteredDepartments}
               onDeactivate={setPendingDeactivation}
+              onEdit={(department: Department) => {
+                setEditingDepartment(department);
+                setFormOpen(true);
+              }}
             />
-          ))}
-        </div>
+          </div>
+
+          {/* Mobile: stacked cards */}
+          <div className="grid gap-3 md:hidden">
+            {filteredDepartments.map((department) => (
+              <DepartmentCard
+                key={department.id}
+                department={department}
+                onEdit={handleEditClick}
+                onDeactivate={setPendingDeactivation}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       <DepartmentFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
         department={editingDepartment}
+        refetch={refetch}
       />
 
       <AlertDialog

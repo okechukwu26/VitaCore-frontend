@@ -20,6 +20,11 @@ import {
 } from "@/components/ui/select";
 import { Department } from "@/interface/department";
 import { useGetAllLocations } from "@/hooks/query/location";
+import { Switch } from "@/components/ui/switch";
+import {
+  useCreateDepartment,
+  useUpdateDepartment,
+} from "@/hooks/mutation/department";
 // import {
 //   useCreateDepartmentMutation,
 //   useUpdateDepartmentMutation,
@@ -32,33 +37,45 @@ interface DepartmentFormDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Pass a Department to edit it; omit/null to create a new one. */
   department?: Department | null;
+  refetch: () => void;
 }
 
 interface FormState {
   name: string;
   description: string;
   locationId: string; // "" means tenant-wide / no location
+  isActive: boolean;
 }
 
-const EMPTY_FORM: FormState = { name: "", description: "", locationId: "" };
+const EMPTY_FORM: FormState = {
+  name: "",
+  description: "",
+  locationId: "",
+  isActive: true,
+};
 
 export function DepartmentFormDialog({
   open,
   onOpenChange,
   department,
+  refetch,
 }: DepartmentFormDialogProps) {
   const isEdit = Boolean(department);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
 
   const { data: locations, isLoading: locationsLoading } = useGetAllLocations();
-  // const createMutation = useCreateDepartmentMutation({
-  //   onSuccess: () => onOpenChange(false),
-  // });
-  // const updateMutation = useUpdateDepartmentMutation({
-  //   onSuccess: () => onOpenChange(false),
-  // });
-  // const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const createMutation = useCreateDepartment({
+    onSuccess: () => {
+      refetch();
+
+      onOpenChange(false);
+    },
+  });
+  const updateMutation = useUpdateDepartment({
+    onSuccess: () => onOpenChange(false),
+  });
+  const isSubmitting = createMutation.isPending;
 
   useEffect(() => {
     if (!open) return;
@@ -69,6 +86,7 @@ export function DepartmentFormDialog({
             name: department.name,
             description: department.description ?? "",
             locationId: department.locationId ?? "",
+            isActive: department.isActive,
           }
         : EMPTY_FORM,
     );
@@ -79,19 +97,23 @@ export function DepartmentFormDialog({
       setError("Department name is required.");
       return;
     }
+    if (!form.locationId) {
+      setError("location is required");
+    }
     setError(null);
 
     const payload = {
       name: form.name.trim(),
       description: form.description.trim() || undefined,
       locationId: form.locationId || null,
+      isActive: form.isActive,
     };
 
-    // if (isEdit && department) {
-    //   updateMutation.mutate({ id: department.id, input: payload });
-    // } else {
-    //   createMutation.mutate(payload);
-    // }
+    if (isEdit && department) {
+      updateMutation.mutate({ id: department.id, input: payload });
+    } else {
+      createMutation.mutate(payload);
+    }
   };
 
   return (
@@ -148,6 +170,24 @@ export function DepartmentFormDialog({
               </SelectContent>
             </Select>
           </div>
+          <div className="flex items-center justify-between rounded-lg border px-4 py-3">
+            <div className="space-y-0.5">
+              <Label htmlFor="isActive" className="text-sm font-normal">
+                IsActive
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                Turn off if this department isn't active yet or is temporarily
+                closed.
+              </p>
+            </div>
+            <Switch
+              id="isActive"
+              checked={form.isActive}
+              onCheckedChange={(checked) =>
+                setForm((prev) => ({ ...prev, isActive: checked }))
+              }
+            />
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="dept-description">Description</Label>
@@ -175,13 +215,17 @@ export function DepartmentFormDialog({
           >
             Cancel
           </Button>
-          {/* <Button size="sm" onClick={handleSubmit} disabled={isSubmitting}>
+          <Button
+            size="sm"
+            onClick={handleSubmit}
+            disabled={isSubmitting || !form.locationId}
+          >
             {isSubmitting
               ? "Saving..."
               : isEdit
                 ? "Save Changes"
                 : "Create Department"}
-          </Button> */}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

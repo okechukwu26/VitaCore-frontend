@@ -10,6 +10,7 @@ import { LocationApi } from "@/lib/api/location";
 import {
   CreateLocationInput,
   Location,
+  LocationStatus,
   UpdateLocationInput,
 } from "@/interface/location";
 import { getApiErrorMessage } from "@/lib/api/client";
@@ -20,6 +21,7 @@ export const locationMutationKeys = {
   create: ["create_location"] as const,
   update: ["update_location"] as const,
   deactivate: ["deactivate_location"] as const,
+  deleteImage: ["delete_image"] as const,
 };
 
 export function useCreateLocation(
@@ -46,7 +48,7 @@ export function useUpdateLocation(
   options?: UseMutationOptions<
     Location,
     Error,
-    { id: string; input: UpdateLocationInput }
+    { id: string; input: FormData }
   >,
 ) {
   const queryClient = useQueryClient();
@@ -73,12 +75,13 @@ export function useUpdateLocation(
   });
 }
 
-export function useDeactivateLocation(
+export function useUpdateLocationStatus(
+  status: LocationStatus,
   options?: UseMutationOptions<void, Error, string>,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => LocationApi.deactivateLocation(id),
+    mutationFn: (id: string) => LocationApi.updateLocatioStatus(id, status),
     mutationKey: locationMutationKeys.deactivate,
     ...options,
     onSuccess: (data, variables, context) => {
@@ -99,9 +102,41 @@ export function useDeactivateLocation(
     },
   });
 }
+export function useDeleteLocationImages(
+  options?: UseMutationOptions<
+    void,
+    Error,
+    { locationId: string; imageId: string }
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ locationId, imageId }) =>
+      LocationApi.DeleteLocationImage(locationId, imageId),
+    mutationKey: locationMutationKeys.deleteImage,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+
+      queryClient.invalidateQueries({
+        queryKey: locationQueryKeys.all,
+      });
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Couldn't delete location image"));
+
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
 
 export const LocationMutations = {
   useCreateLocation,
   useUpdateLocation,
-  useDeactivateLocation,
+  useUpdateLocationStatus,
+  useDeleteLocationImages,
 };

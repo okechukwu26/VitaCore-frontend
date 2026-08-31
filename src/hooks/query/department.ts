@@ -14,6 +14,7 @@ export interface DepartmentQuery {
   status?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  locationId?: string;
 }
 
 export const departmentQueryKeys = {
@@ -39,6 +40,7 @@ export function useGetPaginatedDepartment(options?: DepartmentQueryOptions) {
   const [query, setQuery] = useState<DepartmentQuery>({
     page: 1,
     limit: 10,
+    locationId: "",
   });
 
   const queryResult = useQuery<PaginatedDataRes<Department>, Error>({

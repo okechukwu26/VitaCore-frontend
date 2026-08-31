@@ -1,3 +1,5 @@
+import { Location } from "./location";
+
 export type DepartmentStatus = "ACTIVE" | "INACTIVE";
 
 export interface Department {
@@ -6,9 +8,11 @@ export interface Department {
   description?: string | null;
   locationId?: string | null;
   locationName?: string | null;
+  location: Location;
   status: DepartmentStatus;
   staffCount?: number;
   createdAt: string;
+  isActive: boolean;
 }
 
 export interface CreateDepartmentInput {

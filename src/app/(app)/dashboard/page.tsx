@@ -19,7 +19,6 @@ import { LocationsDepartmentsView } from "@/components/dashboard/location";
 export default function StaffDashboardPage() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<SidebarTabKey>("overview");
-  console.log(activeTab);
 
   function renderActiveView() {
     switch (activeTab) {
