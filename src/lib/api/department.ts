@@ -23,19 +23,30 @@ export async function getDepartment(id: string): Promise<Department> {
   const { data } = await apiClient.get(`${PATH}/${id}`);
   return data.data;
 }
-
-export async function createDepartment(
-  input: CreateDepartmentInput,
-): Promise<Department> {
-  const { data } = await apiClient.post(`${PATH}`, input);
+export async function getDepartmentStats(): Promise<{
+  active: number;
+  inActive: number;
+}> {
+  const { data } = await apiClient.get(`${PATH}/all/stats`);
   return data.data;
+}
+
+export async function createDepartment(input: FormData): Promise<Department> {
+  const { data } = await apiClient.post(`${PATH}`, input, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data.data;
+  // const { data } = await apiClient.post(`${PATH}`, input);
+  // return data.data;
 }
 
 export async function updateDepartment(
   id: string,
-  input: UpdateDepartmentInput,
+  input: FormData,
 ): Promise<Department> {
-  const { data } = await apiClient.patch(`${PATH}/edit/${id}`, input);
+  const { data } = await apiClient.patch(`${PATH}/edit/${id}`, input, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return data.data;
 }
 
@@ -50,4 +61,5 @@ export const DepartmentApi = {
   deactivateDepartment,
   getPaginatedDepartments,
   getDepartment,
+  getDepartmentStats,
 };

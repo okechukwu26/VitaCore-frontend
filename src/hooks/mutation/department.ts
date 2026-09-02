@@ -23,7 +23,7 @@ export const departmentMutationKeys = {
 };
 
 export function useCreateDepartment(
-  options?: UseMutationOptions<Department, Error, CreateDepartmentInput>,
+  options?: UseMutationOptions<Department, Error, FormData>,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -53,7 +53,7 @@ export function useUpdateDepartment(
   options?: UseMutationOptions<
     Department,
     Error,
-    { id: string; input: UpdateDepartmentInput }
+    { id: string; input: FormData }
   >,
 ) {
   const queryClient = useQueryClient();

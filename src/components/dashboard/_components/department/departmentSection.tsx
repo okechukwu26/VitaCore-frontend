@@ -1,22 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Building2, MoreHorizontal, Pencil, Plus, XCircle } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -26,7 +11,6 @@ import {
 } from "@/components/ui/select";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -34,20 +18,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useGetPaginatedDepartment } from "@/hooks/query/department";
+import {
+  useGetDepartmentStats,
+  useGetPaginatedDepartment,
+} from "@/hooks/query/department";
 import { useGetAllLocations } from "@/hooks/query/location";
 import { Department } from "@/interface/department";
 import { DepartmentCard } from "./departmentCard";
 import { DepartmentFormDialog } from "./departformDialog";
 import { DepartmentTable } from "./departmentTable";
+import { SearchBar } from "@/components/ui/search-bar";
+import { cn } from "@/lib/utils";
 
 export function DepartmentsSection() {
-  const { data, isLoading, isError, refetch, updateQuery } =
+  const { data, isLoading, isError, refetch, updateQuery, query } =
     useGetPaginatedDepartment();
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    refetch: statsRefetch,
+  } = useGetDepartmentStats();
+  const departmentStats = stats as { active: number; inActive: number };
   const { data: locations } = useGetAllLocations();
   const departments = data?.data.result;
 
   const [locationFilter, setLocationFilter] = useState("all");
+  const [activeFilter, setActiveFilter] = useState<true | false>(true);
   const [formOpen, setFormOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<Department | null>(
     null,
@@ -55,9 +51,6 @@ export function DepartmentsSection() {
   const [pendingDeactivation, setPendingDeactivation] =
     useState<Department | null>(null);
 
-  // Client-side refinement of what the server already filtered by locationId —
-  // "none" (no location assigned) has no server-side equivalent, so it's
-  // applied here rather than as a query param.
   const filteredDepartments = useMemo(() => {
     if (!departments) return [];
     if (locationFilter === "none") {
@@ -70,6 +63,15 @@ export function DepartmentsSection() {
     (locationId?: string | null) =>
       locations?.find((l) => l.id === locationId)?.name ?? "No location",
     [locations],
+  );
+
+  const handleStatToggle = useCallback(
+    (status: true | false) => {
+      // const next = activeFilter === status ?  : status;
+      setActiveFilter(status);
+      updateQuery({ status });
+    },
+    [activeFilter, updateQuery],
   );
 
   const handleAddClick = useCallback(() => {
@@ -90,15 +92,60 @@ export function DepartmentsSection() {
     [updateQuery],
   );
 
-  // const handleConfirmDeactivate = useCallback(() => {
-  //   if (!pendingDeactivation) return;
-  //   deactivateMutation.mutate(pendingDeactivation.id, {
-  //     onSettled: () => setPendingDeactivation(null),
-  //   });
-  // }, [pendingDeactivation, deactivateMutation]);
-
   return (
     <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SearchBar
+          value={query.search ?? ""}
+          onChange={(search) => updateQuery({ search: search || "", page: 1 })}
+          placeholder="Search departments..."
+          className="w-full sm:max-w-xs"
+        />
+      </div>
+
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+        <button
+          type="button"
+          onClick={() => handleStatToggle(true)}
+          className={cn(
+            "rounded-xl border p-3 text-left transition-colors",
+            activeFilter
+              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              : "border-border hover:bg-muted/50",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Active</p>
+          {statsLoading ? (
+            <Skeleton className="h-6 w-10 mt-1" />
+          ) : (
+            <p className="text-lg font-semibold">
+              {departmentStats?.active ?? 0}
+            </p>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleStatToggle(false)}
+          className={cn(
+            "rounded-xl border p-3 text-left transition-colors",
+            !activeFilter
+              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              : "border-border hover:bg-muted/50",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Inactive</p>
+          {statsLoading ? (
+            <Skeleton className="h-6 w-10 mt-1" />
+          ) : (
+            <p className="text-lg font-semibold">
+              {departmentStats?.inActive ?? 0}
+            </p>
+          )}
+        </button>
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <p className="text-xs text-muted-foreground">
@@ -110,7 +157,6 @@ export function DepartmentsSection() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All locations</SelectItem>
-              <SelectItem value="none">No location</SelectItem>
               {locations?.map((loc) => (
                 <SelectItem key={loc.id} value={loc.id}>
                   {loc.name}
@@ -166,7 +212,6 @@ export function DepartmentsSection() {
 
       {!isLoading && !isError && filteredDepartments.length > 0 && (
         <>
-          {/* Desktop: table */}
           <div className="hidden md:block rounded-xl border">
             <DepartmentTable
               departments={filteredDepartments}
@@ -177,8 +222,6 @@ export function DepartmentsSection() {
               }}
             />
           </div>
-
-          {/* Mobile: stacked cards */}
           <div className="grid gap-3 md:hidden">
             {filteredDepartments.map((department) => (
               <DepartmentCard
@@ -196,7 +239,10 @@ export function DepartmentsSection() {
         open={formOpen}
         onOpenChange={setFormOpen}
         department={editingDepartment}
-        refetch={refetch}
+        refetch={() => {
+          refetch();
+          statsRefetch();
+        }}
       />
 
       <AlertDialog
@@ -216,9 +262,6 @@ export function DepartmentsSection() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {/* <AlertDialogAction onClick={handleConfirmDeactivate}>
-              Deactivate
-            </AlertDialogAction> */}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

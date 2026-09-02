@@ -2,7 +2,7 @@
 
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { RoleApi } from "@/lib/api/role";
-import { Role, RolePermission } from "@/lib/api/auth";
+import { Permission, Role, RolePermission } from "@/lib/api/auth";
 
 export const roleQueryKeys = {
   all: ["roles"] as const,
@@ -10,7 +10,7 @@ export const roleQueryKeys = {
 };
 
 export function useRolesQuery(
-  options?: Omit<UseQueryOptions<Role[], Error>, "queryKey" | "queryFn">
+  options?: Omit<UseQueryOptions<Role[], Error>, "queryKey" | "queryFn">,
 ) {
   return useQuery<Role[], Error>({
     queryKey: roleQueryKeys.all,
@@ -21,9 +21,9 @@ export function useRolesQuery(
 }
 
 export function usePermissionsQuery(
-  options?: Omit<UseQueryOptions<RolePermission[], Error>, "queryKey" | "queryFn">
+  options?: Omit<UseQueryOptions<Permission[], Error>, "queryKey" | "queryFn">,
 ) {
-  return useQuery<RolePermission[], Error>({
+  return useQuery<Permission[], Error>({
     queryKey: roleQueryKeys.permissions,
     queryFn: RoleApi.getPermissions,
     staleTime: 10 * 60 * 1000,

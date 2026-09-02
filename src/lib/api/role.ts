@@ -1,5 +1,5 @@
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
-import { Role, RolePermission } from "@/lib/api/auth";
+import { Permission, Role, RolePermission } from "@/lib/api/auth";
 
 export interface CreateRoleInput {
   name: string;
@@ -18,14 +18,15 @@ export interface AssignRoleInput {
   membershipId: string;
   roleId: string;
 }
+const PATH = "/role";
 
 export const RoleApi = {
   async getRoles(): Promise<Role[]> {
-    return unwrapApiResponse<Role[]>(apiClient.get("/role"));
+    return unwrapApiResponse<Role[]>(apiClient.get(`${PATH}`));
   },
 
-  async getPermissions(): Promise<RolePermission[]> {
-    return unwrapApiResponse<RolePermission[]>(apiClient.get("/role/permission"));
+  async getPermissions(): Promise<Permission[]> {
+    return unwrapApiResponse<Permission[]>(apiClient.get(`${PATH}/permission`));
   },
 
   async createRole(input: CreateRoleInput): Promise<Role> {
@@ -38,6 +39,23 @@ export const RoleApi = {
 
   async assignRole(input: AssignRoleInput): Promise<{ message: string }> {
     return unwrapApiResponse(apiClient.post("/role/assign", input));
+  },
+  async assignPermission(
+    id: string,
+    payload: { permissionIds: string[] },
+  ): Promise<{ message: string }> {
+    return unwrapApiResponse(
+      apiClient.post(`${PATH}/${id}/permissions`, payload),
+    );
+  },
+
+  async removePermission(
+    id: string,
+    payload: { permissionIds: string[] },
+  ): Promise<{ message: string }> {
+    return unwrapApiResponse(
+      apiClient.post(`${PATH}/${id}/remove/permissions`, payload),
+    );
   },
 
   async deleteRole(id: string): Promise<{ success: boolean }> {

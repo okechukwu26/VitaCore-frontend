@@ -6,6 +6,7 @@ import {
 } from "@/interface/location";
 import { apiClient } from "./client";
 import { PaginatedDataRes } from "@/interface/http";
+import { buildQueryString } from "./queryBuilder";
 
 const PATH = "/locations";
 
@@ -17,9 +18,8 @@ export async function fetchLocations(): Promise<Location[]> {
 export async function getPaginatedLocations(
   params: any,
 ): Promise<PaginatedDataRes<Location>> {
-  const data = await apiClient.get(
-    `${PATH}?page=${params.page}&limit=${params.limit}&search=${params.search}&status=${params.status}`,
-  );
+  const queryString = buildQueryString(params);
+  const data = await apiClient.get(`${PATH}${queryString}`);
   return data.data;
 }
 

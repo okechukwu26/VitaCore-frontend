@@ -11,15 +11,19 @@ export interface DepartmentQuery {
   page: number;
   limit: number;
   search?: string;
-  status?: string;
+  status?: boolean;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
   locationId?: string;
 }
+type DepartmentStatsQueryOptions = Omit<
+  UseQueryOptions<{ active: number; inActive: number }, Error>,
+  "queryKey" | "queryFn"
+>;
 
 export const departmentQueryKeys = {
   all: ["departments"] as const,
-
+  stats: ["department-stats"] as const,
   paginated: (query: DepartmentQuery) =>
     [...departmentQueryKeys.all, "paginated", query] as const,
 
@@ -41,6 +45,8 @@ export function useGetPaginatedDepartment(options?: DepartmentQueryOptions) {
     page: 1,
     limit: 10,
     locationId: "",
+    search: "",
+    status: true,
   });
 
   const queryResult = useQuery<PaginatedDataRes<Department>, Error>({
@@ -86,5 +92,13 @@ export function useGetDepartment(
     queryFn: () => DepartmentApi.getDepartment(id),
 
     enabled: !!id && (options?.enabled ?? true),
+  });
+}
+export function useGetDepartmentStats(option?: DepartmentStatsQueryOptions) {
+  return useQuery<{ active: number; inActive: number }, Error>({
+    ...option,
+    queryKey: departmentQueryKeys.stats,
+    queryFn: () => DepartmentApi.getDepartmentStats(),
+    staleTime: 5000,
   });
 }

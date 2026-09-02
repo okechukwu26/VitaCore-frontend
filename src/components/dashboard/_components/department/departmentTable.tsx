@@ -1,5 +1,5 @@
 // components/department/departmentTable.tsx
-import { memo } from "react";
+import { memo, useState } from "react";
 import { MoreHorizontal, Pencil, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Department } from "@/interface/department";
+import { ImageSwiperDialog } from "@/components/ui/imageSwipperDialog";
 
 interface DepartmentTableProps {
   departments: Department[];
@@ -52,6 +53,7 @@ function DepartmentTableImpl({
   onEdit,
   onDeactivate,
 }: DepartmentTableProps) {
+  const [viewingImages, setViewingImages] = useState<Department | null>(null);
   return (
     <div className="rounded-xl border">
       <Table>
@@ -64,6 +66,7 @@ function DepartmentTableImpl({
             <TableHead>Staff</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Created</TableHead>
+            <TableHead className="w-[60px]" />
             <TableHead className="w-[60px]" />
           </TableRow>
         </TableHeader>
@@ -136,6 +139,24 @@ function DepartmentTableImpl({
                 <TableCell className="text-xs text-muted-foreground">
                   {formatDate(department.createdAt)}
                 </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    {department.departmentImages?.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setViewingImages(department)}
+                        className="shrink-0 overflow-hidden rounded-md border h-8 w-8"
+                        title="View images"
+                      >
+                        <img
+                          src={department.departmentImages[0].url}
+                          alt={department.name}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    )}
+                  </div>
+                </TableCell>
 
                 <TableCell className="text-right">
                   <DropdownMenu>
@@ -166,6 +187,18 @@ function DepartmentTableImpl({
           })}
         </TableBody>
       </Table>
+      {viewingImages && (
+        <ImageSwiperDialog
+          open={Boolean(viewingImages.departmentImages.length)}
+          onOpenChange={(open: boolean) => !open && setViewingImages(null)}
+          images={viewingImages.departmentImages.map((img) => ({
+            id: img.id,
+            url: img.url,
+            alt: "",
+          }))}
+          title={viewingImages.name}
+        />
+      )}
     </div>
   );
 }

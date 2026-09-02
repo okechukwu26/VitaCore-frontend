@@ -25,6 +25,7 @@ export type IdentifyUserResult = {
 };
 
 export interface RolePermission {
+  permission: Permission[];
   id: string;
   code: string;
   name: string;
@@ -33,7 +34,16 @@ export interface RolePermission {
   action: string;
   group: string;
 }
-
+export interface Permission {
+  action: string;
+  description: string;
+  group: string;
+  id: string;
+  module: string;
+  name: string;
+  resource: string;
+  code: string;
+}
 export interface Role {
   id: string;
   code: string;

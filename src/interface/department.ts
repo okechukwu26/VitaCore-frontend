@@ -13,6 +13,14 @@ export interface Department {
   staffCount?: number;
   createdAt: string;
   isActive: boolean;
+  departmentImages: DepartmentImage[];
+}
+export interface DepartmentImage {
+  id: string;
+  url: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
 }
 
 export interface CreateDepartmentInput {

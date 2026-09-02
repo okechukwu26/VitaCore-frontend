@@ -33,6 +33,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -53,13 +60,18 @@ export function LoginForm() {
   const [activeTab, setActiveTab] = useState<"staff" | "patient">(
     defaultTab as any,
   );
-  const [step, setStep] = useState<"credentials" | "tenant">("credentials");
+
+  // Tenant-select modal state
+  const [showTenantModal, setShowTenantModal] = useState(false);
   const [tenants, setTenants] = useState<TenantSummary[]>([]);
   const [credentials, setCredentials] = useState<LoginFormValues | null>(null);
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+
   const [tenantSearch, setTenantSearch] = useState("");
 
   // TanStack Query & Mutation Hooks
-  const { data: publicTenants = [], isLoading: loadingTenants } = usePublicTenantsQuery();
+  const { data: publicTenants = [], isLoading: loadingTenants } =
+    usePublicTenantsQuery();
   const identifyMutation = useIdentifyUserMutation();
   const loginUserMutation = useLoginUserMutation();
   const loginPatientMutation = useLoginPatientMutation();
@@ -87,11 +99,21 @@ export function LoginForm() {
     }
   }, [publicTenants, patientForm]);
 
-  // Staff Login Flow
+  function closeTenantModal() {
+    setShowTenantModal(false);
+    setSelectedTenantId(null);
+    // Give the close animation a beat before clearing data it's reading
+    setTimeout(() => {
+      setTenants([]);
+      setCredentials(null);
+    }, 150);
+  }
+
   async function completeStaffLogin(
     tenantId: string,
     values: LoginFormValues,
   ): Promise<void> {
+    setSelectedTenantId(tenantId);
     loginUserMutation.mutate(
       {
         tenantId,
@@ -103,9 +125,13 @@ export function LoginForm() {
           toast.success(
             `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
           );
+          setShowTenantModal(false);
           router.push("/dashboard");
         },
-      }
+        onError: () => {
+          setSelectedTenantId(null);
+        },
+      },
     );
   }
 
@@ -124,7 +150,7 @@ export function LoginForm() {
 
         setCredentials(values);
         setTenants(result.tenants);
-        setStep("tenant");
+        setShowTenantModal(true);
       },
     });
   }
@@ -151,55 +177,52 @@ export function LoginForm() {
     loginPatientMutation.isPending;
 
   return (
-    <Card className="w-full max-w-md border-border/80 bg-card/80 shadow-2xl backdrop-blur-xl rounded-2xl glow-cyan">
-      <CardHeader className="text-center pb-2">
-        <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 via-teal-500 to-emerald-400 text-white shadow-md">
-          <Activity className="size-5" />
-        </div>
-        <CardTitle className="text-2xl font-extrabold tracking-tight">
-          VitalCore Portal
-        </CardTitle>
-        <CardDescription className="text-xs">
-          Unified authentication gateway for clinical staff and patient portal
-        </CardDescription>
+    <>
+      <Card className="w-full max-w-md border-border/80 bg-card/80 shadow-2xl backdrop-blur-xl rounded-2xl glow-cyan">
+        <CardHeader className="text-center pb-2">
+          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 via-teal-500 to-emerald-400 text-white shadow-md">
+            <Activity className="size-5" />
+          </div>
+          <CardTitle className="text-2xl font-extrabold tracking-tight">
+            VitalCore Portal
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Unified authentication gateway for clinical staff and patient portal
+          </CardDescription>
 
-        {/* Staff / Patient Dual Tab Switcher */}
-        <div className="mt-4">
-          <Tabs
-            value={activeTab}
-            onValueChange={(val) => {
-              setActiveTab(val as any);
-              setStep("credentials");
-            }}
-            className="w-full"
-          >
-            <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/60 p-1">
-              <TabsTrigger
-                value="staff"
-                className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
-              >
-                <ShieldCheck className="size-3.5 mr-1.5" />
-                Staff Login
-              </TabsTrigger>
-              <TabsTrigger
-                value="patient"
-                className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
-              >
-                <HeartHandshake className="size-3.5 mr-1.5" />
-                Patient Portal
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-      </CardHeader>
+          {/* Staff / Patient Dual Tab Switcher */}
+          <div className="mt-4">
+            <Tabs
+              value={activeTab}
+              onValueChange={(val) => setActiveTab(val as any)}
+              className="w-full"
+            >
+              <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/60 p-1">
+                <TabsTrigger
+                  value="staff"
+                  className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                >
+                  <ShieldCheck className="size-3.5 mr-1.5" />
+                  Staff Login
+                </TabsTrigger>
+                <TabsTrigger
+                  value="patient"
+                  className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                >
+                  <HeartHandshake className="size-3.5 mr-1.5" />
+                  Patient Portal
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </CardHeader>
 
-      <CardContent className="pt-4">
-        {/* ========================================================================= */}
-        {/* STAFF LOGIN VIEW */}
-        {/* ========================================================================= */}
-        {activeTab === "staff" && (
-          <>
-            {step === "credentials" ? (
+        <CardContent className="pt-4">
+          {/* ========================================================================= */}
+          {/* STAFF LOGIN VIEW */}
+          {/* ========================================================================= */}
+          {activeTab === "staff" && (
+            <>
               <form
                 className="space-y-4"
                 onSubmit={staffForm.handleSubmit(onStaffSubmit)}
@@ -255,161 +278,190 @@ export function LoginForm() {
                   {isSubmitting ? "Verifying..." : "Sign in to Staff Workspace"}
                 </Button>
               </form>
-            ) : (
-              <div className="space-y-4">
-                <p className="text-xs text-muted-foreground">
-                  Select the hospital or clinic you wish to access:
-                </p>
 
-                <div className="space-y-2">
-                  {tenants.map((t) => (
-                    <button
-                      key={t.membershipId}
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() =>
-                        credentials &&
-                        completeStaffLogin(t.tenantId, credentials)
-                      }
-                      className="w-full flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-background/60 hover:bg-muted/60 hover:border-primary/50 transition-all text-left group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                          <Building2 className="size-4" />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-xs text-foreground">
-                            {t.tenantName}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground">
-                            Role: {t.role}
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full text-xs"
-                  onClick={() => setStep("credentials")}
+              <p className="mt-6 text-center text-xs text-muted-foreground">
+                Need to register a new clinic?{" "}
+                <Link
+                  href="/signup"
+                  className="font-semibold text-primary hover:underline"
                 >
-                  Back to email
-                </Button>
-              </div>
-            )}
+                  Create organization
+                </Link>
+              </p>
+            </>
+          )}
 
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              Need to register a new clinic?{" "}
-              <Link
-                href="/signup"
-                className="font-semibold text-primary hover:underline"
-              >
-                Create organization
-              </Link>
-            </p>
-          </>
-        )}
-
-        {/* ========================================================================= */}
-        {/* PATIENT PORTAL LOGIN VIEW */}
-        {/* ========================================================================= */}
-        {activeTab === "patient" && (
-          <form
-            className="space-y-4"
-            onSubmit={patientForm.handleSubmit(onPatientSubmit)}
-          >
-            {/* Hospital / Clinic Picker */}
-            <div className="space-y-1.5">
-              <Label htmlFor="tenantId">Select Your Hospital or Clinic</Label>
-              {loadingTenants ? (
-                <div className="h-10 rounded-xl border border-border/60 bg-muted/40 animate-pulse" />
-              ) : publicTenants.length === 0 ? (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200">
-                  No public clinics currently listed. Please contact your
-                  healthcare provider.
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
-                    <Input
-                      placeholder="Search clinic name..."
-                      className="pl-8 text-xs h-8 rounded-lg bg-background/60"
-                      value={tenantSearch}
-                      onChange={(e) => setTenantSearch(e.target.value)}
-                    />
-                  </div>
-                  <select
-                    id="tenantId"
-                    className="w-full h-10 rounded-xl border border-input bg-background/60 px-3 py-2 text-xs shadow-xs focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
-                    disabled={isSubmitting}
-                    {...patientForm.register("tenantId")}
-                  >
-                    {filteredPublicTenants.map((tenant) => (
-                      <option key={tenant.id} value={tenant.id}>
-                        {tenant.name} ({tenant.slug})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {patientForm.formState.errors.tenantId && (
-                <p className="text-xs text-destructive">
-                  {patientForm.formState.errors.tenantId.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="patient-email">Patient Portal Email</Label>
-              <Input
-                id="patient-email"
-                type="email"
-                autoComplete="email"
-                placeholder="patient@example.com"
-                disabled={isSubmitting}
-                aria-invalid={Boolean(patientForm.formState.errors.email)}
-                {...patientForm.register("email")}
-              />
-              {patientForm.formState.errors.email && (
-                <p className="text-xs text-destructive">
-                  {patientForm.formState.errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="patient-password">Portal Password</Label>
-              </div>
-              <PasswordInput
-                id="patient-password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                disabled={isSubmitting}
-                aria-invalid={Boolean(patientForm.formState.errors.password)}
-                {...patientForm.register("password")}
-              />
-              {patientForm.formState.errors.password && (
-                <p className="text-xs text-destructive">
-                  {patientForm.formState.errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-semibold shadow-md hover:shadow-lg mt-4"
-              disabled={isSubmitting || publicTenants.length === 0}
+          {/* ========================================================================= */}
+          {/* PATIENT PORTAL LOGIN VIEW */}
+          {/* ========================================================================= */}
+          {activeTab === "patient" && (
+            <form
+              className="space-y-4"
+              onSubmit={patientForm.handleSubmit(onPatientSubmit)}
             >
-              {isSubmitting ? "Accessing portal..." : "Sign in to Patient Portal"}
-            </Button>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+              {/* Hospital / Clinic Picker */}
+              <div className="space-y-1.5">
+                <Label htmlFor="tenantId">Select Your Hospital or Clinic</Label>
+                {loadingTenants ? (
+                  <div className="h-10 rounded-xl border border-border/60 bg-muted/40 animate-pulse" />
+                ) : publicTenants.length === 0 ? (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200">
+                    No public clinics currently listed. Please contact your
+                    healthcare provider.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
+                      <Input
+                        placeholder="Search clinic name..."
+                        className="pl-8 text-xs h-8 rounded-lg bg-background/60"
+                        value={tenantSearch}
+                        onChange={(e) => setTenantSearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      id="tenantId"
+                      className="w-full h-10 rounded-xl border border-input bg-background/60 px-3 py-2 text-xs shadow-xs focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
+                      disabled={isSubmitting}
+                      {...patientForm.register("tenantId")}
+                    >
+                      {filteredPublicTenants.map((tenant) => (
+                        <option key={tenant.id} value={tenant.id}>
+                          {tenant.name} ({tenant.slug})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {patientForm.formState.errors.tenantId && (
+                  <p className="text-xs text-destructive">
+                    {patientForm.formState.errors.tenantId.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="patient-email">Patient Portal Email</Label>
+                <Input
+                  id="patient-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="patient@example.com"
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(patientForm.formState.errors.email)}
+                  {...patientForm.register("email")}
+                />
+                {patientForm.formState.errors.email && (
+                  <p className="text-xs text-destructive">
+                    {patientForm.formState.errors.email.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="patient-password">Portal Password</Label>
+                </div>
+                <PasswordInput
+                  id="patient-password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(patientForm.formState.errors.password)}
+                  {...patientForm.register("password")}
+                />
+                {patientForm.formState.errors.password && (
+                  <p className="text-xs text-destructive">
+                    {patientForm.formState.errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-semibold shadow-md hover:shadow-lg mt-4"
+                disabled={isSubmitting || publicTenants.length === 0}
+              >
+                {isSubmitting
+                  ? "Accessing portal..."
+                  : "Sign in to Patient Portal"}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* ========================================================================= */}
+      {/* TENANT SELECT MODAL — shown when /identify returns >1 tenant */}
+      {/* ========================================================================= */}
+      <Dialog
+        open={showTenantModal}
+        onOpenChange={(open) => {
+          if (!open && !loginUserMutation.isPending) closeTenantModal();
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Building2 className="size-4 text-primary" />
+              Select an Organization
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Your account has access to multiple organizations. Choose which
+              one you'd like to sign in to.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+            {tenants.map((t) => {
+              const isThisSubmitting =
+                loginUserMutation.isPending && selectedTenantId === t.tenantId;
+
+              return (
+                <button
+                  key={t.membershipId}
+                  type="button"
+                  disabled={loginUserMutation.isPending}
+                  onClick={() =>
+                    credentials && completeStaffLogin(t.tenantId, credentials)
+                  }
+                  className="w-full flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-background/60 hover:bg-muted/60 hover:border-primary/50 transition-all text-left group disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                      <Building2 className="size-4" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-xs text-foreground">
+                        {t.tenantName}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Role: {t.role}
+                      </p>
+                    </div>
+                  </div>
+                  {isThisSubmitting && (
+                    <span className="text-[11px] text-muted-foreground">
+                      Signing in…
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-xs"
+            disabled={loginUserMutation.isPending}
+            onClick={closeTenantModal}
+          >
+            Cancel
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
