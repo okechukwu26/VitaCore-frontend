@@ -24,6 +24,7 @@ type DepartmentStatsQueryOptions = Omit<
 export const departmentQueryKeys = {
   all: ["departments"] as const,
   stats: ["department-stats"] as const,
+  department: (id: string) => [...departmentQueryKeys.all, "slim", id],
   paginated: (query: DepartmentQuery) =>
     [...departmentQueryKeys.all, "paginated", query] as const,
 
@@ -37,6 +38,10 @@ type DepartmentQueryOptions = Omit<
 
 type DepartmentDetailQueryOptions = Omit<
   UseQueryOptions<Department, Error>,
+  "queryKey" | "queryFn"
+>;
+type DepartmentDetailQueryOptionSlim = Omit<
+  UseQueryOptions<Department[], Error>,
   "queryKey" | "queryFn"
 >;
 
@@ -90,6 +95,20 @@ export function useGetDepartment(
     queryKey: departmentQueryKeys.detail(id),
 
     queryFn: () => DepartmentApi.getDepartment(id),
+
+    enabled: !!id && (options?.enabled ?? true),
+  });
+}
+export function useGetDepartmentByLocationId(
+  id: string,
+  options?: DepartmentDetailQueryOptionSlim,
+) {
+  return useQuery<Department[], Error>({
+    ...options,
+
+    queryKey: departmentQueryKeys.department(id),
+
+    queryFn: () => DepartmentApi.getDepartmentByLocationId(id),
 
     enabled: !!id && (options?.enabled ?? true),
   });

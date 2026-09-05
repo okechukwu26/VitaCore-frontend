@@ -16,6 +16,8 @@ import { RoleManagementView } from "@/components/dashboard/role-management-view"
 import { ComingSoonView } from "@/components/dashboard/coming-soon-view";
 import { LocationsDepartmentsView } from "@/components/dashboard/location";
 
+import Users from "@/components/dashboard/user.invite";
+
 export default function StaffDashboardPage() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<SidebarTabKey>("overview");
@@ -39,6 +41,8 @@ export default function StaffDashboardPage() {
         return <RoleManagementView />;
       case "organization":
         return <LocationsDepartmentsView />;
+      case "users":
+        return <Users />;
 
       // Not built yet — placeholder so the nav is fully clickable while
       // you design/build each module incrementally.
@@ -60,7 +64,7 @@ export default function StaffDashboardPage() {
       case "rota-shifts":
       case "attendance-leave":
       case "organization":
-      case "users":
+
       case "audit-log":
       case "settings":
         return <ComingSoonView tab={activeTab} />;

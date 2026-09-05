@@ -1,0 +1,57 @@
+import type { Subscription } from "./types";
+import type { SeatUsage } from "./util";
+import { Badge } from "@/components/ui/badge";
+
+export function SubscriptionUsageCard({
+  subscription,
+  usage,
+}: {
+  subscription?: Subscription | null;
+  usage: SeatUsage;
+}) {
+  if (!subscription) return null;
+
+  const { limit, used, remaining, isExhausted } = usage;
+  const pct = limit ? Math.min((used / limit) * 100, 100) : 0;
+
+  return (
+    <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div className="flex items-center gap-2">
+          <p className="font-semibold text-slate-900">
+            {subscription.plan.name}
+          </p>
+          <Badge
+            variant="outline"
+            className="rounded-full border-slate-200 bg-white text-xs font-medium text-slate-500"
+          >
+            {subscription.plan.tier}
+          </Badge>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          {limit === null
+            ? `${used} staff member${used === 1 ? "" : "s"} · unlimited seats`
+            : `${used} of ${limit} staff seats used`}
+        </p>
+      </div>
+
+      {limit !== null && (
+        <div className="w-full sm:w-56">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+            <div
+              className={`h-full rounded-full ${isExhausted ? "bg-red-500" : "bg-indigo-500"}`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p
+            className={`mt-1 text-xs ${isExhausted ? "text-red-600" : "text-slate-500"}`}
+          >
+            {isExhausted
+              ? "No seats left on your plan"
+              : `${remaining} seat${remaining === 1 ? "" : "s"} remaining`}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

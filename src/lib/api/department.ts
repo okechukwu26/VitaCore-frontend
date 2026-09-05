@@ -30,6 +30,12 @@ export async function getDepartmentStats(): Promise<{
   const { data } = await apiClient.get(`${PATH}/all/stats`);
   return data.data;
 }
+export const getDepartmentByLocationId = async (
+  id: string,
+): Promise<Department[]> => {
+  const { data } = await apiClient.get(`${PATH}/${id}/all`);
+  return data.data;
+};
 
 export async function createDepartment(input: FormData): Promise<Department> {
   const { data } = await apiClient.post(`${PATH}`, input, {
@@ -62,4 +68,5 @@ export const DepartmentApi = {
   getPaginatedDepartments,
   getDepartment,
   getDepartmentStats,
+  getDepartmentByLocationId,
 };

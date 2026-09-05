@@ -57,8 +57,11 @@ export const RoleApi = {
       apiClient.post(`${PATH}/${id}/remove/permissions`, payload),
     );
   },
+  // async deleteRole(id:string){
+  //   return apiClient.delete(`${PATH}/${id}`)
+  // },
 
   async deleteRole(id: string): Promise<{ success: boolean }> {
-    return unwrapApiResponse(apiClient.delete(`/role/${id}`));
+    return unwrapApiResponse(apiClient.delete(`${PATH}/${id}`));
   },
 };

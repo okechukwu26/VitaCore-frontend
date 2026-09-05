@@ -2,7 +2,7 @@
 
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { RoleApi } from "@/lib/api/role";
-import { Permission, Role, RolePermission } from "@/lib/api/auth";
+import { Permission, Role } from "@/interface/role";
 
 export const roleQueryKeys = {
   all: ["roles"] as const,

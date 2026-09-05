@@ -19,7 +19,7 @@ export interface LocationQuery {
 export const locationQueryKeys = {
   all: ["locations"] as const,
   stats: ["location_stats"] as const,
-
+  locations_slim: ["locations_slim"] as const,
   paginated: (query: LocationQuery) =>
     [...locationQueryKeys.all, "paginated", query] as const,
 
@@ -33,6 +33,10 @@ type LocationQueryOptions = Omit<
 
 type LocationDetailQueryOptions = Omit<
   UseQueryOptions<Location, Error>,
+  "queryKey" | "queryFn"
+>;
+type LocationDetailQueryOptionsSlim = Omit<
+  UseQueryOptions<Location[], Error>,
   "queryKey" | "queryFn"
 >;
 type LocationStatsQueryOptions = Omit<
@@ -109,6 +113,14 @@ export function useGetLocationStats(option?: LocationStatsQueryOptions) {
     ...option,
     queryKey: locationQueryKeys.stats,
     queryFn: () => LocationApi.getLocationStats(),
+    staleTime: 5000,
+  });
+}
+export function useGetLocations(option?: LocationDetailQueryOptionsSlim) {
+  return useQuery<Location[], Error>({
+    ...option,
+    queryKey: locationQueryKeys.locations_slim,
+    queryFn: () => LocationApi.getLocations(),
     staleTime: 5000,
   });
 }

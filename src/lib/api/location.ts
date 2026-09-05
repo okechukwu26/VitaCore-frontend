@@ -27,6 +27,10 @@ export async function getLocation(id: string): Promise<Location> {
   const { data } = await apiClient.get(`${PATH}/${id}`);
   return data.data;
 }
+export const getLocations = async (): Promise<Location[]> => {
+  const { data } = await apiClient.get(`${PATH}/all/locations`);
+  return data.data;
+};
 
 export async function createLocation(formData: FormData): Promise<Location> {
   const { data } = await apiClient.post(`${PATH}`, formData, {
@@ -75,4 +79,5 @@ export const LocationApi = {
   updateLocatioStatus,
   getLocationStats,
   DeleteLocationImage,
+  getLocations,
 };

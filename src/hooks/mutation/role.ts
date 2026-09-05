@@ -136,7 +136,7 @@ export function useDeleteRoleMutation(
 
   return useMutation({
     mutationKey: ["roles", "delete"],
-    mutationFn: RoleApi.deleteRole,
+    mutationFn: (id: string) => RoleApi.deleteRole(id),
     ...options,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: roleQueryKeys.all });

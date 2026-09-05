@@ -21,7 +21,12 @@ interface PersistedAuthState {
 export type ApiErrorResponse = {
   success?: false;
   statusCode?: number;
-  message?: string;
+
+  response?: {
+    data?: {
+      message: string;
+    };
+  };
 };
 const AUTH_STORAGE_KEY = "vitalcore-auth";
 const MAX_REFRESH_ATTEMPTS = 3;
@@ -76,7 +81,6 @@ async function refreshAccessToken(): Promise<string> {
 
       const { accessToken, refreshToken: newRefreshToken } = data.data;
       useAuthStore.getState().setTokens(accessToken, newRefreshToken);
-      return accessToken;
       writeTokens(accessToken, newRefreshToken);
       return accessToken;
     } catch (err) {
@@ -163,7 +167,7 @@ apiClient.interceptors.response.use(
 
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<ApiErrorResponse>;
+    const axiosError = error as ApiErrorResponse;
     return axiosError.response?.data?.message ?? fallback;
   }
 

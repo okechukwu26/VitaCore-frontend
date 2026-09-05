@@ -8,3 +8,11 @@ export interface PaginatedDataRes<T> {
   message: string;
   statusCode: number;
 }
+
+export interface AxiosError {
+  response: {
+    data: {
+      message: string;
+    };
+  };
+}
