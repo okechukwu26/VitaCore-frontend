@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGetPaginatedInvite } from "@/hooks/query/invite";
 import { useGetCurrentSubscription } from "@/hooks/query/subscription";
-import { useGetMembeship } from "@/hooks/query/membership";
-// import { useGetRoles } from "@/hooks/query/role"; // swap in your real roles source
+import { useGetActiveSeat, useGetMembeship } from "@/hooks/query/membership";
 
 import { SubscriptionUsageCard } from "./_components/user/subscriptionUsageCard";
+import { AppPagination } from "./_components/AppPagination";
 
 import { MembersTab } from "./_components/user/MembershipTab";
 import { InvitesTab } from "./_components/user/InvitesTab";
@@ -18,11 +18,6 @@ import { Role } from "@/interface/role";
 import { InviteUserDialog } from "./_components/user/InviteUsageDialog";
 import { useRolesQuery } from "@/hooks";
 
-// Placeholder until roles come from an endpoint — the dialog and the
-// role filter both need the full list, not just what's on the members
-// already loaded.
-const roles: Role[] = [];
-
 const UsersPage = () => {
   const [tab, setTab] = useState("users");
 
@@ -30,6 +25,7 @@ const UsersPage = () => {
     data: memberData,
     query: memberQuery,
     updateQuery: updateMemberQuery,
+    refetch: memberRefetch,
   } = useGetMembeship();
   const {
     data: inviteData,
@@ -38,14 +34,23 @@ const UsersPage = () => {
     refetch,
   } = useGetPaginatedInvite();
   const { data: subscription } = useGetCurrentSubscription();
+  const { data: activeSeat, refetch: activeSeatRefetch } = useGetActiveSeat();
+
   const { data: roles } = useRolesQuery();
-  const allRoles = roles as Role[];
+  const allRoles = (roles ?? []) as Role[];
+
+  const memberTotal = memberData?.data?.totalInDb ?? 0;
+
+  const inviteTotal = inviteData?.data?.totalInDb ?? 0;
 
   const members = (memberData?.data?.result ?? []) as MembershipWithUser[];
-  const invites = (inviteData?.data.result ?? []) as InviteWithEmail[];
+  const invites = (inviteData?.data?.result ?? []) as InviteWithEmail[];
 
-  const seatUsage = getSeatUsage(subscription, members, invites);
-
+  const seatUsage = getSeatUsage(subscription, Number(activeSeat ?? 0));
+  const handleRefetch = () => {
+    memberRefetch();
+    activeSeatRefetch();
+  };
   const handleInvite = (invites: any) => {};
 
   return (
@@ -73,7 +78,7 @@ const UsersPage = () => {
                   roles={allRoles}
                   disabled={seatUsage.isExhausted}
                   onInvite={handleInvite}
-                  refetch={refetch}
+                  refetch={handleRefetch}
                 />
               )}
             </div>
@@ -84,6 +89,13 @@ const UsersPage = () => {
                 roles={allRoles}
                 query={memberQuery}
                 updateQuery={updateMemberQuery}
+                refetch={handleRefetch}
+              />
+              <AppPagination
+                page={memberQuery.page}
+                limit={memberQuery.limit}
+                total={memberTotal}
+                onPageChange={(page) => updateMemberQuery({ page })}
               />
             </TabsContent>
 
@@ -93,6 +105,12 @@ const UsersPage = () => {
                 query={inviteQuery}
                 updateQuery={updateInviteQuery}
                 refetch={refetch}
+              />
+              <AppPagination
+                page={inviteQuery.page}
+                limit={inviteQuery.limit}
+                total={inviteTotal}
+                onPageChange={(page) => updateInviteQuery({ page })}
               />
             </TabsContent>
           </Tabs>

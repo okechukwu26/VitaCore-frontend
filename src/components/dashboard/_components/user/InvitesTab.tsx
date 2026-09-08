@@ -9,14 +9,15 @@ import {
 } from "@/components/ui/select";
 import { Mail, Search } from "lucide-react";
 import type { InviteWithEmail } from "./types";
-import { getInviteName, getInviteRole } from "./util";
+import { getInvitedByName, getInviteName, getInviteRole } from "./util";
 import { EmailAvatar } from "./Avatar";
-import { RoleBadge } from "./Badges";
+
 import { InviteActions } from "./RowActions";
 import { InviteExpiry } from "./InviteExpiry";
 import type { InviteQuery } from "@/hooks/query/invite";
 import { useResendInvite, useRevokeInvite } from "@/hooks/mutation/invite";
 import { InviteStatusBadge } from "./invitedStatusBadge";
+import { RoleBadgeList } from "./RoleBadgeList";
 
 interface InvitesTabProps {
   invites: InviteWithEmail[];
@@ -38,6 +39,7 @@ export function InvitesTab({
       refetch();
     },
   });
+
   const { mutate: mutateOnCancel, isPending: cancelPending } = useRevokeInvite({
     onSuccess(data) {
       refetch();
@@ -88,6 +90,7 @@ export function InvitesTab({
       <div className="divide-y divide-slate-100">
         {invites.map((invite, index) => {
           const role = getInviteRole(invite);
+          const invitedBy = getInvitedByName(invite);
           return (
             <div
               key={invite.id}
@@ -95,21 +98,36 @@ export function InvitesTab({
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <EmailAvatar index={index} />
+
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-900">
-                    {getInviteName(invite)}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <p className="truncate font-semibold text-slate-900">
+                      {getInviteName(invite)}
+                    </p>
+                    {invite.status === "REVOKED" && (
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600 ring-1 ring-inset ring-red-600/10">
+                        Revoked
+                      </span>
+                    )}
+                  </div>
+
                   <p className="truncate text-sm text-slate-500">
-                    Invited by {invite.invitedBy?.firstName ?? "—"}
-                    {invite.invitedAt ? ` · ${invite.invitedAt}` : ""}
+                    {invite.email ?? "—"}
                   </p>
-                  {invite.status === "REVOKED" && invite.revokedBy && (
-                    <span className="mr-auto text-xs text-slate-400 sm:mr-0 sm:w-40 sm:shrink-0 sm:text-right">
-                      Revoked by {invite.revokedBy.firstName}{" "}
-                      {invite.revokedBy.lastName}
-                    </span>
-                  )}
+
+                  <p className="mt-0.5 truncate text-xs text-slate-400">
+                    Invited by {invitedBy ?? "—"}
+                    {invite.invitedAt ? ` · ${invite.invitedAt}` : ""}
+                    {invite.status === "REVOKED" && invite.revokedBy && (
+                      <>
+                        {" "}
+                        · Revoked by {invite.revokedBy.firstName}{" "}
+                        {invite.revokedBy.lastName}
+                      </>
+                    )}
+                  </p>
                 </div>
+
                 <div className="sm:hidden">
                   <InviteActions
                     resendLoading={isPending}
@@ -129,7 +147,7 @@ export function InvitesTab({
                   />
                 )}
 
-                {role && <RoleBadge name={role.name} />}
+                <RoleBadgeList memberRoles={invite.roles ?? []} max={2} />
 
                 <InviteStatusBadge
                   status={invite.status}

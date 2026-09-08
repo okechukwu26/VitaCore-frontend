@@ -17,6 +17,7 @@ export interface MembershipWithUser extends BaseMembership {
     lastName?: string;
     email?: string;
   };
+
   joinedAt?: string;
 }
 

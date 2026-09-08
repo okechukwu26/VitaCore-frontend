@@ -14,6 +14,7 @@ import { Loader2, Trash2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import type { MembershipWithUser } from "./types";
 import { getMembershipName, getMembershipEmail } from "./util";
+import { useDeactivateMember } from "@/hooks/mutation/memberRole";
 // import { useRemoveMember } from "@/hooks/mutation/membership";
 
 interface RemoveUserDialogProps {
@@ -31,16 +32,12 @@ export function RemoveUserDialog({
   const [confirmText, setConfirmText] = useState("");
   const name = getMembershipName(member);
 
-  //   const { mutate: removeMember, isPending } = useRemoveMember({
-  //     onSuccess: () => {
-  //       toast.success(`${name} has been removed`);
-  //       setIsOpen(false);
-  //       onSuccess?.();
-  //     },
-  //     onError: (error) => {
-  //       toast.error(error.message ?? "Couldn't remove user");
-  //     },
-  //   });
+  const { mutate: removeMember, isPending } = useDeactivateMember({
+    onSuccess: () => {
+      setIsOpen(false);
+      onSuccess?.();
+    },
+  });
 
   const isConfirmed =
     confirmText.trim().toLowerCase() === name.trim().toLowerCase();
@@ -99,21 +96,21 @@ export function RemoveUserDialog({
             variant="outline"
             className="h-10 rounded-lg"
             onClick={() => setIsOpen(false)}
-            // disabled={isPending}
+            disabled={isPending}
           >
             Cancel
           </Button>
           <Button
             variant="destructive"
             className="h-10 gap-2 rounded-lg px-5"
-            // onClick={() => removeMember(member.id)}
-            // disabled={isPending || !isConfirmed}
+            onClick={() => removeMember(member.id)}
+            disabled={isPending || !isConfirmed}
           >
-            {/* {isPending ? (
+            {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-            )} */}
-            "Remove user"
+              "Remove user"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

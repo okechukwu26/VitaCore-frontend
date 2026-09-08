@@ -1,5 +1,5 @@
 export interface RolePermission {
-  permission: Permission[];
+  permission: Permission;
   id: string;
   code: string;
   name: string;
@@ -24,7 +24,7 @@ export interface Role {
   name: string;
   description: string;
   isSystem: boolean;
-  rolePermission: RolePermission[];
+  rolePermissions: RolePermission[];
 }
 
 export interface MembershipRole {
@@ -33,15 +33,24 @@ export interface MembershipRole {
   roleId: string;
   createdAt: string;
   role: Role;
+  isSystem: boolean;
+  isEditable: boolean;
+  isDeletable: boolean;
   permissions: RolePermission[];
 }
 
 export interface Membership {
-  id?: string;
+  id: string;
   userId?: string;
   type?: string;
   status?: string;
   primaryDepartmentId?: string;
   primaryLocationId?: string;
+  deactivatedBy: {
+    firstName: string;
+    lastName: string;
+  };
+  deactivatedAt: Date;
+
   roles: MembershipRole[];
 }

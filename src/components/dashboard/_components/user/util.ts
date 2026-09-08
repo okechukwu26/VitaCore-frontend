@@ -57,7 +57,10 @@ export function getInviteName(invite: InviteWithEmail) {
 }
 
 export function getInviteRole(invite: InviteWithEmail) {
-  return invite.role?.[0];
+  return invite.roles?.[0];
+}
+export function getInvitedByName(invite: InviteWithEmail) {
+  return `${invite.invitedBy.firstName} ${invite.invitedBy.lastName}`;
 }
 
 /**
@@ -84,13 +87,12 @@ export interface SeatUsage {
 
 export function getSeatUsage(
   subscription: Subscription | null | undefined,
-  members: MembershipWithUser[],
-  invites: InviteWithEmail[],
+
+  activeSeat: number,
 ): SeatUsage {
   const limit = getStaffSeatLimit(subscription);
-  const activeMembers = members?.length;
-  const pendingInvites = invites?.filter((i) => i.status === "PENDING").length;
-  const used = activeMembers + pendingInvites;
+
+  const used = activeSeat;
   const remaining = limit === null ? null : Math.max(limit - used, 0);
   const isExhausted = limit !== null && remaining === 0;
   return { limit, used, remaining, isExhausted };

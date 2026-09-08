@@ -50,7 +50,7 @@ export type LoginResult = {
     status: string;
   };
   role: MembershipRole[];
-  staff: any;
+  staffProfile: any;
 };
 
 export type SignupTenantResult = {

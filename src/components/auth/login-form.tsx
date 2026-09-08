@@ -54,6 +54,7 @@ import {
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const defaultTab =
     searchParams.get("tab") === "patient" ? "patient" : "staff";
 
@@ -75,7 +76,7 @@ export function LoginForm() {
   const identifyMutation = useIdentifyUserMutation();
   const loginUserMutation = useLoginUserMutation();
   const loginPatientMutation = useLoginPatientMutation();
-
+  const setSession = useAuthStore((state) => state.setSession);
   const staffForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -125,6 +126,8 @@ export function LoginForm() {
           toast.success(
             `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
           );
+
+          setSession(session);
           setShowTenantModal(false);
           router.push("/dashboard");
         },

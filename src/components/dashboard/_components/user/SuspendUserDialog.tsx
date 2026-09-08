@@ -13,6 +13,11 @@ import { Loader2, UserX, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { MembershipWithUser } from "./types";
 import { getMembershipName } from "./util";
+import {
+  useReactivateMember,
+  useSuspendMember,
+} from "@/hooks/mutation/memberRole";
+import { AxiosError } from "axios";
 // import { useSuspendMember, useReactivateMember } from "@/hooks/mutation/membership";
 
 interface SuspendUserDialogProps {
@@ -28,16 +33,24 @@ export function SuspendUserDialog({
 }: SuspendUserDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isSuspended = member.status === "SUSPENDED";
+  const { mutate: suspend, isPending } = useSuspendMember({
+    onSuccess: () => {
+      toast.success(`${getMembershipName(member)} has been suspended`);
+      setIsOpen(false);
+      onSuccess?.();
+    },
+  });
+  const { mutate: reactivate, isPending: activateLoading } =
+    useReactivateMember({
+      onSuccess: () => {
+        toast.success(`${getMembershipName(member)} has been reactivated`);
+        setIsOpen(false);
+        onSuccess?.();
+      },
+    });
 
   //   const { mutate: suspend, isPending: isSuspending } = useSuspendMember({
-  //     onSuccess: () => {
-  //       toast.success(`${getMembershipName(member)} has been suspended`);
-  //       setIsOpen(false);
-  //       onSuccess?.();
-  //     },
-  //     onError: (error) => {
-  //       toast.error(error.message ?? "Couldn't suspend user");
-  //     },
+
   //   });
 
   //   const { mutate: reactivate, isPending: isReactivating } = useReactivateMember({
@@ -53,13 +66,13 @@ export function SuspendUserDialog({
 
   //   const isPending = isSuspending || isReactivating;
 
-  //   const handleConfirm = () => {
-  //     if (isSuspended) {
-  //       reactivate(member.id);
-  //     } else {
-  //       suspend(member.id);
-  //     }
-  //   };
+  const handleConfirm = () => {
+    if (isSuspended) {
+      reactivate(member.id);
+    } else {
+      suspend(member.id);
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -111,23 +124,23 @@ export function SuspendUserDialog({
             variant="outline"
             className="h-10 rounded-lg"
             onClick={() => setIsOpen(false)}
-            // disabled={isPending}
+            disabled={isPending || activateLoading}
           >
             Cancel
           </Button>
           <Button
             className="h-10 gap-2 rounded-lg px-5"
             variant={isSuspended ? "default" : "destructive"}
-            // onClick={handleConfirm}
-            // disabled={isPending}
+            onClick={handleConfirm}
+            disabled={isPending || activateLoading}
           >
-            {/* {isPending ? (
+            {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : isSuspended ? (
               "Reactivate"
             ) : (
-            )} */}
-            "Suspend"
+              "Suspend"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

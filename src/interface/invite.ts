@@ -1,4 +1,4 @@
-import { Role } from "./role";
+import { MembershipRole, Role } from "./role";
 
 export interface Invite {
   id: string;
@@ -7,8 +7,9 @@ export interface Invite {
   status: string;
   invitedBy: {
     firstName: string;
+    lastName: string;
   };
-  role: Role[];
+  roles: MembershipRole[];
   deletedAt: string;
   revokedBy: {
     firstName: true;

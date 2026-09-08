@@ -13,7 +13,7 @@ type AuthUser = LoginResult["user"];
 type AuthTenant = LoginResult["tenant"];
 type AuthMember = LoginResult["member"];
 type AuthRole = LoginResult["role"];
-type AuthStaff = LoginResult["staff"];
+type AuthStaff = LoginResult["staffProfile"];
 
 export type AuthState = {
   accessToken: string | null;
@@ -51,6 +51,7 @@ export type AuthState = {
   ) => void;
   setPreviewRoleId: (roleId: string | null, permissions: string[]) => void;
   clearSession: () => void;
+  isActive: boolean;
   isAuthenticated: () => boolean;
   isPatient: () => boolean;
   getDisplayRoleLabel: () => string;
@@ -100,6 +101,7 @@ export const useAuthStore = create<AuthState>()(
       member: null,
       role: null,
       permissions: new Set(),
+      isActive: false,
       account: null,
       patient: null,
       previewRoleId: null,
@@ -117,7 +119,8 @@ export const useAuthStore = create<AuthState>()(
           user: session.user,
           tenant: session.tenant,
           member: session.member,
-          staff: session.staff,
+          staff: session.staffProfile,
+          isActive: session.member.status === "ACTIVE",
           role: session.role,
           permissions: extractPermissions(session.role),
           account: null,

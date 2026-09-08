@@ -25,6 +25,8 @@ import { InviteWithEmail, MembershipWithUser } from "./types";
 import { EditRoleDialog } from "./EditRoleDialog";
 import { SuspendUserDialog } from "./SuspendUserDialog";
 import { RemoveUserDialog } from "./RemoveUserDialog";
+import { Role } from "@/interface/role";
+import { useState } from "react";
 
 export function InviteActions({
   onResend,
@@ -86,6 +88,8 @@ export function UserActions({
   onReactivate,
   onRemove,
   member,
+  roles,
+  refetch,
 }: {
   status: string;
   onEditRole?: () => void;
@@ -93,10 +97,19 @@ export function UserActions({
   onReactivate?: () => void;
   onRemove?: () => void;
   member: MembershipWithUser;
+  roles: Role[];
+  refetch: () => void;
 }) {
   const isActive = status?.toLowerCase() === "active";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleActionSuccess = () => {
+    refetch();
+    setMenuOpen(false);
+  };
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon">
           <MoreVertical className="h-4 w-4" />
@@ -105,7 +118,8 @@ export function UserActions({
       <DropdownMenuContent>
         <EditRoleDialog
           member={member}
-          roles={member.roles}
+          roles={roles}
+          onSuccess={handleActionSuccess}
           trigger={
             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
               Edit role
@@ -114,6 +128,7 @@ export function UserActions({
         />
         <SuspendUserDialog
           member={member}
+          onSuccess={handleActionSuccess}
           trigger={
             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
               {member.status === "SUSPENDED" ? "Reactivate" : "Suspend"}
@@ -122,6 +137,7 @@ export function UserActions({
         />
         <RemoveUserDialog
           member={member}
+          onSuccess={handleActionSuccess}
           trigger={
             <DropdownMenuItem
               onSelect={(e) => e.preventDefault()}

@@ -3,7 +3,16 @@ import { apiClient, unwrapApiResponse } from "@/lib/api/client";
 export type PlanPrice = {
   id: string;
   interval: "MONTH" | "YEAR";
-  currency: "NGN" | "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "ZAR" | "GHS" | "KES";
+  currency:
+    | "NGN"
+    | "USD"
+    | "EUR"
+    | "GBP"
+    | "CAD"
+    | "AUD"
+    | "ZAR"
+    | "GHS"
+    | "KES";
   amount: number; // in minor units (kobo, cents, pence, pesewas)
   isActive: boolean;
 };
@@ -42,18 +51,90 @@ export const FALLBACK_PLANS: SubscriptionPlan[] = [
     isActive: true,
     sortOrder: 1,
     prices: [
-      { id: "p-basic-m-ngn", interval: "MONTH", currency: "NGN", amount: 1500000, isActive: true },
-      { id: "p-basic-y-ngn", interval: "YEAR", currency: "NGN", amount: 15000000, isActive: true },
-      { id: "p-basic-m-usd", interval: "MONTH", currency: "USD", amount: 1900, isActive: true },
-      { id: "p-basic-y-usd", interval: "YEAR", currency: "USD", amount: 19000, isActive: true },
-      { id: "p-basic-m-gbp", interval: "MONTH", currency: "GBP", amount: 1500, isActive: true },
-      { id: "p-basic-y-gbp", interval: "YEAR", currency: "GBP", amount: 15000, isActive: true },
-      { id: "p-basic-m-eur", interval: "MONTH", currency: "EUR", amount: 1800, isActive: true },
-      { id: "p-basic-y-eur", interval: "YEAR", currency: "EUR", amount: 18000, isActive: true },
-      { id: "p-basic-m-ghs", interval: "MONTH", currency: "GHS", amount: 25000, isActive: true },
-      { id: "p-basic-y-ghs", interval: "YEAR", currency: "GHS", amount: 250000, isActive: true },
-      { id: "p-basic-m-kes", interval: "MONTH", currency: "KES", amount: 250000, isActive: true },
-      { id: "p-basic-y-kes", interval: "YEAR", currency: "KES", amount: 2500000, isActive: true },
+      {
+        id: "p-basic-m-ngn",
+        interval: "MONTH",
+        currency: "NGN",
+        amount: 1500000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-ngn",
+        interval: "YEAR",
+        currency: "NGN",
+        amount: 15000000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-m-usd",
+        interval: "MONTH",
+        currency: "USD",
+        amount: 1900,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-usd",
+        interval: "YEAR",
+        currency: "USD",
+        amount: 19000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-m-gbp",
+        interval: "MONTH",
+        currency: "GBP",
+        amount: 1500,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-gbp",
+        interval: "YEAR",
+        currency: "GBP",
+        amount: 15000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-m-eur",
+        interval: "MONTH",
+        currency: "EUR",
+        amount: 1800,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-eur",
+        interval: "YEAR",
+        currency: "EUR",
+        amount: 18000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-m-ghs",
+        interval: "MONTH",
+        currency: "GHS",
+        amount: 25000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-ghs",
+        interval: "YEAR",
+        currency: "GHS",
+        amount: 250000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-m-kes",
+        interval: "MONTH",
+        currency: "KES",
+        amount: 250000,
+        isActive: true,
+      },
+      {
+        id: "p-basic-y-kes",
+        interval: "YEAR",
+        currency: "KES",
+        amount: 2500000,
+        isActive: true,
+      },
     ],
     limits: [
       { key: "MAX_STAFF", value: 5 },
@@ -90,18 +171,90 @@ export const FALLBACK_PLANS: SubscriptionPlan[] = [
     isActive: true,
     sortOrder: 2,
     prices: [
-      { id: "p-pro-m-ngn", interval: "MONTH", currency: "NGN", amount: 4500000, isActive: true },
-      { id: "p-pro-y-ngn", interval: "YEAR", currency: "NGN", amount: 45000000, isActive: true },
-      { id: "p-pro-m-usd", interval: "MONTH", currency: "USD", amount: 4900, isActive: true },
-      { id: "p-pro-y-usd", interval: "YEAR", currency: "USD", amount: 49000, isActive: true },
-      { id: "p-pro-m-gbp", interval: "MONTH", currency: "GBP", amount: 3900, isActive: true },
-      { id: "p-pro-y-gbp", interval: "YEAR", currency: "GBP", amount: 39000, isActive: true },
-      { id: "p-pro-m-eur", interval: "MONTH", currency: "EUR", amount: 4500, isActive: true },
-      { id: "p-pro-y-eur", interval: "YEAR", currency: "EUR", amount: 45000, isActive: true },
-      { id: "p-pro-m-ghs", interval: "MONTH", currency: "GHS", amount: 65000, isActive: true },
-      { id: "p-pro-y-ghs", interval: "YEAR", currency: "GHS", amount: 650000, isActive: true },
-      { id: "p-pro-m-kes", interval: "MONTH", currency: "KES", amount: 650000, isActive: true },
-      { id: "p-pro-y-kes", interval: "YEAR", currency: "KES", amount: 6500000, isActive: true },
+      {
+        id: "p-pro-m-ngn",
+        interval: "MONTH",
+        currency: "NGN",
+        amount: 4500000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-ngn",
+        interval: "YEAR",
+        currency: "NGN",
+        amount: 45000000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-m-usd",
+        interval: "MONTH",
+        currency: "USD",
+        amount: 4900,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-usd",
+        interval: "YEAR",
+        currency: "USD",
+        amount: 49000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-m-gbp",
+        interval: "MONTH",
+        currency: "GBP",
+        amount: 3900,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-gbp",
+        interval: "YEAR",
+        currency: "GBP",
+        amount: 39000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-m-eur",
+        interval: "MONTH",
+        currency: "EUR",
+        amount: 4500,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-eur",
+        interval: "YEAR",
+        currency: "EUR",
+        amount: 45000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-m-ghs",
+        interval: "MONTH",
+        currency: "GHS",
+        amount: 65000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-ghs",
+        interval: "YEAR",
+        currency: "GHS",
+        amount: 650000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-m-kes",
+        interval: "MONTH",
+        currency: "KES",
+        amount: 650000,
+        isActive: true,
+      },
+      {
+        id: "p-pro-y-kes",
+        interval: "YEAR",
+        currency: "KES",
+        amount: 6500000,
+        isActive: true,
+      },
     ],
     limits: [
       { key: "MAX_STAFF", value: 25 },
@@ -138,18 +291,90 @@ export const FALLBACK_PLANS: SubscriptionPlan[] = [
     isActive: true,
     sortOrder: 3,
     prices: [
-      { id: "p-std-m-ngn", interval: "MONTH", currency: "NGN", amount: 9000000, isActive: true },
-      { id: "p-std-y-ngn", interval: "YEAR", currency: "NGN", amount: 90000000, isActive: true },
-      { id: "p-std-m-usd", interval: "MONTH", currency: "USD", amount: 9900, isActive: true },
-      { id: "p-std-y-usd", interval: "YEAR", currency: "USD", amount: 99000, isActive: true },
-      { id: "p-std-m-gbp", interval: "MONTH", currency: "GBP", amount: 7900, isActive: true },
-      { id: "p-std-y-gbp", interval: "YEAR", currency: "GBP", amount: 79000, isActive: true },
-      { id: "p-std-m-eur", interval: "MONTH", currency: "EUR", amount: 8900, isActive: true },
-      { id: "p-std-y-eur", interval: "YEAR", currency: "EUR", amount: 89000, isActive: true },
-      { id: "p-std-m-ghs", interval: "MONTH", currency: "GHS", amount: 130000, isActive: true },
-      { id: "p-std-y-ghs", interval: "YEAR", currency: "GHS", amount: 1300000, isActive: true },
-      { id: "p-std-m-kes", interval: "MONTH", currency: "KES", amount: 1300000, isActive: true },
-      { id: "p-std-y-kes", interval: "YEAR", currency: "KES", amount: 13000000, isActive: true },
+      {
+        id: "p-std-m-ngn",
+        interval: "MONTH",
+        currency: "NGN",
+        amount: 9000000,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-ngn",
+        interval: "YEAR",
+        currency: "NGN",
+        amount: 90000000,
+        isActive: true,
+      },
+      {
+        id: "p-std-m-usd",
+        interval: "MONTH",
+        currency: "USD",
+        amount: 9900,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-usd",
+        interval: "YEAR",
+        currency: "USD",
+        amount: 99000,
+        isActive: true,
+      },
+      {
+        id: "p-std-m-gbp",
+        interval: "MONTH",
+        currency: "GBP",
+        amount: 7900,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-gbp",
+        interval: "YEAR",
+        currency: "GBP",
+        amount: 79000,
+        isActive: true,
+      },
+      {
+        id: "p-std-m-eur",
+        interval: "MONTH",
+        currency: "EUR",
+        amount: 8900,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-eur",
+        interval: "YEAR",
+        currency: "EUR",
+        amount: 89000,
+        isActive: true,
+      },
+      {
+        id: "p-std-m-ghs",
+        interval: "MONTH",
+        currency: "GHS",
+        amount: 130000,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-ghs",
+        interval: "YEAR",
+        currency: "GHS",
+        amount: 1300000,
+        isActive: true,
+      },
+      {
+        id: "p-std-m-kes",
+        interval: "MONTH",
+        currency: "KES",
+        amount: 1300000,
+        isActive: true,
+      },
+      {
+        id: "p-std-y-kes",
+        interval: "YEAR",
+        currency: "KES",
+        amount: 13000000,
+        isActive: true,
+      },
     ],
     limits: [
       { key: "MAX_STAFF", value: 100 },
@@ -217,7 +442,7 @@ export const FALLBACK_PLANS: SubscriptionPlan[] = [
 export async function fetchPlans(): Promise<SubscriptionPlan[]> {
   try {
     const plans = await unwrapApiResponse<SubscriptionPlan[]>(
-      apiClient.get("/plans")
+      apiClient.get("/plans"),
     );
     if (plans && plans.length > 0) {
       return plans;
@@ -227,3 +452,7 @@ export async function fetchPlans(): Promise<SubscriptionPlan[]> {
     return FALLBACK_PLANS;
   }
 }
+export const getPlanByCurrency = async (currency: string) => {
+  const { data } = await apiClient.get(`/plans/${currency}`);
+  return data.data;
+};

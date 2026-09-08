@@ -2,24 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import {
-  AlertTriangle,
-  Building2,
-  Lock,
-  Mail,
-  MapPin,
-  Sparkles,
-} from "lucide-react";
+import { AlertTriangle, Building2, Loader2, Mail, MapPin } from "lucide-react";
 
-import {
-  detectUserLocation,
-  hasActivePriceForCurrency,
-  UserLocation,
-} from "@/lib/geo";
+import { detectUserLocation, UserLocation } from "@/lib/geo";
 import { signupSchema, type SignupFormValues } from "@/lib/validations/auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
@@ -33,26 +22,35 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
-import { usePlansQuery } from "@/hooks/query";
-import { useLoginUserMutation, useSignupTenantMutation } from "@/hooks/mutation";
+import { useGetPlanByCurrency } from "@/hooks/query";
+import {
+  useLoginUserMutation,
+  useSignupTenantMutation,
+} from "@/hooks/mutation";
+
+type SignupPhase =
+  | "detecting-location" // geo lookup in flight
+  | "checking-plan" // location known, plan query in flight
+  | "unsupported" // location known, no plan for that currency (or geo failed)
+  | "ready"; // plan exists for this currency — form usable
 
 export function SignupForm() {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
 
-  // TanStack Query & Mutation Hooks
-  const { data: plans = [] } = usePlansQuery();
+  const [phase, setPhase] = useState<SignupPhase>("detecting-location");
+  const [location, setLocation] = useState<UserLocation | null>(null);
+
+  const {
+    data: plan,
+    isPending: isPlanPending,
+    isFetched: isPlanFetched,
+  } = useGetPlanByCurrency(location?.currency ?? "", {
+    enabled: Boolean(location?.currency),
+  });
+
   const signupMutation = useSignupTenantMutation();
   const loginMutation = useLoginUserMutation();
-
-  const [location, setLocation] = useState<UserLocation>({
-    countryCode: "NG",
-    countryName: "Nigeria",
-    currency: "NGN",
-    currencySymbol: "₦",
-    isSupported: true,
-  });
-  const [isLocationSupported, setIsLocationSupported] = useState(true);
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -65,30 +63,52 @@ export function SignupForm() {
     },
   });
 
+  // Step 1: detect location on mount.
   useEffect(() => {
+    let cancelled = false;
+
     async function checkBrowserLocation() {
       try {
         const loc = await detectUserLocation();
+        if (cancelled) return;
+
+        if (!loc.isSupported || !loc.currency) {
+          setLocation(loc);
+          setPhase("unsupported");
+          return;
+        }
+
         setLocation(loc);
-
-        const supported =
-          loc.isSupported &&
-          Boolean(loc.currency) &&
-          hasActivePriceForCurrency(plans, loc.currency);
-
-        setIsLocationSupported(supported);
+        setPhase("checking-plan");
       } catch {
-        setIsLocationSupported(true);
+        if (cancelled) return;
+        setLocation(null);
+        setPhase("unsupported");
       }
     }
+
     checkBrowserLocation();
-  }, [plans]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Step 2: once location is known, wait for the currency-scoped plan
+  // query to settle, then decide if registration is actually possible.
+  useEffect(() => {
+    if (phase !== "checking-plan") return;
+    if (isPlanPending || !isPlanFetched) return;
+
+    setPhase(plan ? "ready" : "unsupported");
+  }, [phase, plan, isPlanPending, isPlanFetched]);
+
+  const fieldsDisabled =
+    phase !== "ready" || signupMutation.isPending || loginMutation.isPending;
+  const isSubmitting = signupMutation.isPending || loginMutation.isPending;
 
   async function onSubmit(values: SignupFormValues) {
-    if (!isLocationSupported) {
-      toast.error(
-        `Registration is not currently available for ${location.countryName}.`
-      );
+    if (phase !== "ready" || !location) {
+      toast.error("Registration isn't available yet for your region.");
       return;
     }
 
@@ -116,14 +136,31 @@ export function SignupForm() {
               onSuccess: () => {
                 router.push("/dashboard");
               },
-            }
+            },
           );
         },
-      }
+      },
     );
   }
 
-  const isSubmitting = signupMutation.isPending || loginMutation.isPending;
+  const regionBadge = useMemo(() => {
+    if (!location) return "Detecting your region…";
+    return `${location.countryName}${
+      location.currency
+        ? ` (${location.currencySymbol} ${location.currency})`
+        : " (No pricing)"
+    }`;
+  }, [location]);
+
+  const submitLabel = () => {
+    if (isSubmitting) return "Creating workspace...";
+    if (phase === "detecting-location") return "Detecting your location…";
+    if (phase === "checking-plan") return "Checking availability…";
+    if (phase === "unsupported") {
+      return `Registration Unavailable${location ? ` in ${location.countryName}` : ""}`;
+    }
+    return "Create Organization & Launch";
+  };
 
   return (
     <Card className="w-full max-w-lg border-border/80 bg-card/80 shadow-2xl backdrop-blur-xl rounded-2xl glow-cyan">
@@ -131,35 +168,42 @@ export function SignupForm() {
         <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-teal-500 text-white shadow-md">
           <Building2 className="size-5" />
         </div>
-        <CardTitle className="text-2xl font-extrabold tracking-tight">Create your organization</CardTitle>
+        <CardTitle className="text-2xl font-extrabold tracking-tight">
+          Create your organization
+        </CardTitle>
         <CardDescription className="text-xs">
-          Register a new tenant workspace and launch your clinical operating system.
+          Register a new tenant workspace and launch your clinical operating
+          system.
         </CardDescription>
 
-        {/* Browser Detected Location Badge (Locked to user's browser location) */}
         <div className="mt-3 flex items-center justify-center text-xs">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs">
-            <MapPin className="size-3.5 text-primary" />
+            {phase === "detecting-location" || phase === "checking-plan" ? (
+              <Loader2 className="size-3.5 animate-spin text-primary" />
+            ) : (
+              <MapPin className="size-3.5 text-primary" />
+            )}
             <span>Region:</span>
-            <span className="font-bold text-foreground">
-              {location.countryName} {location.currency ? `(${location.currencySymbol} ${location.currency})` : "(No Pricing)"}
-            </span>
+            <span className="font-bold text-foreground">{regionBadge}</span>
           </div>
         </div>
       </CardHeader>
 
       <CardContent className="pt-4">
-        {/* Unsupported Region Blocker Banner */}
-        {!isLocationSupported && (
+        {phase === "unsupported" && (
           <div className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-left">
             <div className="flex items-start gap-3">
               <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                  No pricing available for {location.countryName}
+                  {location
+                    ? `No pricing available for ${location.countryName}`
+                    : "We couldn't determine your region"}
                 </p>
                 <p className="text-xs text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
-                  VitalCore does not currently support automated organization registrations or localized billing for your country. Self-service signup is not available in your region.
+                  VitalCore does not currently support automated organization
+                  registrations or localized billing for your region.
+                  Self-service signup is not available here.
                 </p>
                 <div className="pt-2">
                   <Button
@@ -185,7 +229,7 @@ export function SignupForm() {
             <Input
               id="tenantName"
               placeholder="e.g. Cedar Crest Hospital"
-              disabled={!isLocationSupported || isSubmitting}
+              disabled={fieldsDisabled}
               aria-invalid={Boolean(form.formState.errors.tenantName)}
               {...form.register("tenantName")}
             />
@@ -203,7 +247,7 @@ export function SignupForm() {
                 id="ownerFirstName"
                 autoComplete="given-name"
                 placeholder="First name"
-                disabled={!isLocationSupported || isSubmitting}
+                disabled={fieldsDisabled}
                 aria-invalid={Boolean(form.formState.errors.ownerFirstName)}
                 {...form.register("ownerFirstName")}
               />
@@ -220,7 +264,7 @@ export function SignupForm() {
                 id="ownerLastName"
                 autoComplete="family-name"
                 placeholder="Last name"
-                disabled={!isLocationSupported || isSubmitting}
+                disabled={fieldsDisabled}
                 aria-invalid={Boolean(form.formState.errors.ownerLastName)}
                 {...form.register("ownerLastName")}
               />
@@ -239,7 +283,7 @@ export function SignupForm() {
               type="email"
               autoComplete="email"
               placeholder="admin@clinic.com"
-              disabled={!isLocationSupported || isSubmitting}
+              disabled={fieldsDisabled}
               aria-invalid={Boolean(form.formState.errors.ownerEmail)}
               {...form.register("ownerEmail")}
             />
@@ -256,7 +300,7 @@ export function SignupForm() {
               id="ownerPassword"
               autoComplete="new-password"
               placeholder="At least 8 characters"
-              disabled={!isLocationSupported || isSubmitting}
+              disabled={fieldsDisabled}
               aria-invalid={Boolean(form.formState.errors.ownerPassword)}
               {...form.register("ownerPassword")}
             />
@@ -273,20 +317,22 @@ export function SignupForm() {
 
           <Button
             type="submit"
-            className="w-full h-10 rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md hover:shadow-lg mt-2"
-            disabled={!isLocationSupported || isSubmitting}
+            className="w-full h-10 rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md hover:shadow-lg mt-2 gap-2"
+            disabled={fieldsDisabled}
           >
-            {isSubmitting
-              ? "Creating workspace..."
-              : !isLocationSupported
-                ? `Registration Unavailable in ${location.countryName}`
-                : "Create Organization & Launch"}
+            {(phase === "detecting-location" ||
+              phase === "checking-plan" ||
+              isSubmitting) && <Loader2 className="size-4 animate-spin" />}
+            {submitLabel()}
           </Button>
         </form>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-primary hover:underline">
+          <Link
+            href="/login"
+            className="font-semibold text-primary hover:underline"
+          >
             Sign in
           </Link>
         </p>

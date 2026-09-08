@@ -105,12 +105,13 @@ async function refreshAccessToken(): Promise<string> {
 
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const raw = localStorage.getItem("vitalcore-auth");
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as {
           state?: { accessToken?: string | null };
         };
+
         const token = parsed.state?.accessToken;
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;

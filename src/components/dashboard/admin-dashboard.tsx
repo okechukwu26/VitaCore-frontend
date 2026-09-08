@@ -18,7 +18,8 @@ import { BedOccupancyCard } from "./_components/dashboardAnalytics/BedoccupancyC
 import { AuditLogFeed } from "./_components/dashboardAnalytics/AuditLogFeed";
 
 export function AdminDashboardView() {
-  const tenant = useAuthStore((state) => state.tenant);
+  const state = useAuthStore((state) => state);
+
   const { data, isLoading, isError, refetch } = useGetDashboardAnalytic();
 
   if (isLoading) return <DashboardSkeleton />;
@@ -42,7 +43,7 @@ export function AdminDashboardView() {
 
   return (
     <div className="space-y-8 pb-10">
-      <DashboardHeader facilityId={tenant?.slug ?? "vitalcore-main"} />
+      <DashboardHeader facilityId={state.tenant?.slug ?? "vitalcore-main"} />
 
       <KeyMetricsGrid
         revenue={data.revenue}

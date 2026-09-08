@@ -16,25 +16,36 @@ import {
   useDebouncedValue,
 } from "./util";
 
-import { RoleBadge, UserStatusBadge } from "./Badges";
+import { UserStatusBadge } from "./Badges";
 import { UserActions } from "./RowActions";
 import { Role } from "@/interface/role";
 import { InitialsAvatar } from "./Avatar";
 import { MembershipQuery } from "@/hooks/query/membership";
+import { RoleBadgeList } from "./RoleBadgeList";
+import { useAuthStore } from "@/stores/auth-store";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function MembersTab({
   members,
   roles,
   query,
   updateQuery,
+  refetch,
 }: {
   members: MembershipWithUser[];
   roles: Role[];
   query: MembershipQuery;
+  refetch: () => void;
   updateQuery: (updates: Partial<MembershipQuery>) => void;
 }) {
   const [searchInput, setSearchInput] = useState(query.search);
   const debouncedSearch = useDebouncedValue(searchInput, 350);
+  const { member: loggedInMember } = useAuthStore();
   const [roleId, setRoleId] = useState("all");
   const [status, setStatus] = useState("all");
   useEffect(() => {
@@ -87,61 +98,116 @@ export function MembersTab({
             <SelectContent>
               <SelectItem value="all">All status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="suspended">Suspended</SelectItem>
+              <SelectItem value="SUSPENDED">Suspended</SelectItem>
+              <SelectItem value="DEACTIVATED">Deactivated</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
-
-      <div className="divide-y divide-slate-100">
-        {members.map((member, index) => {
-          const role = getPrimaryRole(member);
-          return (
-            <div
-              key={member.id}
-              className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <InitialsAvatar
-                  name={getMembershipName(member)}
-                  index={index}
-                />
-                <div className="min-w-0 flex-1">
+      <TooltipProvider>
+        <div className="divide-y divide-slate-100">
+          {members.map((member, index) => {
+            return (
+              <div
+                key={member.id}
+                className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <InitialsAvatar
+                    name={getMembershipName(member)}
+                    index={index}
+                  />
+                  {/* <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-slate-900">
                     {getMembershipName(member)}
                   </p>
                   <p className="truncate text-sm text-slate-500">
                     {getMembershipEmail(member)}
                   </p>
+                </div> */}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-slate-900">
+                      {getMembershipName(member)}
+                    </p>
+
+                    <p className="truncate text-sm text-slate-500">
+                      {getMembershipEmail(member)}
+                    </p>
+
+                    {member.status === "DEACTIVATED" &&
+                      member.deactivatedAt &&
+                      member.deactivatedBy && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="cursor-help">
+                              <UserStatusBadge status={member.status} />
+                            </div>
+                          </TooltipTrigger>
+
+                          <TooltipContent>
+                            <div className="space-y-1">
+                              <p className="font-medium">
+                                Deactivated by {member.deactivatedBy.firstName}{" "}
+                                {member.deactivatedBy.lastName}
+                              </p>
+
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(
+                                  member.deactivatedAt,
+                                ).toLocaleString()}
+                              </p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                  </div>
+                  <div className="sm:hidden">
+                    {member.type !== "OWNER" &&
+                      member.id !== loggedInMember?.id &&
+                      member.status !== "DEACTIVATED" && (
+                        <UserActions
+                          status={member.status ?? ""}
+                          member={member}
+                          roles={roles}
+                          refetch={refetch}
+                        />
+                      )}
+                  </div>
                 </div>
-                <div className="sm:hidden">
-                  <UserActions status={member.status ?? ""} member={member} />
+
+                <div className="flex flex-wrap items-center gap-2 pl-14 sm:flex-nowrap sm:pl-0">
+                  <RoleBadgeList memberRoles={member.roles ?? []} max={2} />
+                  <UserStatusBadge status={member.status ?? ""} />
+                  <div className="hidden sm:block">
+                    {member.type !== "OWNER" &&
+                      member.id !== loggedInMember?.id &&
+                      member.status !== "DEACTIVATED" && (
+                        <UserActions
+                          status={member.status ?? ""}
+                          member={member}
+                          roles={roles}
+                          refetch={refetch}
+                        />
+                      )}
+                  </div>
                 </div>
               </div>
+            );
+          })}
 
-              <div className="flex flex-wrap items-center gap-2 pl-14 sm:flex-nowrap sm:pl-0">
-                {role && <RoleBadge name={role.name} />}
-                <UserStatusBadge status={member.status ?? ""} />
-                <div className="hidden sm:block">
-                  <UserActions status={member.status ?? ""} member={member} />
-                </div>
+          {members.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+                <Search className="h-5 w-5 text-slate-400" />
               </div>
+              <p className="font-medium text-slate-900">No users found</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Try a different search, role, or status filter.
+              </p>
             </div>
-          );
-        })}
-
-        {members.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-              <Search className="h-5 w-5 text-slate-400" />
-            </div>
-            <p className="font-medium text-slate-900">No users found</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Try a different search, role, or status filter.
-            </p>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </TooltipProvider>
     </div>
   );
 }
