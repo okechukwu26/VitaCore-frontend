@@ -1,5 +1,5 @@
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
-import { Permission, Role, RolePermission } from "@/lib/api/auth";
+import { Permission, Role, RolePermission } from "@/interface/role";
 
 export interface CreateRoleInput {
   name: string;

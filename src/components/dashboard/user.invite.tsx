@@ -17,6 +17,7 @@ import type {
 import { Role } from "@/interface/role";
 import { InviteUserDialog } from "./_components/user/InviteUsageDialog";
 import { useRolesQuery } from "@/hooks";
+import { BulkInviteDialog } from "./_components/user/BulkInviteDialog";
 
 const UsersPage = () => {
   const [tab, setTab] = useState("users");
@@ -49,6 +50,7 @@ const UsersPage = () => {
   const seatUsage = getSeatUsage(subscription, Number(activeSeat ?? 0));
   const handleRefetch = () => {
     memberRefetch();
+    refetch();
     activeSeatRefetch();
   };
   const handleInvite = (invites: any) => {};
@@ -74,12 +76,19 @@ const UsersPage = () => {
               </TabsList>
 
               {tab === "invites" && (
-                <InviteUserDialog
-                  roles={allRoles}
-                  disabled={seatUsage.isExhausted}
-                  onInvite={handleInvite}
-                  refetch={handleRefetch}
-                />
+                <div className="flex flex-wrap gap-2">
+                  <BulkInviteDialog
+                    roles={allRoles}
+                    disabled={seatUsage.isExhausted}
+                    refetch={handleRefetch}
+                  />
+                  <InviteUserDialog
+                    roles={allRoles}
+                    disabled={seatUsage.isExhausted}
+                    onInvite={handleInvite}
+                    refetch={handleRefetch}
+                  />
+                </div>
               )}
             </div>
 
@@ -104,7 +113,7 @@ const UsersPage = () => {
                 invites={invites}
                 query={inviteQuery}
                 updateQuery={updateInviteQuery}
-                refetch={refetch}
+                refetch={handleRefetch}
               />
               <AppPagination
                 page={inviteQuery.page}

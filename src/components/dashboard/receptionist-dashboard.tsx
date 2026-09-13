@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/stores/auth-store";
-import { useInvoicesQuery } from "@/hooks/query/billing";
+import { useBillingInvoicesQuery } from "@/hooks/query/billing";
 import { useCollectPaymentMutation } from "@/hooks/mutation/billing";
 import { useDispatchPatientMutation } from "@/hooks/mutation/clinical";
 
@@ -42,7 +42,7 @@ export function ReceptionistDashboardView() {
   const currencySymbol = tenant?.defaultCurrency === "NGN" ? "₦" : "$";
 
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: billingQueue = [] } = useInvoicesQuery(tenant?.id);
+  const { data: billingQueue = [] } = useBillingInvoicesQuery(tenant?.id);
   const collectPaymentMutation = useCollectPaymentMutation();
   const dispatchPatientMutation = useDispatchPatientMutation();
 

@@ -19,7 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Permission, Role } from "@/lib/api/auth";
+import type { Permission, Role } from "@/interface/role";
 
 interface PermissionMatrixProps {
   role: Role | null;
@@ -42,6 +42,7 @@ export function PermissionMatrix({
   const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
   const [toAdd, setToAdd] = useState<string[]>([]);
   const [toRemove, setToRemove] = useState<string[]>([]);
+  console.log(role?.rolePermission);
 
   const activePermissions: Permission[] =
     role?.rolePermission?.flatMap((rp) => rp.permission ?? []) ?? [];

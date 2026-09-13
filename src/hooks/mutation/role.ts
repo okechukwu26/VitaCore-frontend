@@ -12,7 +12,7 @@ import {
   type CreateRoleInput,
   type UpdateRoleInput,
 } from "@/lib/api/role";
-import { Role } from "@/lib/api/auth";
+import { Role } from "@/interface/role";
 import { roleQueryKeys } from "@/hooks/query/role";
 import { getApiErrorMessage } from "@/lib/api/client";
 export interface PermissionBody {

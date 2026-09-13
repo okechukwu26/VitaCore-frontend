@@ -59,6 +59,7 @@ export type AuthState = {
   hasPermission: (permissionCode: string) => boolean;
   hasAnyPermission: (permissionCodes: string[]) => boolean;
   isOwner: () => boolean;
+  isOwnerOrAdmin: () => boolean;
   setTokens: (accessToken: string, refreshToken?: string) => void;
   clearAuth: () => void;
 };
@@ -193,6 +194,13 @@ export const useAuthStore = create<AuthState>()(
       },
 
       isOwner: (): boolean => get().member?.type === "OWNER",
+
+      isOwnerOrAdmin: (): boolean => {
+        const state = get();
+        if (state.member?.type === "OWNER") return true;
+        const roleNames = extractRoleNames(state.role).map((r) => r.toUpperCase());
+        return roleNames.includes("ADMIN") || roleNames.includes("OWNER");
+      },
 
       hasPermission: (permissionCode: string): boolean => {
         const state = get();

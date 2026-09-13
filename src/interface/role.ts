@@ -24,7 +24,7 @@ export interface Role {
   name: string;
   description: string;
   isSystem: boolean;
-  rolePermissions: RolePermission[];
+  rolePermission: RolePermission[];
 }
 
 export interface MembershipRole {

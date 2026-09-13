@@ -10,10 +10,37 @@ import { toast } from "sonner";
 import { AcceptInvite } from "@/interface/invite";
 import { AxiosError } from "@/interface/http";
 import { inviteQueryKeys } from "../query/invite";
+import { BulkInviteRow } from "@/lib/bulkinvite";
+import { MembershipType } from "@/components/dashboard/_components/user/invite.schema";
 
 interface UseCreateInviteOptions {
   onSuccess?: (data: any) => void;
   onError?: (error: AxiosError) => void;
+}
+export interface BulkInviteEntry {
+  firstName: string;
+  lastName: string;
+  email: string;
+  roleId: string;
+  type: MembershipType;
+}
+
+export function useCreateBulkInvite(options?: UseCreateInviteOptions) {
+  const queryClient = useQueryClient();
+  return useMutation<any, AxiosError, BulkInviteEntry[]>({
+    mutationKey: ["create_bulk_invite"],
+    mutationFn: inviteApi.bulkInvite,
+    onSuccess: (data) => {
+      toast.success(data.message ?? "Invite created successfully");
+      queryClient.invalidateQueries({ queryKey: ["staff"] });
+      queryClient.invalidateQueries({ queryKey: ["invites"] });
+      options?.onSuccess?.(data);
+    },
+    onError: (error: AxiosError) => {
+      toast.error(error.response.data.message ?? "Failed to send invite");
+      options?.onError?.(error);
+    },
+  });
 }
 
 export function useCreateInvite(options?: UseCreateInviteOptions) {

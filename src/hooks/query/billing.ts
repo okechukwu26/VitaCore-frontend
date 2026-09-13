@@ -7,7 +7,7 @@ export const billingQueryKeys = {
   invoices: (tenantId?: string) => ["billing", "invoices", tenantId ?? "current"] as const,
 };
 
-export function useInvoicesQuery(
+export function useBillingInvoicesQuery(
   tenantId?: string,
   options?: Omit<UseQueryOptions<InvoiceItem[], Error>, "queryKey" | "queryFn">
 ) {

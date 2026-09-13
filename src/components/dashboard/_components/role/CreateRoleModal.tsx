@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Permission } from "@/lib/api/auth";
+import type { Permission } from "@/interface/role";
 
 interface CreateRoleModalProps {
   open: boolean;

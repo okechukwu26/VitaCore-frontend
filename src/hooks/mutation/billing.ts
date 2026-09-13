@@ -39,7 +39,7 @@ export function useCollectPaymentMutation(
   });
 }
 
-export function useCreateInvoiceMutation(
+export function useCreateBillingInvoiceMutation(
   options?: UseMutationOptions<InvoiceItem, Error, { patientId: string; items: Array<{ description: string; amount: number }> }>
 ) {
   const queryClient = useQueryClient();

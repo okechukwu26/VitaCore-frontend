@@ -21,7 +21,7 @@ import {
   useAddPermissionToRoleMutation,
   useRemovePermissionFromRoleMutation,
 } from "@/hooks/mutation/role";
-import { Role } from "@/lib/api/auth";
+import { Role } from "@/interface/role";
 import { RoleList } from "./_components/role/RoleList";
 import { PermissionMatrix } from "./_components/role/PermissionMatrix";
 import { CreateRoleModal } from "./_components/role/CreateRoleModal";

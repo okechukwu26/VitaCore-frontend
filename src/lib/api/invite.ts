@@ -30,4 +30,8 @@ export const inviteApi = {
     apiClient.post(`${PATH}/resend`, { inviteId }),
 
   revokeInvite: async (id: string) => apiClient.put(`${PATH}/revoke/${id}`),
+  bulkInvite: async (body: any) => {
+    const { data } = await apiClient.post(`${PATH}/bulk`, body);
+    return data;
+  },
 };

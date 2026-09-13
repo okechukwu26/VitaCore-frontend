@@ -121,3 +121,12 @@ export function useGetDepartmentStats(option?: DepartmentStatsQueryOptions) {
     staleTime: 5000,
   });
 }
+
+export function useDepartmentsQuery(options?: Omit<UseQueryOptions<Department[], Error>, "queryKey" | "queryFn">) {
+  return useQuery<Department[], Error>({
+    queryKey: departmentQueryKeys.all,
+    queryFn: () => DepartmentApi.fetchDepartments(),
+    staleTime: 60 * 1000,
+    ...options,
+  });
+}

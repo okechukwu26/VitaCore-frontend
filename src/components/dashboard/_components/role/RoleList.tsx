@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Role } from "@/lib/api/auth";
+import type { Role } from "@/interface/role";
 import { useState } from "react";
 
 interface RoleListProps {

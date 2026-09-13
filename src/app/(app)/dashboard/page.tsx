@@ -11,11 +11,28 @@ import { DoctorDashboardView } from "@/components/dashboard/doctor-dashboard";
 import { NurseDashboardView } from "@/components/dashboard/nurse-dashboard";
 import { PharmacistDashboardView } from "@/components/dashboard/pharmacist-dashboard";
 import { DiagnosticDashboardView } from "@/components/dashboard/diagnostic-dashboard";
-import { ReceptionistDashboardView } from "@/components/dashboard/receptionist-dashboard";
 import { RoleManagementView } from "@/components/dashboard/role-management-view";
-import { ComingSoonView } from "@/components/dashboard/coming-soon-view";
 import { LocationsDepartmentsView } from "@/components/dashboard/location";
-
+import { PatientPortalView } from "@/components/dashboard/patient-portal-view";
+import { PatientTransfersView } from "@/components/dashboard/patient-transfers-view";
+import { AppointmentsView } from "@/components/dashboard/appointments-view";
+import { QueueManagementView } from "@/components/dashboard/queue-management-view";
+import { AdmissionsView } from "@/components/dashboard/admissions-view";
+import { WardsBedsView } from "@/components/dashboard/wards-beds-view";
+import { NursingCareView } from "@/components/dashboard/nursing-care-view";
+import { InventorySuppliesView } from "@/components/dashboard/inventory-supplies-view";
+import { ProcurementView } from "@/components/dashboard/procurement-view";
+import { AssetsMaintenanceView } from "@/components/dashboard/assets-maintenance-view";
+import { TheatreSurgeryView } from "@/components/dashboard/theatre-surgery-view";
+import { BloodBankView } from "@/components/dashboard/blood-bank-view";
+import { BillingInvoicesView } from "@/components/dashboard/billing-invoices-view";
+import { InsuranceHmoView } from "@/components/dashboard/insurance-hmo-view";
+import { PayrollView } from "@/components/dashboard/payroll-view";
+import { StaffDirectoryView } from "@/components/dashboard/staff-directory-view";
+import { RotaShiftsView } from "@/components/dashboard/rota-shifts-view";
+import { AttendanceLeaveView } from "@/components/dashboard/attendance-leave-view";
+import { AuditLogView } from "@/components/dashboard/audit-log-view";
+import { TenantSettingsView } from "@/components/dashboard/tenant-settings-view";
 import Users from "@/components/dashboard/user.invite";
 
 export default function StaffDashboardPage() {
@@ -24,51 +41,78 @@ export default function StaffDashboardPage() {
 
   function renderActiveView() {
     switch (activeTab) {
+      // Clinical & Patient Care
       case "patients":
         return <PatientRecordsView />;
+      case "patient-portal":
+        return <PatientPortalView />;
+      case "patient-transfers":
+        return <PatientTransfersView />;
+      case "appointments":
+        return <AppointmentsView />;
+      case "queue":
+        return <QueueManagementView />;
       case "consultations":
         return <DoctorDashboardView />;
       case "triage":
         return <NurseDashboardView />;
+
+      // Inpatient & Nursing Care
+      case "admissions":
+        return <AdmissionsView />;
+      case "wards-beds":
+        return <WardsBedsView />;
+      case "nursing":
+        return <NursingCareView />;
+
+      // Pharmacy & Supply Chain
       case "pharmacy":
         return <PharmacistDashboardView />;
+      case "inventory":
+        return <InventorySuppliesView />;
+      case "procurement":
+        return <ProcurementView />;
+      case "assets":
+        return <AssetsMaintenanceView />;
+
+      // Diagnostics & Theatre
       case "laboratory":
       case "radiology":
         return <DiagnosticDashboardView />;
+      case "theatre":
+        return <TheatreSurgeryView />;
+      case "blood-bank":
+        return <BloodBankView />;
+
+      // Financial & Operations
       case "billing":
-        return <ReceptionistDashboardView />;
-      case "roles":
-        return <RoleManagementView />;
+        return <BillingInvoicesView />;
+      case "insurance-hmo":
+        return <InsuranceHmoView />;
+      case "payroll":
+        return <PayrollView />;
+
+      // Human Resources & Staff Management
+      case "staff-directory":
+        return <StaffDirectoryView />;
+      case "rota-shifts":
+        return <RotaShiftsView />;
+      case "attendance-leave":
+        return <AttendanceLeaveView />;
+
+      // Administration & Security
       case "organization":
         return <LocationsDepartmentsView />;
+      case "roles":
+        return <RoleManagementView />;
       case "users":
         return <Users />;
-
-      // Not built yet — placeholder so the nav is fully clickable while
-      // you design/build each module incrementally.
-      case "patient-portal":
-      case "patient-transfers":
-      case "appointments":
-      case "queue":
-      case "admissions":
-      case "wards-beds":
-      case "nursing":
-      case "theatre":
-      case "blood-bank":
-      case "inventory":
-      case "procurement":
-      case "assets":
-      case "insurance-hmo":
-      case "payroll":
-      case "staff-directory":
-      case "rota-shifts":
-      case "attendance-leave":
-      case "organization":
-
       case "audit-log":
+        return <AuditLogView />;
       case "settings":
-        return <ComingSoonView tab={activeTab} />;
+        return <TenantSettingsView />;
 
+      // Main Overview
       case "overview":
       default:
         return <AdminDashboardView />;

@@ -20,6 +20,7 @@ import {
   Loader,
   Loader2,
   MoreVertical,
+  Eye,
 } from "lucide-react";
 import { InviteWithEmail, MembershipWithUser } from "./types";
 import { EditRoleDialog } from "./EditRoleDialog";
@@ -27,6 +28,7 @@ import { SuspendUserDialog } from "./SuspendUserDialog";
 import { RemoveUserDialog } from "./RemoveUserDialog";
 import { Role } from "@/interface/role";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export function InviteActions({
   onResend,
@@ -54,6 +56,7 @@ export function InviteActions({
       </DropdownMenuTrigger>
       {invite.status !== "ACCEPTED" && (
         <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuSeparator />
           <DropdownMenuItem className="gap-2" onClick={onResend}>
             <RotateCw className="h-4 w-4" />
             {resendLoading ? (
@@ -100,6 +103,7 @@ export function UserActions({
   roles: Role[];
   refetch: () => void;
 }) {
+  const router = useRouter();
   const isActive = status?.toLowerCase() === "active";
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -116,6 +120,13 @@ export function UserActions({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
+        <DropdownMenuItem
+          className="gap-2"
+          onClick={() => router.push(`/dashboard/${member.id}`)} // adjust to your actual route
+        >
+          <Eye className="h-4 w-4" />
+          View more
+        </DropdownMenuItem>
         <EditRoleDialog
           member={member}
           roles={roles}
