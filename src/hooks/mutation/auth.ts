@@ -21,10 +21,16 @@ export const authMutationKeys = {
   signup: ["tenant", "signup"] as const,
   patientRegister: ["patient-auth", "register"] as const,
   patientLogin: ["patient-auth", "login"] as const,
+  forgetPassword: ["forget_password"] as const,
+  resetPassword: ["reset_password"],
 };
 
 export function useIdentifyUserMutation(
-  options?: UseMutationOptions<IdentifyUserResult, Error, { email: string; password: string }>
+  options?: UseMutationOptions<
+    IdentifyUserResult,
+    Error,
+    { email: string; password: string }
+  >,
 ) {
   return useMutation({
     mutationKey: authMutationKeys.identify,
@@ -41,7 +47,7 @@ export function useLoginUserMutation(
     LoginResult,
     Error,
     { tenantId: string; email: string; password: string }
-  >
+  >,
 ) {
   const setSession = useAuthStore((state) => state.setSession);
 
@@ -56,7 +62,53 @@ export function useLoginUserMutation(
       }
     },
     onError: (error, variables, context) => {
-      toast.error(getApiErrorMessage(error, "Login failed. Please check your credentials."));
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Login failed. Please check your credentials.",
+        ),
+      );
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+export function useForgetPassword(
+  options?: UseMutationOptions<any, Error, { email: string }>,
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.forgetPassword,
+    mutationFn: AuthApi.forgetPassword,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      toast.success(data.data.message);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "invalid email"));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+export function useResetPassword(
+  options?: UseMutationOptions<any, Error, { code: string; password: string }>,
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.resetPassword,
+    mutationFn: AuthApi.resetPassword,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "invalid email"));
       if (options?.onError) {
         (options.onError as any)(error, variables, context);
       }
@@ -78,20 +130,26 @@ export function useSignupTenantMutation(
       country?: string;
       timezone?: string;
     }
-  >
+  >,
 ) {
   return useMutation({
     mutationKey: authMutationKeys.signup,
     mutationFn: AuthApi.signupTenant,
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Organization registration failed."));
+      toast.error(
+        getApiErrorMessage(error, "Organization registration failed."),
+      );
     },
     ...options,
   });
 }
 
 export function useRegisterPatientMutation(
-  options?: UseMutationOptions<PatientRegisterResult, Error, PatientRegisterInput>
+  options?: UseMutationOptions<
+    PatientRegisterResult,
+    Error,
+    PatientRegisterInput
+  >,
 ) {
   const setPatientSession = useAuthStore((state) => state.setPatientSession);
 
@@ -119,7 +177,7 @@ export function useLoginPatientMutation(
     PatientLoginResult,
     Error,
     { tenantId: string; email: string; password: string }
-  >
+  >,
 ) {
   const setPatientSession = useAuthStore((state) => state.setPatientSession);
 
@@ -134,7 +192,12 @@ export function useLoginPatientMutation(
       }
     },
     onError: (error, variables, context) => {
-      toast.error(getApiErrorMessage(error, "Patient sign-in failed. Please check credentials."));
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Patient sign-in failed. Please check credentials.",
+        ),
+      );
       if (options?.onError) {
         (options.onError as any)(error, variables, context);
       }

@@ -193,6 +193,15 @@ export async function loginPatient(input: {
 }): Promise<PatientLoginResult> {
   return unwrapApiResponse(apiClient.post("/patient-auth/login", input));
 }
+export async function forgetPassword(payload: { email: string }) {
+  return (apiClient.post("/auth/forget-password", payload));
+}
+export async function resetPassword(payload: {
+  code: string;
+  password: string;
+}) {
+  return (apiClient.post("/auth/reset-password", payload));
+}
 
 export const AuthApi = {
   identifyUser,
@@ -201,4 +210,6 @@ export const AuthApi = {
   fetchPublicTenants,
   registerPatient,
   loginPatient,
+  forgetPassword,
+  resetPassword,
 };
