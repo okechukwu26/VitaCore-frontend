@@ -31,6 +31,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
 import { useBillingInvoicesQuery } from "@/hooks/query/billing";
 import { useCollectPaymentMutation } from "@/hooks/mutation/billing";
@@ -57,6 +64,8 @@ export function ReceptionistDashboardView() {
     { name: "Dr. Chidi Bello", room: "Room 02 (Pediatrics)", queue: "2 Patients Waiting", status: "AVAILABLE" },
     { name: "Dr. Ngozi Eze", room: "Room 01 (Obstetrics)", queue: "3 Patients Waiting", status: "IN_CONSULTATION" },
   ];
+
+  const [selectedDocs, setSelectedDocs] = useState<Record<string, string>>({});
 
   function handleDispatch(patientId: string, doctorRoom: string) {
     dispatchPatientMutation.mutate(
@@ -180,22 +189,32 @@ export function ReceptionistDashboardView() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <select
-                    id={`doc-select-${p.id}`}
-                    className="h-8 rounded-lg border border-input bg-background/80 px-2 text-xs shadow-xs"
-                    defaultValue="Room 04 (Dr. Okafor)"
-                  >
-                    <option value="Room 04 (Dr. Okafor)">Dr. Okafor (Room 04)</option>
-                    <option value="Room 02 (Dr. Bello)">Dr. Bello (Room 02)</option>
-                    <option value="Room 01 (Dr. Eze)">Dr. Eze (Room 01)</option>
-                  </select>
+                  <div className="w-48">
+                    <Select
+                      value={selectedDocs[p.id] || "Room 04 (Dr. Okafor)"}
+                      onValueChange={(val) =>
+                        setSelectedDocs((prev) => ({ ...prev, [p.id]: val }))
+                      }
+                    >
+                      <SelectTrigger className="h-8 rounded-lg text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="Room 04 (Dr. Okafor)">Dr. Okafor (Room 04)</SelectItem>
+                        <SelectItem value="Room 02 (Dr. Bello)">Dr. Bello (Room 02)</SelectItem>
+                        <SelectItem value="Room 01 (Dr. Eze)">Dr. Eze (Room 01)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
                   <Button
                     size="sm"
                     className="h-8 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-xs shadow-xs"
                     onClick={() => {
-                      const sel = document.getElementById(`doc-select-${p.id}`) as HTMLSelectElement;
-                      handleDispatch(p.id, sel?.value || "Consulting Clinic");
+                      handleDispatch(
+                        p.id,
+                        selectedDocs[p.id] || "Room 04 (Dr. Okafor)"
+                      );
                     }}
                   >
                     <span>Dispatch</span>

@@ -30,6 +30,7 @@ export type AuthState = {
     status: string;
     patientId?: string;
     tenantId?: string;
+    hasChangePassword: boolean;
   } | null;
   patient: {
     id: string;
@@ -49,6 +50,9 @@ export type AuthState = {
   setPatientSession: (
     session: PatientLoginResult | PatientRegisterResult,
   ) => void;
+
+  updatePatientAccount: () => void;
+  updateUser: () => void;
   setPreviewRoleId: (roleId: string | null, permissions: string[]) => void;
   clearSession: () => void;
   isActive: boolean;
@@ -130,16 +134,13 @@ export const useAuthStore = create<AuthState>()(
         }),
 
       setPatientSession: (session) => {
-        const isRegister = "patient" in session && "account" in session;
         set({
           accessToken: session.accessToken,
           refreshToken: session.refreshToken,
           account: session.account as any,
-          patient: isRegister
-            ? ((session as PatientRegisterResult).patient as any)
-            : null,
+          patient: session.patient as any,
+          tenant: "tenant" in session ? (session.tenant as any) : null,
           user: null,
-          tenant: null,
           staff: null,
           member: null,
           role: null,
@@ -147,6 +148,18 @@ export const useAuthStore = create<AuthState>()(
           previewRoleId: null,
         });
       },
+      updatePatientAccount: () =>
+        set((state) => ({
+          account: state.account
+            ? { ...state.account, hasChangePassword: true }
+            : state.account,
+        })),
+      updateUser: () =>
+        set((state) => ({
+          user: state.user
+            ? { ...state.user, hasChangePassword: true }
+            : state.user,
+        })),
 
       setPreviewRoleId: (roleId, permissions) =>
         set({
@@ -198,7 +211,9 @@ export const useAuthStore = create<AuthState>()(
       isOwnerOrAdmin: (): boolean => {
         const state = get();
         if (state.member?.type === "OWNER") return true;
-        const roleNames = extractRoleNames(state.role).map((r) => r.toUpperCase());
+        const roleNames = extractRoleNames(state.role).map((r) =>
+          r.toUpperCase(),
+        );
         return roleNames.includes("ADMIN") || roleNames.includes("OWNER");
       },
 

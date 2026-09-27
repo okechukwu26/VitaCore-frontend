@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import type { PaginatedDataRes } from "@/interface/http";
 import {
@@ -35,6 +37,8 @@ export const patientQueryKeys = {
     [...patientQueryKeys.all, patientId ?? "me", "prescriptions"] as const,
   labResults: (patientId?: string) =>
     [...patientQueryKeys.all, patientId ?? "me", "lab-results"] as const,
+  portalProfile: () => [...patientQueryKeys.all, "portal-profile"] as const,
+  billingSummary: () => [...patientQueryKeys.all, "billing-summary"] as const,
 };
 
 type PatientPaginatedQueryOptions = Omit<
@@ -137,6 +141,62 @@ export function usePatientAppointmentsQuery(
     queryKey: patientQueryKeys.appointments(patientId),
     queryFn: () => PatientApi.getPatientAppointments(patientId),
     staleTime: 60 * 1000,
+  });
+}
+
+export function usePatientPortalProfileQuery() {
+  return useQuery({
+    queryKey: patientQueryKeys.portalProfile(),
+    queryFn: PatientApi.getPortalProfile,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function usePatientBillingSummaryQuery() {
+  return useQuery({
+    queryKey: patientQueryKeys.billingSummary(),
+    queryFn: PatientApi.getBillingSummary,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useRequestPatientAppointmentChangeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ appointmentId, ...input }: { appointmentId: string; proposedAt: string; durationMinutes?: number; message?: string }) =>
+      PatientApi.requestAppointmentChange(appointmentId, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: patientQueryKeys.all });
+      toast.success("Your new appointment time has been sent for review");
+    },
+  });
+}
+
+export function useCancelPatientAppointmentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ appointmentId, reason }: { appointmentId: string; reason?: string }) =>
+      PatientApi.cancelPortalAppointment(appointmentId, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: patientQueryKeys.all });
+      toast.success("Appointment cancelled");
+    },
+  });
+}
+
+export function useRespondToPatientAppointmentChangeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ appointmentId, requestId, ...input }: {
+      appointmentId: string;
+      requestId: string;
+      accept: boolean;
+      message?: string;
+    }) => PatientApi.respondToAppointmentChange(appointmentId, requestId, input),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: patientQueryKeys.all });
+      toast.success(variables.accept ? "New appointment time accepted" : "New appointment time declined");
+    },
   });
 }
 

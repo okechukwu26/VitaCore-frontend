@@ -29,6 +29,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
 import { useNurseTriageQueueQuery } from "@/hooks/query/clinical";
 import { useRecordVitalsMutation } from "@/hooks/mutation/clinical";
@@ -247,15 +254,21 @@ export function NurseDashboardView() {
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold">Triage Category</Label>
-                <select
-                  className="h-10 w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-xs shadow-xs"
+                <Select
                   value={vitalsForm.triageCategory}
-                  onChange={(e) => setVitalsForm({ ...vitalsForm, triageCategory: e.target.value })}
+                  onValueChange={(val) =>
+                    setVitalsForm({ ...vitalsForm, triageCategory: val })
+                  }
                 >
-                  <option value="ROUTINE">Routine (Green)</option>
-                  <option value="URGENT">Urgent (Yellow)</option>
-                  <option value="EMERGENCY">Emergency (Red)</option>
-                </select>
+                  <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs">
+                    <SelectValue placeholder="Select triage category" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="ROUTINE">Routine (Green)</SelectItem>
+                    <SelectItem value="URGENT">Urgent (Yellow)</SelectItem>
+                    <SelectItem value="EMERGENCY">Emergency (Red)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 

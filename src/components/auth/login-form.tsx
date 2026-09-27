@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -11,13 +11,12 @@ import {
   Building2,
   HeartHandshake,
   Lock,
-  Search,
   ShieldCheck,
   User,
   Users,
 } from "lucide-react";
 
-import { PublicTenant, TenantSummary } from "@/lib/api/auth";
+import { PatientTenantSummary, TenantSummary } from "@/lib/api/auth";
 import {
   LoginFormValues,
   loginSchema,
@@ -44,9 +43,9 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePublicTenantsQuery } from "@/hooks/query";
 import {
   useIdentifyUserMutation,
+  useIdentifyPatientMutation,
   useLoginPatientMutation,
   useLoginUserMutation,
 } from "@/hooks/mutation";
@@ -68,15 +67,24 @@ export function LoginForm() {
   const [credentials, setCredentials] = useState<LoginFormValues | null>(null);
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
 
-  const [tenantSearch, setTenantSearch] = useState("");
+  const [patientTenants, setPatientTenants] = useState<PatientTenantSummary[]>(
+    [],
+  );
+  const [patientCredentials, setPatientCredentials] =
+    useState<PatientLoginFormValues | null>(null);
+  const [showPatientTenantModal, setShowPatientTenantModal] = useState(false);
+  const [selectedPatientTenantId, setSelectedPatientTenantId] = useState<
+    string | null
+  >(null);
 
   // TanStack Query & Mutation Hooks
-  const { data: publicTenants = [], isLoading: loadingTenants } =
-    usePublicTenantsQuery();
   const identifyMutation = useIdentifyUserMutation();
+  const identifyPatientMutation = useIdentifyPatientMutation();
   const loginUserMutation = useLoginUserMutation();
   const loginPatientMutation = useLoginPatientMutation();
   const setSession = useAuthStore((state) => state.setSession);
+  const account = useAuthStore((state) => state.account);
+  const user = useAuthStore((state) => state.user);
   const staffForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -88,17 +96,10 @@ export function LoginForm() {
   const patientForm = useForm<PatientLoginFormValues>({
     resolver: zodResolver(patientLoginSchema),
     defaultValues: {
-      tenantId: "",
       email: "",
       password: "",
     },
   });
-
-  useEffect(() => {
-    if (publicTenants.length > 0 && !patientForm.getValues("tenantId")) {
-      patientForm.setValue("tenantId", publicTenants[0].id);
-    }
-  }, [publicTenants, patientForm]);
 
   function closeTenantModal() {
     setShowTenantModal(false);
@@ -123,13 +124,21 @@ export function LoginForm() {
       },
       {
         onSuccess: (session) => {
-          toast.success(
-            `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
-          );
+          console.log(session, user);
+          if (!user?.hasChangePassword) {
+            router.push("/change-password");
+            return;
+          }else{
+            toast.success(
+              `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
+            );
+  
+            setSession(session);
+            setShowTenantModal(false);
+            router.push("/dashboard");
 
-          setSession(session);
-          setShowTenantModal(false);
-          router.push("/dashboard");
+          }
+
         },
         onError: () => {
           setSelectedTenantId(null);
@@ -160,22 +169,38 @@ export function LoginForm() {
 
   // Patient Login Flow
   async function onPatientSubmit(values: PatientLoginFormValues) {
-    loginPatientMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Welcome to your Patient Portal!");
-        router.push("/patient/dashboard");
+    identifyPatientMutation.mutate(values, {
+      onSuccess: (result) => {
+        setPatientCredentials(values);
+        setPatientTenants(result.tenants);
+        setShowPatientTenantModal(true);
       },
     });
   }
 
-  const filteredPublicTenants = publicTenants.filter(
-    (t) =>
-      t.name.toLowerCase().includes(tenantSearch.toLowerCase()) ||
-      t.slug.toLowerCase().includes(tenantSearch.toLowerCase()),
-  );
+  function completePatientLogin(tenantId: string) {
+    if (!patientCredentials) return;
+    setSelectedPatientTenantId(tenantId);
+    loginPatientMutation.mutate(
+      { ...patientCredentials, tenantId },
+      {
+        onSuccess: () => {
+          if (!account?.hasChangePassword) {
+            router.push("/change-patient-password");
+          } else {
+            toast.success("Welcome to your Patient Portal!");
+            setShowPatientTenantModal(false);
+            router.push("/patient/dashboard");
+          }
+        },
+        onError: () => setSelectedPatientTenantId(null),
+      },
+    );
+  }
 
   const isSubmitting =
     identifyMutation.isPending ||
+    identifyPatientMutation.isPending ||
     loginUserMutation.isPending ||
     loginPatientMutation.isPending;
 
@@ -302,46 +327,9 @@ export function LoginForm() {
               className="space-y-4"
               onSubmit={patientForm.handleSubmit(onPatientSubmit)}
             >
-              {/* Hospital / Clinic Picker */}
-              <div className="space-y-1.5">
-                <Label htmlFor="tenantId">Select Your Hospital or Clinic</Label>
-                {loadingTenants ? (
-                  <div className="h-10 rounded-xl border border-border/60 bg-muted/40 animate-pulse" />
-                ) : publicTenants.length === 0 ? (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200">
-                    No public clinics currently listed. Please contact your
-                    healthcare provider.
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="relative">
-                      <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
-                      <Input
-                        placeholder="Search clinic name..."
-                        className="pl-8 text-xs h-8 rounded-lg bg-background/60"
-                        value={tenantSearch}
-                        onChange={(e) => setTenantSearch(e.target.value)}
-                      />
-                    </div>
-                    <select
-                      id="tenantId"
-                      className="w-full h-10 rounded-xl border border-input bg-background/60 px-3 py-2 text-xs shadow-xs focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
-                      disabled={isSubmitting}
-                      {...patientForm.register("tenantId")}
-                    >
-                      {filteredPublicTenants.map((tenant) => (
-                        <option key={tenant.id} value={tenant.id}>
-                          {tenant.name} ({tenant.slug})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {patientForm.formState.errors.tenantId && (
-                  <p className="text-xs text-destructive">
-                    {patientForm.formState.errors.tenantId.message}
-                  </p>
-                )}
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-muted-foreground">
+                Enter your portal email and password first. We&apos;ll then show
+                only the hospitals and clinics where you are registered.
               </div>
 
               <div className="space-y-1.5">
@@ -384,11 +372,9 @@ export function LoginForm() {
               <Button
                 type="submit"
                 className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-semibold shadow-md hover:shadow-lg mt-4"
-                disabled={isSubmitting || publicTenants.length === 0}
+                disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? "Accessing portal..."
-                  : "Sign in to Patient Portal"}
+                {isSubmitting ? "Verifying credentials..." : "Continue"}
               </Button>
             </form>
           )}
@@ -462,6 +448,77 @@ export function LoginForm() {
             onClick={closeTenantModal}
           >
             Cancel
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={showPatientTenantModal}
+        onOpenChange={(open) => {
+          if (!open && !loginPatientMutation.isPending) {
+            setShowPatientTenantModal(false);
+            setSelectedPatientTenantId(null);
+            setPatientTenants([]);
+            setPatientCredentials(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <HeartHandshake className="size-4 text-emerald-600" />
+              Select your hospital or clinic
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Your credentials are verified. Choose the patient portal you want
+              to open.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+            {patientTenants.map((tenant) => {
+              const isThisSubmitting =
+                loginPatientMutation.isPending &&
+                selectedPatientTenantId === tenant.tenantId;
+              return (
+                <button
+                  key={tenant.tenantId}
+                  type="button"
+                  disabled={loginPatientMutation.isPending}
+                  onClick={() => completePatientLogin(tenant.tenantId)}
+                  className="w-full flex items-center justify-between p-3.5 rounded-xl border border-border/80 bg-background/60 hover:bg-muted/60 hover:border-emerald-500/50 transition-all text-left group disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                      <Building2 className="size-4" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-xs text-foreground">
+                        {tenant.tenantName}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {tenant.patientName} • MRN: {tenant.medicalRecordNo}
+                      </p>
+                    </div>
+                  </div>
+                  {isThisSubmitting && (
+                    <span className="text-[11px] text-muted-foreground">
+                      Signing in…
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-xs"
+            disabled={loginPatientMutation.isPending}
+            onClick={() => setShowPatientTenantModal(false)}
+          >
+            Use different credentials
           </Button>
         </DialogContent>
       </Dialog>

@@ -14,6 +14,7 @@ interface PersistedAuthState {
   state?: {
     accessToken?: string | null;
     refreshToken?: string | null;
+    account?: { id?: string } | null;
     [key: string]: unknown;
   };
   version?: number;
@@ -77,7 +78,9 @@ async function refreshAccessToken(): Promise<string> {
     try {
       const { data } = await refreshClient.post<
         ApiSuccessResponse<{ accessToken: string; refreshToken?: string }>
-      >("/auth/refresh", { refreshToken });
+      >(readAuthState()?.state?.account
+        ? "/patient-auth/refresh"
+        : "/auth/refresh", { refreshToken });
 
       const { accessToken, refreshToken: newRefreshToken } = data.data;
       useAuthStore.getState().setTokens(accessToken, newRefreshToken);
@@ -130,7 +133,8 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as RetryableConfig | undefined;
 
     const isUnauthorized = error.response?.status === 401;
-    const isRefreshCall = originalRequest?.url?.includes("/auth/refresh");
+    const isRefreshCall = originalRequest?.url?.includes("/auth/refresh") ||
+      originalRequest?.url?.includes("/patient-auth/refresh");
 
     if (
       !isUnauthorized ||

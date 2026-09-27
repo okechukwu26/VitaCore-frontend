@@ -33,6 +33,7 @@ export type LoginResult = {
     firstName: string;
     lastName: string;
     email: string;
+    hasChangePassword: boolean;
   };
   tenant: {
     id: string;
@@ -99,6 +100,7 @@ export type PatientRegisterResult = {
     tenantName?: string;
     bloodGroup?: string;
     genotype?: string;
+    status: string;
   };
   account: {
     id: string;
@@ -116,8 +118,9 @@ export type PatientLoginResult = {
     status: string;
     patientId: string;
     tenantId: string;
+    hasChangePassword: boolean;
   };
-  patient?: {
+  patient: {
     id: string;
     medicalRecordNo: string;
     firstName: string;
@@ -128,6 +131,24 @@ export type PatientLoginResult = {
     bloodGroup?: string;
     genotype?: string;
   };
+  tenant: {
+    id: string;
+    name: string;
+    defaultCurrency: string;
+  };
+};
+
+export type PatientTenantSummary = {
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  tenantLogoUrl: string | null;
+  patientName: string;
+  medicalRecordNo: string;
+};
+
+export type IdentifyPatientResult = {
+  tenants: PatientTenantSummary[];
 };
 
 export async function identifyUser(input: {
@@ -193,14 +214,28 @@ export async function loginPatient(input: {
 }): Promise<PatientLoginResult> {
   return unwrapApiResponse(apiClient.post("/patient-auth/login", input));
 }
+
+export async function identifyPatient(input: {
+  email: string;
+  password: string;
+}): Promise<IdentifyPatientResult> {
+  return unwrapApiResponse(apiClient.post("/patient-auth/identify", input));
+}
 export async function forgetPassword(payload: { email: string }) {
-  return (apiClient.post("/auth/forget-password", payload));
+  return apiClient.post("/auth/forget-password", payload);
 }
 export async function resetPassword(payload: {
   code: string;
   password: string;
 }) {
-  return (apiClient.post("/auth/reset-password", payload));
+  return apiClient.post("/auth/reset-password", payload);
+}
+
+export async function ChangeUserPassword(payload: {
+  oldPassword: string;
+  newPassword: string;
+}) {
+  return apiClient.post("/auth/change-password", payload);
 }
 
 export const AuthApi = {
@@ -210,6 +245,8 @@ export const AuthApi = {
   fetchPublicTenants,
   registerPatient,
   loginPatient,
+  identifyPatient,
   forgetPassword,
   resetPassword,
+  ChangeUserPassword,
 };

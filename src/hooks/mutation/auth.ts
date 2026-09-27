@@ -8,6 +8,7 @@ import {
   type IdentifyUserResult,
   type LoginResult,
   type PatientLoginResult,
+  type IdentifyPatientResult,
   type PatientRegisterInput,
   type PatientRegisterResult,
   type SignupTenantResult,
@@ -21,8 +22,10 @@ export const authMutationKeys = {
   signup: ["tenant", "signup"] as const,
   patientRegister: ["patient-auth", "register"] as const,
   patientLogin: ["patient-auth", "login"] as const,
+  patientIdentify: ["patient-auth", "identify"] as const,
   forgetPassword: ["forget_password"] as const,
-  resetPassword: ["reset_password"],
+  resetPassword: ["reset_password"] as const,
+  changePassword: ["change_password"] as const,
 };
 
 export function useIdentifyUserMutation(
@@ -101,6 +104,30 @@ export function useResetPassword(
   return useMutation({
     mutationKey: authMutationKeys.resetPassword,
     mutationFn: AuthApi.resetPassword,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "invalid email"));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+export function useChangeUserPassword(
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { oldPassword: string; newPassword: string }
+  >,
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.changePassword,
+    mutationFn: AuthApi.ChangeUserPassword,
     ...options,
     onSuccess: (data, variables, context) => {
       if (options?.onSuccess) {
@@ -201,6 +228,29 @@ export function useLoginPatientMutation(
       if (options?.onError) {
         (options.onError as any)(error, variables, context);
       }
+    },
+  });
+}
+
+export function useIdentifyPatientMutation(
+  options?: UseMutationOptions<
+    IdentifyPatientResult,
+    Error,
+    { email: string; password: string }
+  >,
+) {
+  return useMutation({
+    mutationKey: authMutationKeys.patientIdentify,
+    mutationFn: AuthApi.identifyPatient,
+    ...options,
+    onError: (error, variables, context) => {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "We could not verify your patient portal credentials.",
+        ),
+      );
+      if (options?.onError) (options.onError as any)(error, variables, context);
     },
   });
 }

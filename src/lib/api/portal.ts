@@ -1,3 +1,6 @@
+import { PortalUserQuery } from "@/hooks";
+import { PaginatedDataRes } from "@/interface/http";
+import { PatientPortalAccount } from "@/interface/patient";
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
 
 export interface PatientPortalUser {
@@ -15,7 +18,9 @@ export interface PatientPortalUser {
 export const PortalApi = {
   async getPortalUsers(): Promise<PatientPortalUser[]> {
     try {
-      const res = await unwrapApiResponse<any>(apiClient.get("/patient-accounts"));
+      const res = await unwrapApiResponse<any>(
+        apiClient.get("/patient-accounts"),
+      );
       return Array.isArray(res) ? res : res.data || [];
     } catch {
       return [
@@ -43,12 +48,72 @@ export const PortalApi = {
       ];
     }
   },
-
-  async invitePatient(input: { patientId: string; email: string }): Promise<any> {
-    return unwrapApiResponse<any>(apiClient.post("/patient-accounts/invite", input));
+  async getPaginatedPortalUsers(
+    query: PortalUserQuery,
+  ): Promise<PaginatedDataRes<PatientPortalAccount>> {
+    // return await unwrapApiResponse<PaginatedDataRes<PatientPortalUser>>(
+    const { data } = await apiClient.get("/patient-accounts", {
+      params: query,
+    });
+    return data;
+    // );
   },
 
-  async toggleAccess(id: string, status: string): Promise<any> {
-    return unwrapApiResponse<any>(apiClient.patch(`/patient-accounts/${id}/status`, { status }));
+  async getPortalUserById(id: string): Promise<PatientPortalAccount> {
+    return unwrapApiResponse<PatientPortalAccount>(
+      apiClient.get(`/patient-accounts/${id}`),
+    );
+  },
+  async changePassword(payload: { oldPassword: string; newPassword: string }) {
+    const data = await apiClient.post(
+      "/patient-portal/change-password",
+      payload,
+    );
+    return data.data;
+  },
+
+  async invitePatient(input: {
+    patientId: string;
+    email: string;
+  }): Promise<any> {
+    return unwrapApiResponse<any>(
+      apiClient.post("/patient-accounts/invite", input),
+    );
+  },
+
+  async updateAccountStatus(
+    id: string,
+    payload: {
+      action?: "suspend" | "reactivate" | "unlock" | "disable";
+      status?: string;
+    },
+  ): Promise<any> {
+    return unwrapApiResponse<any>(
+      apiClient.patch(`/patient-accounts/${id}/status`, payload),
+    );
+  },
+
+  async toggleAccess(id: string, statusOrAction: string): Promise<any> {
+    const isAction = ["suspend", "reactivate", "unlock", "disable"].includes(
+      statusOrAction.toLowerCase(),
+    );
+    const payload = isAction
+      ? { action: statusOrAction.toLowerCase() }
+      : { status: statusOrAction };
+    return unwrapApiResponse<any>(
+      apiClient.patch(`/patient-accounts/${id}/status`, payload),
+    );
+  },
+
+  async deletePortalUser(id: string): Promise<{ success: boolean }> {
+    return unwrapApiResponse<{ success: boolean }>(
+      apiClient.delete(`/patient-accounts/${id}`),
+    );
+  },
+
+  async resendInvite(accountId: string): Promise<any> {
+    return unwrapApiResponse<any>(
+      apiClient.post(`/patient-accounts/${accountId}/resend-invite`),
+    );
   },
 };

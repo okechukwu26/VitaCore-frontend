@@ -35,7 +35,6 @@ export const signupSchema = z.object({
 });
 
 export const patientLoginSchema = z.object({
-  tenantId: z.string().min(1, "Please select your hospital or clinic"),
   email: z
     .string()
     .trim()

@@ -8,19 +8,12 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
-  Download,
   FileText,
   Heart,
   HeartHandshake,
   Microscope,
   Pill,
-  Plus,
-  Receipt,
-  Shield,
-  Stethoscope,
-  User,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,25 +25,76 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/auth-store";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 import {
   usePatientAppointmentsQuery,
   usePatientLabResultsQuery,
   usePatientPrescriptionsQuery,
+  useCancelPatientAppointmentMutation,
+  useRequestPatientAppointmentChangeMutation,
+  useRespondToPatientAppointmentChangeMutation,
+  usePatientBillingSummaryQuery,
+  usePatientPortalProfileQuery,
 } from "@/hooks/query/patient";
+import type { PatientAppointment } from "@/lib/api/patient";
 
 export function PatientDashboardView() {
-  const patient = useAuthStore((state) => state.patient);
   const account = useAuthStore((state) => state.account);
-  const tenant = useAuthStore((state) => state.tenant);
-  const currencySymbol = tenant?.defaultCurrency === "NGN" ? "₦" : "$";
+  const { data: profile } = usePatientPortalProfileQuery();
+  const { data: appointments = [] } = usePatientAppointmentsQuery();
+  const { data: prescriptions = [] } = usePatientPrescriptionsQuery();
+  const { data: labReports = [] } = usePatientLabResultsQuery();
+  const { data: billing } = usePatientBillingSummaryQuery();
+  const upcomingAppointments = appointments.filter(
+    (appointment) =>
+      !["CANCELLED", "COMPLETED", "NO_SHOW"].includes(appointment.status) &&
+      new Date(appointment.scheduledAt).getTime() >= Date.now(),
+  );
+  const nextAppointment = upcomingAppointments[0];
+  const billingAmount = new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: billing?.currency || "NGN",
+    maximumFractionDigits: 2,
+  }).format((billing?.amountDue || 0) / 100);
+  const [appointmentForChange, setAppointmentForChange] = useState<PatientAppointment | null>(null);
+  const [proposedAt, setProposedAt] = useState("");
+  const [changeMessage, setChangeMessage] = useState("");
+  const requestChangeMutation = useRequestPatientAppointmentChangeMutation();
+  const cancelAppointmentMutation = useCancelPatientAppointmentMutation();
+  const respondToChangeMutation = useRespondToPatientAppointmentChangeMutation();
 
-  const mrn = patient?.medicalRecordNo || "MRN-2026-0042";
-  const fullName = patient ? `${patient.firstName} ${patient.lastName}` : "Valued Patient";
+  function openChangeRequest(appointment: PatientAppointment) {
+    setAppointmentForChange(appointment);
+    const date = new Date(appointment.scheduledAt);
+    date.setDate(date.getDate() + 1);
+    setProposedAt(date.toISOString().slice(0, 16));
+    setChangeMessage("");
+  }
 
-  const { data: appointments = [] } = usePatientAppointmentsQuery(patient?.id);
-  const { data: prescriptions = [] } = usePatientPrescriptionsQuery(patient?.id);
-  const { data: labReports = [] } = usePatientLabResultsQuery(patient?.id);
+  function submitChangeRequest(event: React.FormEvent) {
+    event.preventDefault();
+    if (!appointmentForChange || !proposedAt) return;
+    requestChangeMutation.mutate(
+      {
+        appointmentId: appointmentForChange.id,
+        proposedAt: new Date(proposedAt).toISOString(),
+        durationMinutes: appointmentForChange.durationMinutes,
+        message: changeMessage.trim() || undefined,
+      },
+      { onSuccess: () => setAppointmentForChange(null) },
+    );
+  }
 
   return (
     <div className="space-y-8 pb-10">
@@ -64,14 +108,15 @@ export function PatientDashboardView() {
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                  {fullName}
+                  {profile ? `${profile.firstName} ${profile.lastName}` : "Loading profile…"}
                 </h1>
                 <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold">
-                  Active Patient
+                  {profile?.status || "Patient"}
                 </Badge>
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Medical Record Number: <span className="font-bold text-foreground font-mono">{mrn}</span> • Portal ID: {account?.email || "patient@portal"}
+                Medical Record Number: <span className="font-bold text-foreground font-mono">{profile?.medicalRecordNo || "—"}</span>
+                {account?.email ? <> • Portal ID: {account.email}</> : null}
               </p>
             </div>
           </div>
@@ -80,22 +125,14 @@ export function PatientDashboardView() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-xl border border-border/60 bg-background/60 px-3.5 py-2 text-center backdrop-blur-md">
               <p className="text-[10px] uppercase font-bold text-muted-foreground">Blood Group</p>
-              <p className="text-sm font-extrabold text-primary">{patient?.bloodGroup || "O+"}</p>
+              <p className="text-sm font-extrabold text-primary">{profile?.bloodGroup || "—"}</p>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-background/60 px-3.5 py-2 text-center backdrop-blur-md">
               <p className="text-[10px] uppercase font-bold text-muted-foreground">Genotype</p>
-              <p className="text-sm font-extrabold text-foreground">{patient?.genotype || "AA"}</p>
+              <p className="text-sm font-extrabold text-foreground">{profile?.genotype || "—"}</p>
             </div>
 
-            <Button
-              size="sm"
-              className="rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-semibold shadow-md text-xs h-10 px-4"
-              onClick={() => toast.info("Opening Appointment Scheduler...")}
-            >
-              <Plus className="size-3.5 mr-1.5" />
-              <span>Book Appointment</span>
-            </Button>
           </div>
         </div>
       </div>
@@ -103,10 +140,28 @@ export function PatientDashboardView() {
       {/* 4 Patient Key Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Next Appointment", value: "Sept 4, 10:00 AM", sub: "Dr. Amaka Okafor (Room 04)", icon: CalendarDays, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400" },
-          { title: "Active Prescriptions", value: "2 Medications", sub: "Refills available at Dispensary", icon: Pill, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400" },
-          { title: "Diagnostic Reports", value: "3 Available", sub: "All signed & verified", icon: Microscope, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400" },
-          { title: "Outstanding Billing", value: `${currencySymbol}0.00`, sub: "All invoices settled", icon: CreditCard, color: "from-teal-500/20 to-emerald-500/10 text-teal-600 dark:text-teal-400" },
+          {
+            title: "Next Appointment",
+            value: nextAppointment?.date || "No upcoming appointment",
+            sub: nextAppointment ? `${nextAppointment.doctor} • ${nextAppointment.time}` : "Contact your clinic to arrange a visit",
+            icon: CalendarDays, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400",
+          },
+          {
+            title: "Active Prescriptions",
+            value: `${prescriptions.filter((item) => item.status === "ACTIVE").length} medications`,
+            sub: prescriptions.length ? "Prescriptions in your record" : "No prescriptions on record",
+            icon: Pill, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400",
+          },
+          {
+            title: "Diagnostic Reports", value: `${labReports.length} available`,
+            sub: labReports.length ? "Reported laboratory results" : "No reported results yet",
+            icon: Microscope, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400",
+          },
+          {
+            title: "Outstanding Billing", value: billingAmount,
+            sub: billing?.invoiceCount ? `${billing.invoiceCount} unpaid invoice${billing.invoiceCount === 1 ? "" : "s"}` : "No outstanding invoices",
+            icon: CreditCard, color: "from-teal-500/20 to-emerald-500/10 text-teal-600 dark:text-teal-400",
+          },
         ].map((m) => {
           const Icon = m.icon;
           return (
@@ -139,12 +194,16 @@ export function PatientDashboardView() {
                 </CardDescription>
               </div>
               <Badge variant="outline" className="text-xs">
-                {appointments.length} Scheduled
+                {upcomingAppointments.length} Upcoming
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {appointments.map((apt) => (
+            {upcomingAppointments.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
+                You have no upcoming appointments.
+              </p>
+            ) : upcomingAppointments.map((apt) => (
               <div
                 key={apt.id}
                 className="rounded-2xl border border-border/50 bg-background/50 p-4 space-y-2 hover:border-primary/40 transition-colors"
@@ -163,14 +222,68 @@ export function PatientDashboardView() {
                     <Clock className="size-3.5 mr-1 text-primary" />
                     {apt.date} • {apt.time}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => toast.info(`Reschedule request for ${apt.id} submitted to front desk.`)}
-                    className="font-bold text-primary hover:underline text-[11px]"
-                  >
-                    Reschedule
-                  </button>
+                  {!["CANCELLED", "COMPLETED"].includes(apt.status) && (
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openChangeRequest(apt)}
+                        className="font-bold text-primary hover:underline text-[11px]"
+                      >
+                        Request new time
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => cancelAppointmentMutation.mutate({ appointmentId: apt.id })}
+                        disabled={cancelAppointmentMutation.isPending}
+                        className="font-bold text-rose-600 hover:underline text-[11px] disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
+                {apt.pendingChangeRequest?.proposedBy === "CLINICIAN" && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-[11px]">
+                    <p className="font-semibold text-foreground">
+                      Your clinician proposed {new Date(apt.pendingChangeRequest.proposedAt).toLocaleString()}.
+                    </p>
+                    {apt.pendingChangeRequest.message && (
+                      <p className="mt-1 text-muted-foreground">{apt.pendingChangeRequest.message}</p>
+                    )}
+                    <div className="mt-2 flex gap-2">
+                      <Button
+                        size="sm"
+                        className="h-7 text-[11px]"
+                        disabled={respondToChangeMutation.isPending}
+                        onClick={() => respondToChangeMutation.mutate({
+                          appointmentId: apt.id,
+                          requestId: apt.pendingChangeRequest!.id,
+                          accept: true,
+                        })}
+                      >
+                        Accept new time
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-[11px]"
+                        disabled={respondToChangeMutation.isPending}
+                        onClick={() => respondToChangeMutation.mutate({
+                          appointmentId: apt.id,
+                          requestId: apt.pendingChangeRequest!.id,
+                          accept: false,
+                        })}
+                      >
+                        Decline
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {apt.pendingChangeRequest?.proposedBy === "PATIENT" && (
+                  <p className="rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
+                    Your proposed new time is awaiting your clinician&apos;s response.
+                  </p>
+                )}
               </div>
             ))}
           </CardContent>
@@ -181,7 +294,7 @@ export function PatientDashboardView() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-bold">My Active Medications & Prescriptions</CardTitle>
+                <CardTitle className="text-sm font-bold">My Prescriptions</CardTitle>
                 <CardDescription className="text-xs">
                   Electronic prescriptions ordered by your attending doctors
                 </CardDescription>
@@ -192,7 +305,11 @@ export function PatientDashboardView() {
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {prescriptions.map((rx) => (
+            {prescriptions.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
+                No prescriptions have been added to your record.
+              </p>
+            ) : prescriptions.map((rx) => (
               <div
                 key={rx.id}
                 className="rounded-2xl border border-border/50 bg-background/50 p-4 space-y-1.5 hover:border-primary/40 transition-colors"
@@ -217,14 +334,18 @@ export function PatientDashboardView() {
       {/* Diagnostic Reports Download Center */}
       <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
         <CardHeader>
-          <CardTitle className="text-sm font-bold">Diagnostic & Laboratory Test Results</CardTitle>
+          <CardTitle className="text-sm font-bold">Laboratory Test Results</CardTitle>
           <CardDescription className="text-xs">
-            Review and download official signed pathology and radiology findings
+            Review laboratory results reported by your care team.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/40 bg-background/40">
-            {labReports.map((rep) => (
+            {labReports.length === 0 ? (
+              <p className="p-6 text-center text-xs text-muted-foreground">
+                No laboratory results are available yet.
+              </p>
+            ) : labReports.map((rep) => (
               <div key={rep.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 gap-2 text-xs hover:bg-muted/20 transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
@@ -239,22 +360,55 @@ export function PatientDashboardView() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-xl text-xs"
-                    onClick={() => toast.success(`Downloading signed report PDF for ${rep.test}`)}
-                  >
-                    <Download className="size-3.5 mr-1.5" />
-                    <span>Download PDF</span>
-                  </Button>
-                </div>
               </div>
             ))}
           </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={Boolean(appointmentForChange)}
+        onOpenChange={(open) => !open && setAppointmentForChange(null)}
+      >
+        <DialogContent className="max-w-md rounded-2xl">
+          <form onSubmit={submitChangeRequest} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Request a different appointment time</DialogTitle>
+              <DialogDescription>
+                Your clinician will accept or decline this proposed time. Your current appointment remains booked until then.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="proposed-at">Preferred date and time</Label>
+              <Input
+                id="proposed-at"
+                type="datetime-local"
+                value={proposedAt}
+                min={new Date().toISOString().slice(0, 16)}
+                onChange={(event) => setProposedAt(event.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="change-message">Message (optional)</Label>
+              <Textarea
+                id="change-message"
+                value={changeMessage}
+                onChange={(event) => setChangeMessage(event.target.value)}
+                placeholder="Tell your clinician why this time works better."
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setAppointmentForChange(null)}>
+                Keep current time
+              </Button>
+              <Button type="submit" disabled={requestChangeMutation.isPending}>
+                {requestChangeMutation.isPending ? "Sending…" : "Send request"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

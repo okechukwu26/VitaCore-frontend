@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type MutationFunctionContext,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   AppointmentsApi,
@@ -129,6 +134,47 @@ export function useCancelAppointmentMutation(
       if (options?.onError) {
         (options.onError as any)(error, variables, context);
       }
+    },
+  });
+}
+
+export function useRespondToAppointmentChangeRequestMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ appointmentId, requestId, ...input }: {
+      appointmentId: string;
+      requestId: string;
+      accept: boolean;
+      message?: string;
+    }) => AppointmentsApi.respondToChangeRequest(appointmentId, requestId, input),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success(variables.accept ? "New appointment time accepted" : "New appointment time declined");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to respond to this appointment request")),
+  });
+}
+
+export function useRequestAppointmentChangeMutation(
+  id: string,
+  options?: UseMutationOptions<unknown, Error, {
+    proposedAt: string;
+    durationMinutes?: number;
+    message?: string;
+  }>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input) => AppointmentsApi.requestAppointmentChange(id, input),
+    ...options,
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success("New appointment time sent to the patient for approval");
+      options?.onSuccess?.(data, variables, undefined, context as MutationFunctionContext);
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Unable to send the appointment request"));
+      options?.onError?.(error, variables, undefined, context as MutationFunctionContext);
     },
   });
 }

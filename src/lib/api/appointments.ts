@@ -1,91 +1,161 @@
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
+import { buildQueryString } from "@/lib/api/queryBuilder";
+import { PaginatedDataRes } from "@/interface/http";
+import type {
+  Appointment,
+  AppointmentQuery,
+  BookAppointmentInput,
+  WalkInQueueInput,
+  RescheduleAppointmentInput,
+  AppointmentChangeRequest,
+} from "@/interface/appointment";
 
-export interface Appointment {
-  id: string;
-  patientId: string;
-  patient?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    medicalRecordNo: string;
-    phone?: string;
-  };
-  locationId: string;
-  location?: { id: string; name: string };
-  departmentId?: string;
-  department?: { id: string; name: string };
-  clinicianId?: string;
-  clinician?: { id: string; firstName: string; lastName: string };
-  status: "PENDING" | "CONFIRMED" | "CHECKED_IN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
-  reason?: string;
-  scheduledAt: string;
-  durationMinutes: number;
-  notes?: string;
-  queueNumber?: string;
-}
+export type {
+  Appointment,
+  AppointmentQuery,
+  BookAppointmentInput,
+  WalkInQueueInput,
+  RescheduleAppointmentInput,
+  AppointmentChangeRequest,
+};
 
-export interface BookAppointmentInput {
-  patientId: string;
-  locationId: string;
-  departmentId?: string;
-  clinicianId?: string;
-  reason?: string;
-  scheduledAt: string;
-  durationMinutes?: number;
-  notes?: string;
-}
-
-export interface WalkInQueueInput {
-  patientId: string;
-  locationId: string;
-  departmentId?: string;
-  clinicianId?: string;
-  reason?: string;
-}
+const PATH = "/appointments";
 
 export const AppointmentsApi = {
-  async getAppointments(params?: {
-    locationId?: string;
-    departmentId?: string;
-    clinicianId?: string;
-    status?: string;
-    from?: string;
-    to?: string;
-  }): Promise<Appointment[]> {
+  async getPaginatedAppointments(
+    query: AppointmentQuery,
+  ): Promise<PaginatedDataRes<Appointment>> {
+    const cleanParams: Record<string, any> = {
+      page: query.page,
+      limit: query.limit,
+    };
+
+    if (query.search) cleanParams.search = query.search;
+    if (query.status && query.status !== "ALL")
+      cleanParams.status = query.status;
+    if (query.locationId && query.locationId !== "ALL")
+      cleanParams.locationId = query.locationId;
+    if (query.departmentId && query.departmentId !== "ALL")
+      cleanParams.departmentId = query.departmentId;
+    if (query.clinicianId && query.clinicianId !== "ALL")
+      cleanParams.clinicianId = query.clinicianId;
+    if (query.fromDate) cleanParams.fromDate = query.fromDate;
+    if (query.toDate) cleanParams.toDate = query.toDate;
+
+    const queryString = buildQueryString(cleanParams);
+    const { data } = await apiClient.get(`${PATH}${queryString}`);
+    return data;
+  },
+
+  async getAppointments(params?: Record<string, any>): Promise<Appointment[]> {
     try {
-      const res = await unwrapApiResponse<any>(apiClient.get("/appointments", { params }));
-      return Array.isArray(res) ? res : res.data || [];
+      const cleanParams: Record<string, any> = {};
+      if (params) {
+        Object.entries(params).forEach(([key, val]) => {
+          if (
+            val !== undefined &&
+            val !== null &&
+            val !== "" &&
+            val !== "ALL"
+          ) {
+            cleanParams[key] = val;
+          }
+        });
+      }
+      const queryString = buildQueryString(cleanParams);
+      const { data } = await apiClient.get(`${PATH}${queryString}`);
+      if (data?.data?.result && Array.isArray(data.data.result)) {
+        return data.data.result;
+      }
+      if (Array.isArray(data?.data)) {
+        return data.data;
+      }
+      return [];
     } catch {
       return [];
     }
   },
 
-  async getQueue(params?: { locationId?: string; departmentId?: string; status?: string }): Promise<Appointment[]> {
+  async getQueue(params?: {
+    locationId?: string;
+    departmentId?: string;
+    status?: string;
+  }): Promise<Appointment[]> {
     try {
-      const res = await unwrapApiResponse<any>(apiClient.get("/appointments/queue", { params }));
-      return Array.isArray(res) ? res : res.data || [];
+      const res = await unwrapApiResponse<any>(
+        apiClient.get(`${PATH}/location/queue`, { params }),
+      );
+      return Array.isArray(res) ? res : res?.result || res?.data || [];
     } catch {
       return [];
     }
   },
 
   async bookAppointment(input: BookAppointmentInput): Promise<Appointment> {
-    return unwrapApiResponse<Appointment>(apiClient.post("/appointments", input));
+    return unwrapApiResponse<Appointment>(apiClient.post(PATH, input));
   },
 
   async walkInQueue(input: WalkInQueueInput): Promise<Appointment> {
-    return unwrapApiResponse<Appointment>(apiClient.post("/appointments/walk-in", input));
+    return unwrapApiResponse<Appointment>(
+      apiClient.post(`${PATH}/walk-in`, input),
+    );
   },
 
-  async rescheduleAppointment(id: string, input: { scheduledAt: string; durationMinutes?: number }): Promise<Appointment> {
-    return unwrapApiResponse<Appointment>(apiClient.patch(`/appointments/${id}/reschedule`, input));
+  async rescheduleAppointment(
+    id: string,
+    input: RescheduleAppointmentInput,
+  ): Promise<Appointment> {
+    return unwrapApiResponse<Appointment>(
+      apiClient.patch(`${PATH}/${id}/reschedule`, input),
+    );
   },
 
   async updateStatus(id: string, status: string): Promise<Appointment> {
-    return unwrapApiResponse<Appointment>(apiClient.patch(`/appointments/${id}/status`, { status }));
+    const actionByStatus: Record<string, string> = {
+      CONFIRMED: "confirm",
+      CHECKED_IN: "check-in",
+      IN_PROGRESS: "start",
+      COMPLETED: "complete",
+      NO_SHOW: "no-show",
+    };
+    const action = actionByStatus[status];
+    if (!action) throw new Error(`Unsupported appointment status: ${status}`);
+    return unwrapApiResponse<Appointment>(
+      apiClient.patch(`${PATH}/${id}/${action}`),
+    );
   },
 
   async cancelAppointment(id: string, reason?: string): Promise<Appointment> {
-    return unwrapApiResponse<Appointment>(apiClient.patch(`/appointments/${id}/cancel`, { cancellationReason: reason }));
+    return unwrapApiResponse<Appointment>(
+      apiClient.patch(`${PATH}/${id}/cancel`, { reason }),
+    );
+  },
+
+  async getChangeRequests(id: string): Promise<AppointmentChangeRequest[]> {
+    return unwrapApiResponse<AppointmentChangeRequest[]>(
+      apiClient.get(`${PATH}/${id}/change-requests`),
+    );
+  },
+
+  async requestAppointmentChange(
+    id: string,
+    input: { proposedAt: string; durationMinutes?: number; message?: string },
+  ) {
+    return unwrapApiResponse(
+      apiClient.post(`${PATH}/${id}/change-requests`, input),
+    );
+  },
+
+  async respondToChangeRequest(
+    appointmentId: string,
+    requestId: string,
+    input: { accept: boolean; message?: string },
+  ) {
+    return unwrapApiResponse(
+      apiClient.patch(
+        `${PATH}/${appointmentId}/change-requests/${requestId}/respond`,
+        input,
+      ),
+    );
   },
 };

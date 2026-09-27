@@ -1,11 +1,23 @@
 "use client";
 
-import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
-import { TransfersApi, type PatientTransfer } from "@/lib/api/transfers";
+import {
+  PatientTransferStatus,
+  TransfersApi,
+  type PatientTransfer,
+} from "@/lib/api/transfers";
 import { NursingApi, type NursingCarePlan } from "@/lib/api/nursing";
 import { TheatreApi, type SurgerySchedule } from "@/lib/api/theatre";
-import { BloodBankApi, type BloodUnit, type CrossmatchRequest } from "@/lib/api/blood-bank";
+import {
+  BloodBankApi,
+  type BloodUnit,
+  type CrossmatchRequest,
+} from "@/lib/api/blood-bank";
 import { ProcurementApi, type PurchaseOrder } from "@/lib/api/procurement";
 import { AssetsApi, type BiomedicalAsset } from "@/lib/api/assets";
 import { InsuranceApi, type InsuranceClaim } from "@/lib/api/insurance";
@@ -15,11 +27,21 @@ import { RotaApi, type StaffShift } from "@/lib/api/rota";
 import { AttendanceApi, type LeaveRequest } from "@/lib/api/attendance";
 import { SettingsApi, type TenantSettings } from "@/lib/api/settings";
 import { PortalApi } from "@/lib/api/portal";
-import { InventoryApi, type InventoryItem, type StockAdjustmentInput } from "@/lib/api/inventory";
+import {
+  InventoryApi,
+  type InventoryItem,
+  type StockAdjustmentInput,
+} from "@/lib/api/inventory";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 // Transfers
-export function useCreateTransferMutation(options?: UseMutationOptions<PatientTransfer, Error, Partial<PatientTransfer>>) {
+export function useCreateTransferMutation(
+  options?: UseMutationOptions<
+    PatientTransfer,
+    Error,
+    Partial<PatientTransfer>
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: TransfersApi.createTransfer,
@@ -36,10 +58,14 @@ export function useCreateTransferMutation(options?: UseMutationOptions<PatientTr
   });
 }
 
-export function useUpdateTransferStatusMutation(id: string, options?: UseMutationOptions<any, Error, string>) {
+export function useUpdateTransferStatusMutation(
+  id: string,
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (status: string) => TransfersApi.updateStatus(id, status),
+    mutationFn: (status: PatientTransferStatus) =>
+      TransfersApi.updateStatus(id, status),
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["transfers"] });
@@ -50,7 +76,13 @@ export function useUpdateTransferStatusMutation(id: string, options?: UseMutatio
 }
 
 // Nursing
-export function useCreateCarePlanMutation(options?: UseMutationOptions<NursingCarePlan, Error, Partial<NursingCarePlan>>) {
+export function useCreateCarePlanMutation(
+  options?: UseMutationOptions<
+    NursingCarePlan,
+    Error,
+    Partial<NursingCarePlan>
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: NursingApi.createCarePlan,
@@ -62,8 +94,31 @@ export function useCreateCarePlanMutation(options?: UseMutationOptions<NursingCa
     },
   });
 }
+// Auth
+export function useChangePasswordMutation(
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { oldPassword: string; newPassword: string }
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: PortalApi.changePassword,
+    ...options,
+    onSuccess: (data, v, c) => {
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to change password"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
 
-export function useAdministerMedicationMutation(options?: UseMutationOptions<any, Error, { marId: string; notes?: string }>) {
+export function useAdministerMedicationMutation(
+  options?: UseMutationOptions<any, Error, { marId: string; notes?: string }>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: NursingApi.recordMedicationAdministration,
@@ -77,7 +132,13 @@ export function useAdministerMedicationMutation(options?: UseMutationOptions<any
 }
 
 // Theatre
-export function useBookSurgeryMutation(options?: UseMutationOptions<SurgerySchedule, Error, Partial<SurgerySchedule>>) {
+export function useBookSurgeryMutation(
+  options?: UseMutationOptions<
+    SurgerySchedule,
+    Error,
+    Partial<SurgerySchedule>
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: TheatreApi.bookSurgery,
@@ -90,7 +151,14 @@ export function useBookSurgeryMutation(options?: UseMutationOptions<SurgerySched
   });
 }
 
-export function useUpdateSurgeryStatusMutation(id: string, options?: UseMutationOptions<any, Error, { status: string; postOpNotes?: string }>) {
+export function useUpdateSurgeryStatusMutation(
+  id: string,
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { status: string; postOpNotes?: string }
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => TheatreApi.updateSurgeryStatus(id, input),
@@ -104,7 +172,9 @@ export function useUpdateSurgeryStatusMutation(id: string, options?: UseMutation
 }
 
 // Blood Bank
-export function useLogBloodUnitMutation(options?: UseMutationOptions<BloodUnit, Error, Partial<BloodUnit>>) {
+export function useLogBloodUnitMutation(
+  options?: UseMutationOptions<BloodUnit, Error, Partial<BloodUnit>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: BloodBankApi.logBloodUnit,
@@ -117,7 +187,13 @@ export function useLogBloodUnitMutation(options?: UseMutationOptions<BloodUnit, 
   });
 }
 
-export function useRequestCrossmatchMutation(options?: UseMutationOptions<CrossmatchRequest, Error, Partial<CrossmatchRequest>>) {
+export function useRequestCrossmatchMutation(
+  options?: UseMutationOptions<
+    CrossmatchRequest,
+    Error,
+    Partial<CrossmatchRequest>
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: BloodBankApi.requestCrossmatch,
@@ -131,7 +207,9 @@ export function useRequestCrossmatchMutation(options?: UseMutationOptions<Crossm
 }
 
 // Procurement
-export function useCreatePurchaseOrderMutation(options?: UseMutationOptions<PurchaseOrder, Error, Partial<PurchaseOrder>>) {
+export function useCreatePurchaseOrderMutation(
+  options?: UseMutationOptions<PurchaseOrder, Error, Partial<PurchaseOrder>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ProcurementApi.createPurchaseOrder,
@@ -144,10 +222,14 @@ export function useCreatePurchaseOrderMutation(options?: UseMutationOptions<Purc
   });
 }
 
-export function useUpdatePOStatusMutation(id: string, options?: UseMutationOptions<any, Error, string>) {
+export function useUpdatePOStatusMutation(
+  id: string,
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (status: string) => ProcurementApi.updateOrderStatus(id, status),
+    mutationFn: (status: string) =>
+      ProcurementApi.updateOrderStatus(id, status),
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["procurement", "orders"] });
@@ -158,7 +240,13 @@ export function useUpdatePOStatusMutation(id: string, options?: UseMutationOptio
 }
 
 // Assets
-export function useRegisterAssetMutation(options?: UseMutationOptions<BiomedicalAsset, Error, Partial<BiomedicalAsset>>) {
+export function useRegisterAssetMutation(
+  options?: UseMutationOptions<
+    BiomedicalAsset,
+    Error,
+    Partial<BiomedicalAsset>
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: AssetsApi.registerAsset,
@@ -171,7 +259,20 @@ export function useRegisterAssetMutation(options?: UseMutationOptions<Biomedical
   });
 }
 
-export function useLogMaintenanceMutation(id: string, options?: UseMutationOptions<any, Error, { serviceType: string; technician: string; notes?: string; nextServiceDue?: string; cost?: number }>) {
+export function useLogMaintenanceMutation(
+  id: string,
+  options?: UseMutationOptions<
+    any,
+    Error,
+    {
+      serviceType: string;
+      technician: string;
+      notes?: string;
+      nextServiceDue?: string;
+      cost?: number;
+    }
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => AssetsApi.logMaintenance(id, input),
@@ -185,7 +286,9 @@ export function useLogMaintenanceMutation(id: string, options?: UseMutationOptio
 }
 
 // Insurance
-export function useSubmitClaimMutation(options?: UseMutationOptions<InsuranceClaim, Error, Partial<InsuranceClaim>>) {
+export function useSubmitClaimMutation(
+  options?: UseMutationOptions<InsuranceClaim, Error, Partial<InsuranceClaim>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: InsuranceApi.submitClaim,
@@ -198,7 +301,14 @@ export function useSubmitClaimMutation(options?: UseMutationOptions<InsuranceCla
   });
 }
 
-export function useUpdateClaimStatusMutation(id: string, options?: UseMutationOptions<any, Error, { status: string; amountApproved?: number }>) {
+export function useUpdateClaimStatusMutation(
+  id: string,
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { status: string; amountApproved?: number }
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => InsuranceApi.updateClaimStatus(id, input),
@@ -212,7 +322,13 @@ export function useUpdateClaimStatusMutation(id: string, options?: UseMutationOp
 }
 
 // Payroll
-export function useRunPayrollMutation(options?: UseMutationOptions<any, Error, { cycleMonth: string; cycleYear: string }>) {
+export function useRunPayrollMutation(
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { cycleMonth: string; cycleYear: string }
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: PayrollApi.runPayroll,
@@ -226,7 +342,9 @@ export function useRunPayrollMutation(options?: UseMutationOptions<any, Error, {
 }
 
 // Staff
-export function useCreateStaffProfileMutation(options?: UseMutationOptions<StaffProfile, Error, Partial<StaffProfile>>) {
+export function useCreateStaffProfileMutation(
+  options?: UseMutationOptions<StaffProfile, Error, Partial<StaffProfile>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: StaffApi.createStaffProfile,
@@ -239,10 +357,14 @@ export function useCreateStaffProfileMutation(options?: UseMutationOptions<Staff
   });
 }
 
-export function useUpdateStaffProfileMutation(id: string, options?: UseMutationOptions<StaffProfile, Error, Partial<StaffProfile>>) {
+export function useUpdateStaffProfileMutation(
+  id: string,
+  options?: UseMutationOptions<StaffProfile, Error, Partial<StaffProfile>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: Partial<StaffProfile>) => StaffApi.updateStaffProfile(id, input),
+    mutationFn: (input: Partial<StaffProfile>) =>
+      StaffApi.updateStaffProfile(id, input),
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["staff-profiles"] });
@@ -253,7 +375,9 @@ export function useUpdateStaffProfileMutation(id: string, options?: UseMutationO
 }
 
 // Rota
-export function useScheduleShiftMutation(options?: UseMutationOptions<StaffShift, Error, Partial<StaffShift>>) {
+export function useScheduleShiftMutation(
+  options?: UseMutationOptions<StaffShift, Error, Partial<StaffShift>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: RotaApi.scheduleShift,
@@ -266,7 +390,10 @@ export function useScheduleShiftMutation(options?: UseMutationOptions<StaffShift
   });
 }
 
-export function useDeleteShiftMutation(id: string, options?: UseMutationOptions<void, Error, void>) {
+export function useDeleteShiftMutation(
+  id: string,
+  options?: UseMutationOptions<void, Error, void>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => RotaApi.deleteShift(id),
@@ -280,7 +407,9 @@ export function useDeleteShiftMutation(id: string, options?: UseMutationOptions<
 }
 
 // Attendance
-export function useClockInMutation(options?: UseMutationOptions<any, Error, string>) {
+export function useClockInMutation(
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: AttendanceApi.clockIn,
@@ -293,7 +422,9 @@ export function useClockInMutation(options?: UseMutationOptions<any, Error, stri
   });
 }
 
-export function useClockOutMutation(options?: UseMutationOptions<any, Error, string>) {
+export function useClockOutMutation(
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: AttendanceApi.clockOut,
@@ -306,7 +437,9 @@ export function useClockOutMutation(options?: UseMutationOptions<any, Error, str
   });
 }
 
-export function useApplyLeaveMutation(options?: UseMutationOptions<LeaveRequest, Error, Partial<LeaveRequest>>) {
+export function useApplyLeaveMutation(
+  options?: UseMutationOptions<LeaveRequest, Error, Partial<LeaveRequest>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: AttendanceApi.applyLeave,
@@ -319,7 +452,10 @@ export function useApplyLeaveMutation(options?: UseMutationOptions<LeaveRequest,
   });
 }
 
-export function useUpdateLeaveStatusMutation(id: string, options?: UseMutationOptions<any, Error, string>) {
+export function useUpdateLeaveStatusMutation(
+  id: string,
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (status: string) => AttendanceApi.updateLeaveStatus(id, status),
@@ -333,7 +469,9 @@ export function useUpdateLeaveStatusMutation(id: string, options?: UseMutationOp
 }
 
 // Settings
-export function useUpdateTenantSettingsMutation(options?: UseMutationOptions<TenantSettings, Error, Partial<TenantSettings>>) {
+export function useUpdateTenantSettingsMutation(
+  options?: UseMutationOptions<TenantSettings, Error, Partial<TenantSettings>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: SettingsApi.updateSettings,
@@ -347,7 +485,13 @@ export function useUpdateTenantSettingsMutation(options?: UseMutationOptions<Ten
 }
 
 // Portal
-export function useInvitePortalUserMutation(options?: UseMutationOptions<any, Error, { patientId: string; email: string }>) {
+export function useInvitePortalUserMutation(
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { patientId: string; email: string }
+  >,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: PortalApi.invitePatient,
@@ -357,10 +501,16 @@ export function useInvitePortalUserMutation(options?: UseMutationOptions<any, Er
       toast.success("Portal invitation sent to patient");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, "Something went wrong"));
+    },
   });
 }
 
-export function useTogglePortalAccessMutation(id: string, options?: UseMutationOptions<any, Error, string>) {
+export function useTogglePortalAccessMutation(
+  id: string,
+  options?: UseMutationOptions<any, Error, string>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (status: string) => PortalApi.toggleAccess(id, status),
@@ -370,11 +520,87 @@ export function useTogglePortalAccessMutation(id: string, options?: UseMutationO
       toast.success("Portal access updated");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to update portal access"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
+
+export function useUpdatePortalAccountStatusMutation(
+  id: string,
+  options?: UseMutationOptions<
+    any,
+    Error,
+    {
+      action?: "suspend" | "reactivate" | "unlock" | "disable";
+      status?: string;
+    }
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      action?: "suspend" | "reactivate" | "unlock" | "disable";
+      status?: string;
+    }) => PortalApi.updateAccountStatus(id, payload),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["portal-users"] });
+      toast.success("Portal account status updated");
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(
+        getApiErrorMessage(e, "Failed to update portal account status"),
+      );
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
+
+export function useDeletePortalAccountMutation(
+  options?: UseMutationOptions<{ success: boolean }, Error, string>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => PortalApi.deletePortalUser(id),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["portal-users"] });
+      toast.success("Portal account access removed");
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to remove portal account"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
+
+export function useResendPortalInviteMutation(
+  options?: UseMutationOptions<any, Error, string>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (accountId: string) => PortalApi.resendInvite(accountId),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["portal-users"] });
+      toast.success("Portal invitation resent to patient");
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to resend portal invitation"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
   });
 }
 
 // Inventory
-export function useCreateInventoryItemMutation(options?: UseMutationOptions<InventoryItem, Error, Partial<InventoryItem>>) {
+export function useCreateInventoryItemMutation(
+  options?: UseMutationOptions<InventoryItem, Error, Partial<InventoryItem>>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: InventoryApi.createInventoryItem,
@@ -387,7 +613,9 @@ export function useCreateInventoryItemMutation(options?: UseMutationOptions<Inve
   });
 }
 
-export function useStockAdjustmentMutation(options?: UseMutationOptions<any, Error, StockAdjustmentInput>) {
+export function useStockAdjustmentMutation(
+  options?: UseMutationOptions<any, Error, StockAdjustmentInput>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: InventoryApi.recordStockAdjustment,

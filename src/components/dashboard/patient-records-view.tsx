@@ -2,196 +2,283 @@
 
 import { useState } from "react";
 import {
-  Activity,
-  Calendar,
-  CheckCircle2,
-  FilePlus,
-  FileText,
-  Heart,
-  Mail,
-  MoreVertical,
-  Phone,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
   Plus,
   Search,
-  Shield,
-  UserCheck,
   UserPlus,
   Users,
-  X,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
 import { useGetPaginatedPatients } from "@/hooks/query/patient";
-import { useCreatePatientMutation } from "@/hooks/mutation/patient";
 import { RegisterPatientDialog } from "./_components/patient/registerPatientDialog";
 import { PatientTable } from "./_components/patient/patientTable";
-import { PatientRecord } from "@/lib/api/patient";
+import { PatientDetailsDialog } from "./_components/patient/patient-details-dialog";
+import { EditPatientDialog } from "./_components/patient/edit-patient-dialog";
+import { DeletePatientDialog } from "./_components/patient/delete-patient-dialog";
+import { ChangePatientStatusDialog } from "./_components/patient/change-patient-status-dialog";
+import type { PatientRecord } from "@/lib/api/patient";
+import { initialNewPatientForm, type NewPatientForm } from "./_components/patient/types";
 
 export function PatientRecordsView() {
-  const tenant = useAuthStore((state) => state.tenant);
   const hasPermission = useAuthStore((state) => state.hasPermission);
   const isOwnerOrAdmin = useAuthStore((state) => state.isOwnerOrAdmin());
 
   const canRegisterPatient =
     isOwnerOrAdmin || hasPermission("patient:register");
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterGender, setFilterGender] = useState<string>("ALL");
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [newPatient, setNewPatient] = useState<NewPatientForm>(initialNewPatientForm);
 
-  const { data } = useGetPaginatedPatients();
-  const createPatientMutation = useCreatePatientMutation();
+  // Selected patient state for modals
+  const [selectedPatientForView, setSelectedPatientForView] = useState<PatientRecord | null>(null);
+  const [selectedPatientForEdit, setSelectedPatientForEdit] = useState<PatientRecord | null>(null);
+  const [selectedPatientForStatus, setSelectedPatientForStatus] = useState<PatientRecord | null>(null);
+  const [selectedPatientForDelete, setSelectedPatientForDelete] = useState<PatientRecord | null>(null);
 
-  const [newPatient, setNewPatient] = useState({
-    firstName: "",
-    lastName: "",
-    otherNames: "",
-    email: "",
-    phone: "",
-    gender: "FEMALE",
-    dateOfBirth: "",
-    bloodGroup: "O+",
-    genotype: "AA",
-    address: "",
-    primaryLocationId: "",
-  });
+  // Paginated query
+  const { data, isLoading, query, updateQuery } = useGetPaginatedPatients();
 
-  const patients = data?.data?.result as PatientRecord[];
-  console.log(data);
+  const patients = (data?.data?.result ?? []) as PatientRecord[];
+  const total = data?.data?.total ?? 0;
+  const calculatedTotalPages = Math.ceil(total / (query.limit || 10)) || 1;
+  const totalPages = data?.data?.totalInDb ? Math.min(data.data.totalInDb, calculatedTotalPages) : calculatedTotalPages;
 
-  const filteredPatients = patients?.filter((p) => {
-    const matchesSearch =
-      p.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.medicalRecordNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.phone && p.phone.includes(searchQuery));
+  const currentStatusFilter = query.status || "ALL";
 
-    const matchesGender =
-      filterGender === "ALL" ||
-      (p.gender ? p.gender.toUpperCase() === filterGender : false);
-
-    return matchesSearch && matchesGender;
-  });
-
-  function handleCreatePatient(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newPatient.firstName || !newPatient.lastName) {
-      toast.error("Please enter first and last name");
-      return;
-    }
-
-    createPatientMutation.mutate(
-      {
-        ...newPatient,
-        gender: newPatient.gender as "MALE" | "FEMALE" | "OTHER",
-      },
-      {
-        onSuccess: () => {
-          setIsRegisterModalOpen(false);
-          setNewPatient({
-            firstName: "",
-            lastName: "",
-            otherNames: "",
-            email: "",
-            phone: "",
-            gender: "FEMALE",
-            dateOfBirth: "",
-            bloodGroup: "O+",
-            genotype: "AA",
-            address: "",
-            primaryLocationId: "",
-          });
-        },
-      },
-    );
+  function handleStatusFilterChange(status: string) {
+    updateQuery({
+      status: status === "ALL" ? undefined : status,
+      page: 1,
+    });
   }
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-6 pb-10">
       {/* Top Banner */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
-              className="border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+              className="border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 font-semibold"
             >
               <Users className="size-3.5 mr-1" />
               Patient Records & Registry
             </Badge>
             <span className="text-xs text-muted-foreground font-semibold">
-              Total Enrolled: {patients?.length} Patients
+              Total Enrolled: {total} Patients
             </span>
           </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
             Master Patient Index (MPI)
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Search patient records, view electronic medical history, and enroll
-            new in-facility patients.
+            Search patient records, view electronic medical history (EMR), and enroll new in-facility patients.
           </p>
         </div>
 
         {canRegisterPatient && (
           <Button
             onClick={() => setIsRegisterModalOpen(true)}
-            className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg self-start sm:self-auto"
+            className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg self-start sm:self-auto gap-2"
           >
-            <UserPlus className="size-4 mr-2" />
+            <UserPlus className="size-4" />
             <span>Enroll New Patient</span>
           </Button>
         )}
       </div>
 
-      {/* Search & Filter Controls */}
-      <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Search & Status Filters */}
+      <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl shadow-xs">
+        <CardContent className="p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 placeholder="Search by patient name, MRN (e.g. MRN-2026-0842), or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={query.search || ""}
+                onChange={(e) =>
+                  updateQuery({ search: e.target.value, page: 1 })
+                }
                 className="pl-9 h-10 rounded-xl bg-background/60 text-xs sm:text-sm"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={filterGender}
-                onChange={(e) => setFilterGender(e.target.value)}
-                className="h-10 rounded-xl border border-input bg-background/60 px-3 text-xs font-semibold shadow-xs outline-none"
+
+            {/* Gender Filter */}
+            <div className="w-full sm:w-44">
+              <Select
+                value={query.gender || "ALL"}
+                onValueChange={(val) =>
+                  updateQuery({
+                    gender: val === "ALL" ? undefined : val,
+                    page: 1,
+                  })
+                }
               >
-                <option value="ALL">All Genders</option>
-                <option value="FEMALE">Female</option>
-                <option value="MALE">Male</option>
-              </select>
+                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs font-semibold">
+                  <SelectValue placeholder="All Genders" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="ALL">All Genders</SelectItem>
+                  <SelectItem value="FEMALE">Female</SelectItem>
+                  <SelectItem value="MALE">Male</SelectItem>
+                  <SelectItem value="OTHER">Other</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+          </div>
+
+          {/* Status Pills */}
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
+            <span className="text-[11px] font-bold text-muted-foreground mr-1 uppercase tracking-wider">
+              Status:
+            </span>
+            {(["ALL", "ACTIVE", "INACTIVE", "DECEASED", "TRANSFERRED_OUT"] as const).map((st) => (
+              <button
+                key={st}
+                onClick={() => handleStatusFilterChange(st)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  currentStatusFilter === st || (st === "ALL" && !query.status)
+                    ? "bg-sky-600 text-white shadow-xs"
+                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {st === "ALL" ? "All Patients" : st === "TRANSFERRED_OUT" ? "Transferred Out" : st}
+              </button>
+            ))}
           </div>
         </CardContent>
       </Card>
 
-      {/* Patient Table */}
+      {/* Patient Table with Dialog Triggers */}
+      <PatientTable
+        patients={patients}
+        isLoading={isLoading}
+        onView={(p) => setSelectedPatientForView(p)}
+        onEdit={(p) => setSelectedPatientForEdit(p)}
+        onChangeStatus={(p) => setSelectedPatientForStatus(p)}
+        onDelete={(p) => setSelectedPatientForDelete(p)}
+      />
 
-      <PatientTable patients={patients} />
+      {/* Working Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border/60 pt-4 px-2">
+          <p className="text-xs text-muted-foreground">
+            Showing Page <span className="font-semibold text-foreground">{query.page}</span> of{" "}
+            <span className="font-semibold text-foreground">{calculatedTotalPages}</span> ·{" "}
+            <span className="font-semibold text-foreground">{total}</span> total patients
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 px-3 text-xs gap-1 rounded-xl"
+              disabled={query.page <= 1}
+              onClick={() => updateQuery({ page: query.page - 1 })}
+            >
+              <ChevronLeft className="size-3.5" />
+              Previous
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, calculatedTotalPages) }, (_, i) => {
+                let pageNum = i + 1;
+                if (calculatedTotalPages > 5 && query.page > 3) {
+                  pageNum = query.page - 3 + i;
+                  if (pageNum > calculatedTotalPages) {
+                    pageNum = calculatedTotalPages - (4 - i);
+                  }
+                }
+                return (
+                  <Button
+                    key={pageNum}
+                    size="sm"
+                    variant={query.page === pageNum ? "default" : "outline"}
+                    className={`size-8 p-0 text-xs rounded-xl ${
+                      query.page === pageNum
+                        ? "bg-sky-600 text-white font-bold"
+                        : "text-muted-foreground"
+                    }`}
+                    onClick={() => updateQuery({ page: pageNum })}
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 px-3 text-xs gap-1 rounded-xl"
+              disabled={query.page >= calculatedTotalPages}
+              onClick={() => updateQuery({ page: query.page + 1 })}
+            >
+              Next
+              <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
 
+      {/* Dialogs */}
       <RegisterPatientDialog
         open={isRegisterModalOpen}
         newPatient={newPatient}
         onChange={(e) => setNewPatient(e)}
         onOpenChange={(value: boolean) => setIsRegisterModalOpen(value)}
+      />
+
+      <PatientDetailsDialog
+        patient={selectedPatientForView}
+        open={!!selectedPatientForView}
+        onOpenChange={(open) => !open && setSelectedPatientForView(null)}
+        onEdit={(p) => {
+          setSelectedPatientForView(null);
+          setSelectedPatientForEdit(p);
+        }}
+        onChangeStatus={(p) => {
+          setSelectedPatientForView(null);
+          setSelectedPatientForStatus(p);
+        }}
+        onDelete={(p) => {
+          setSelectedPatientForView(null);
+          setSelectedPatientForDelete(p);
+        }}
+      />
+
+      <EditPatientDialog
+        patient={selectedPatientForEdit}
+        open={!!selectedPatientForEdit}
+        onOpenChange={(open) => !open && setSelectedPatientForEdit(null)}
+      />
+
+      <ChangePatientStatusDialog
+        patient={selectedPatientForStatus}
+        open={!!selectedPatientForStatus}
+        onOpenChange={(open) => !open && setSelectedPatientForStatus(null)}
+      />
+
+      <DeletePatientDialog
+        patient={selectedPatientForDelete}
+        open={!!selectedPatientForDelete}
+        onOpenChange={(open) => !open && setSelectedPatientForDelete(null)}
       />
     </div>
   );

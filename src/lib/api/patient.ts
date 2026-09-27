@@ -1,23 +1,113 @@
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
 import { buildQueryString } from "./queryBuilder";
 import { PaginatedDataRes } from "@/interface/http";
+import { PatientPortalUser } from "./portal";
 
 export interface PatientRecord {
   id: string;
+  tenantId: string;
   medicalRecordNo: string;
+
   firstName: string;
   lastName: string;
-  otherNames?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  dateOfBirth?: string;
-  gender?: string;
-  bloodGroup?: string;
-  genotype?: string;
-  status?: string;
-  tenantId: string;
-  createdAt?: string;
-  primaryLocationId?: string;
+  otherNames: string | null;
+
+  email: string;
+  phone: string;
+
+  dateOfBirth: string;
+  gender: string;
+  sex: string;
+
+  bloodGroup: string;
+  genotype: string;
+
+  maritalStatus: string | null;
+  religion: string | null;
+  nationality: string | null;
+  language: string | null;
+
+  address: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city: string | null;
+  stateProvince: string | null;
+  country: string | null;
+  postalCode: string | null;
+
+  patientImage: string | null;
+
+  status: PatientStatus;
+  patientAccount: PatientPortalUser;
+  primaryLocation: PrimaryLocation;
+
+  registeredByMembership: RegisteredByMembership;
+
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export type PatientStatus =
+  | "ACTIVE"
+  | "INACTIVE"
+  | "DECEASED"
+  | "TRANSFERRED_OUT";
+
+interface PrimaryLocation {
+  id: string;
+  name: string;
+  code: string;
+  email: string;
+
+  addressLine1: string;
+  addressLine2: string;
+
+  city: LocationCity;
+  state: LocationState;
+  country: LocationCountry;
+
+  createdAt: string;
+}
+
+interface LocationCity {
+  id: string;
+  name: string;
+  normalizedName: string;
+  code?: string;
+  stateId: string;
+  createdAt: string;
+}
+
+interface LocationState {
+  id: string;
+  name: string;
+  normalizedName: string;
+  isoCode: string;
+  countryId: string;
+  createdAt: string;
+}
+
+interface LocationCountry {
+  id: string;
+  name: string;
+  normalizedName: string;
+  isoCode: string;
+  createdAt: string;
+}
+
+interface RegisteredByMembership {
+  id: string;
+  registeredByMembershipId: string;
+
+  user: RegisteredByUser;
+}
+
+interface RegisteredByUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
 }
 
 export interface PatientAppointment {
@@ -27,7 +117,17 @@ export interface PatientAppointment {
   date: string;
   time: string;
   room: string;
-  status: "CONFIRMED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+  status: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  reason?: string;
+  pendingChangeRequest?: {
+    id: string;
+    proposedBy: "PATIENT" | "CLINICIAN";
+    proposedAt: string;
+    durationMinutes: number;
+    message?: string;
+  };
 }
 
 export interface PatientPrescription {
@@ -46,9 +146,35 @@ export interface PatientLabReport {
   doctor: string;
   result: string;
 }
+
+export interface PatientPortalProfile {
+  id: string;
+  medicalRecordNo: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  tenantId: string;
+  bloodGroup: string | null;
+  genotype: string | null;
+  status: string;
+}
+
+export interface PatientBillingSummary {
+  amountDue: number;
+  invoiceCount: number;
+  currency: string;
+}
 const PATH = "/patients";
 
 export const PatientApi = {
+  async getPortalProfile(): Promise<PatientPortalProfile> {
+    return unwrapApiResponse(apiClient.get("/patient-portal/me"));
+  },
+
+  async getBillingSummary(): Promise<PatientBillingSummary> {
+    return unwrapApiResponse(apiClient.get("/patient-portal/billing-summary"));
+  },
   async getPatients(params?: {
     search?: string;
     limit?: number;
@@ -84,95 +210,118 @@ export const PatientApi = {
     );
   },
 
+  async changePatientStatus(
+    id: string,
+    status: Exclude<PatientStatus, "TRANSFERRED_OUT">,
+  ): Promise<PatientRecord> {
+    return unwrapApiResponse<PatientRecord>(
+      apiClient.patch(`${PATH}/${id}/status`, { status }),
+    );
+  },
+
+  async deletePatient(id: string): Promise<{ success: boolean }> {
+    return unwrapApiResponse<{ success: boolean }>(
+      apiClient.delete(`${PATH}/${id}`),
+    );
+  },
+
   async getPatientAppointments(
-    patientId?: string,
+    _patientId?: string,
   ): Promise<PatientAppointment[]> {
-    try {
-      return await unwrapApiResponse<PatientAppointment[]>(
-        apiClient.get(`${PATH}/${patientId || "me"}/appointments`),
-      );
-    } catch {
-      return [
-        {
-          id: "apt-1",
-          doctor: "Dr. Amaka Okafor",
-          specialty: "General Medicine",
-          date: "Friday, Sept 4, 2026",
-          time: "10:00 AM",
-          status: "CONFIRMED",
-          room: "Room 04",
-        },
-        {
-          id: "apt-2",
-          doctor: "Dr. Chidi Bello",
-          specialty: "Follow-up Consultation",
-          date: "Friday, Sept 18, 2026",
-          time: "02:30 PM",
-          status: "SCHEDULED",
-          room: "Room 02",
-        },
-      ];
-    }
+    const appointments = await unwrapApiResponse<any[]>(
+      apiClient.get("/patient-portal/appointments"),
+    );
+    return appointments.map((appointment) => {
+      const scheduledAt = new Date(appointment.scheduledAt);
+      return {
+        id: appointment.id,
+        doctor: appointment.clinician
+          ? `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+          : "Awaiting clinician assignment",
+        specialty: appointment.department?.name || "General consultation",
+        date: scheduledAt.toLocaleDateString(undefined, {
+          weekday: "long", month: "short", day: "numeric", year: "numeric",
+        }),
+        time: scheduledAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        status: appointment.status,
+        room: appointment.location?.name || "Clinic location to be confirmed",
+        scheduledAt: appointment.scheduledAt,
+        durationMinutes: appointment.durationMinutes,
+        reason: appointment.reason || undefined,
+        pendingChangeRequest: appointment.changeRequests?.[0]
+          ? {
+              ...appointment.changeRequests[0],
+              message: appointment.changeRequests[0].message || undefined,
+            }
+          : undefined,
+      };
+    });
+  },
+
+  async requestAppointmentChange(
+    appointmentId: string,
+    input: { proposedAt: string; durationMinutes?: number; message?: string },
+  ) {
+    return unwrapApiResponse(
+      apiClient.post(`/patient-portal/appointments/${appointmentId}/change-requests`, input),
+    );
+  },
+
+  async cancelPortalAppointment(appointmentId: string, reason?: string) {
+    return unwrapApiResponse(
+      apiClient.patch(`/patient-portal/appointments/${appointmentId}/cancel`, { reason }),
+    );
+  },
+
+  async respondToAppointmentChange(
+    appointmentId: string,
+    requestId: string,
+    input: { accept: boolean; message?: string },
+  ) {
+    return unwrapApiResponse(
+      apiClient.patch(
+        `/patient-portal/appointments/${appointmentId}/change-requests/${requestId}/respond`,
+        input,
+      ),
+    );
   },
 
   async getPatientPrescriptions(
-    patientId?: string,
+    _patientId?: string,
   ): Promise<PatientPrescription[]> {
-    try {
-      return await unwrapApiResponse<PatientPrescription[]>(
-        apiClient.get(`${PATH}/${patientId || "me"}/prescriptions`),
-      );
-    } catch {
-      return [
-        {
-          id: "rx-1",
-          name: "Amoxicillin 500mg (Capsules)",
-          dosage: "1 capsule three times daily (TDS) for 7 days",
-          doctor: "Dr. Okafor",
-          status: "DISPENSED",
-          refills: 0,
-        },
-        {
-          id: "rx-2",
-          name: "Paracetamol 500mg (Tablets)",
-          dosage: "2 tablets four times daily as needed for headache",
-          doctor: "Dr. Okafor",
-          status: "ACTIVE",
-          refills: 1,
-        },
-      ];
-    }
+    const prescriptions = await unwrapApiResponse<any[]>(
+      apiClient.get("/patient-portal/prescriptions"),
+    );
+    return prescriptions.flatMap((prescription) =>
+      prescription.items.map((item: any) => ({
+        id: item.id,
+        name: item.medicationName,
+        dosage: [item.dosage, item.frequency, item.durationDays ? `${item.durationDays} days` : ""]
+          .filter(Boolean)
+          .join(" • "),
+        doctor: prescription.prescribedBy
+          ? `Dr. ${prescription.prescribedBy.firstName} ${prescription.prescribedBy.lastName}`
+          : "Your care team",
+        status: prescription.status,
+        refills: 0,
+      })),
+    );
   },
 
-  async getPatientLabResults(patientId?: string): Promise<PatientLabReport[]> {
-    try {
-      return await unwrapApiResponse<PatientLabReport[]>(
-        apiClient.get(`${PATH}/${patientId || "me"}/lab-results`),
-      );
-    } catch {
-      return [
-        {
-          id: "rep-1",
-          test: "Full Blood Count (FBC)",
-          date: "Aug 28, 2026",
-          doctor: "Dr. Okafor",
-          result: "Normal (Hb: 13.8 g/dL, WBC: 6.2)",
-        },
-        {
-          id: "rep-2",
-          test: "Malaria Parasite Microscopy",
-          date: "Aug 28, 2026",
-          doctor: "Dr. Okafor",
-          result: "Negative (No trophozoites seen)",
-        },
-        {
-          id: "rep-3",
-          test: "Fasting Blood Glucose",
-          date: "Aug 15, 2026",
-          doctor: "Dr. Bello",
-          result: "92 mg/dL (Normal)",
-        },
-      ];
-    }
+  async getPatientLabResults(_patientId?: string): Promise<PatientLabReport[]> {
+    const orders = await unwrapApiResponse<any[]>(
+      apiClient.get("/patient-portal/lab-results"),
+    );
+    return orders.flatMap((order) =>
+      order.items.map((item: any) => ({
+        id: item.id,
+        test: item.labTestCatalog.name,
+        date: new Date(item.reportedAt || order.createdAt).toLocaleDateString(),
+        doctor: order.orderedBy
+          ? `Dr. ${order.orderedBy.firstName} ${order.orderedBy.lastName}`
+          : "Your care team",
+        result: item.result || item.resultValue || "Result available",
+      })),
+    );
   },
 };

@@ -1,12 +1,31 @@
 "use client";
 
-import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
-import { WardsBedsApi, type Ward, type Room, type Bed } from "@/lib/api/wards-beds";
+import {
+  WardsBedsApi,
+  type Ward,
+  type Room,
+  type Bed,
+} from "@/lib/api/wards-beds";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 export function useCreateWardMutation(
-  options?: UseMutationOptions<Ward, Error, { locationId: string; code: string; name: string; wardType?: string; capacity?: number }>
+  options?: UseMutationOptions<
+    Ward,
+    Error,
+    {
+      locationId: string;
+
+      name: string;
+      wardType?: string;
+      capacity?: number;
+    }
+  >,
 ) {
   const queryClient = useQueryClient();
 
@@ -30,7 +49,11 @@ export function useCreateWardMutation(
 }
 
 export function useCreateRoomMutation(
-  options?: UseMutationOptions<Room, Error, { wardId: string; code: string; name?: string; roomType?: string }>
+  options?: UseMutationOptions<
+    Room,
+    Error,
+    { wardId: string; name: string; roomType?: string }
+  >,
 ) {
   const queryClient = useQueryClient();
 
@@ -55,7 +78,18 @@ export function useCreateRoomMutation(
 }
 
 export function useCreateBedMutation(
-  options?: UseMutationOptions<Bed, Error, { roomId: string; code: string; name?: string; bedType?: string; status?: string }>
+  options?: UseMutationOptions<
+    Bed,
+    Error,
+    {
+      wardId: string;
+      roomId?: string;
+
+      name: string;
+      bedType?: string;
+      status?: string;
+    }
+  >,
 ) {
   const queryClient = useQueryClient();
 
@@ -82,7 +116,7 @@ export function useCreateBedMutation(
 
 export function useUpdateBedMutation(
   id: string,
-  options?: UseMutationOptions<Bed, Error, Partial<Bed>>
+  options?: UseMutationOptions<Bed, Error, Partial<Bed>>,
 ) {
   const queryClient = useQueryClient();
 

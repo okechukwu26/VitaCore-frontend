@@ -11,6 +11,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCreatePatientMutation } from "@/hooks/mutation/patient";
 import { useGetAllLocations } from "@/hooks";
 
@@ -37,18 +44,49 @@ export function RegisterPatientDialog({
   const createPatientMutation = useCreatePatientMutation();
   const { data: locations } = useGetAllLocations();
 
+  // Pre-select the first location whenever the dialog opens with none selected
+  // (also covers the reset-after-submit case).
   useEffect(() => {
-    if (!newPatient.primaryLocationId && locations?.length) {
+    if (open && !newPatient.primaryLocationId && locations?.length) {
       set("primaryLocationId", locations[0].id);
     }
-  }, [locations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, locations, newPatient.primaryLocationId]);
 
   if (!open) return null;
 
+  function set<K extends keyof NewPatientForm>(
+    key: K,
+    value: NewPatientForm[K],
+  ) {
+    onChange({ ...newPatient, [key]: value });
+  }
+
+  function validate(): string | null {
+    const required: [string | undefined, string][] = [
+      [newPatient.firstName, "first name"],
+      [newPatient.lastName, "last name"],
+      [newPatient.otherNames, "other names"],
+      [newPatient.gender, "gender"],
+      [newPatient.phone, "phone number"],
+      [newPatient.email, "email address"],
+      [newPatient.dateOfBirth, "date of birth"],
+      [newPatient.bloodGroup, "blood group"],
+      [newPatient.genotype, "genotype"],
+      [newPatient.address, "residential address"],
+      [newPatient.primaryLocationId, "location"],
+    ];
+
+    const missing = required.find(([value]) => !value?.trim());
+    return missing ? `Please enter ${missing[1]}` : null;
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!newPatient.firstName || !newPatient.lastName) {
-      toast.error("Please enter first and last name");
+
+    const error = validate();
+    if (error) {
+      toast.error(error);
       return;
     }
 
@@ -66,13 +104,6 @@ export function RegisterPatientDialog({
     );
   }
 
-  function set<K extends keyof NewPatientForm>(
-    key: K,
-    value: NewPatientForm[K],
-  ) {
-    onChange({ ...newPatient, [key]: value });
-  }
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <Card className="w-full max-w-xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
@@ -84,9 +115,11 @@ export function RegisterPatientDialog({
             </CardTitle>
             <CardDescription className="text-xs">
               Create an official Medical Record Number (MRN) for a new patient.
+              All fields are required.
             </CardDescription>
           </div>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
@@ -99,7 +132,7 @@ export function RegisterPatientDialog({
         <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="firstName" className="text-xs">
+              <Label htmlFor="firstName" className="text-xs font-semibold">
                 First Name *
               </Label>
               <Input
@@ -112,7 +145,7 @@ export function RegisterPatientDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="lastName" className="text-xs">
+              <Label htmlFor="lastName" className="text-xs font-semibold">
                 Last Name *
               </Label>
               <Input
@@ -128,11 +161,12 @@ export function RegisterPatientDialog({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="otherNames" className="text-xs">
-                Other Names
+              <Label htmlFor="otherNames" className="text-xs font-semibold">
+                Other Names *
               </Label>
               <Input
                 id="otherNames"
+                required
                 placeholder="Middle name / alias"
                 value={newPatient.otherNames}
                 onChange={(e) => set("otherNames", e.target.value)}
@@ -140,31 +174,36 @@ export function RegisterPatientDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="gender" className="text-xs">
+              <Label htmlFor="gender" className="text-xs font-semibold">
                 Gender *
               </Label>
-              <select
-                id="gender"
+              <Select
+                required
                 value={newPatient.gender}
-                onChange={(e) =>
-                  set("gender", e.target.value as NewPatientForm["gender"])
+                onValueChange={(val) =>
+                  set("gender", val as NewPatientForm["gender"])
                 }
-                className="w-full h-9 rounded-xl border border-input bg-background px-3 text-xs font-medium shadow-xs outline-none"
               >
-                <option value="FEMALE">Female</option>
-                <option value="MALE">Male</option>
-                <option value="OTHER">Other</option>
-              </select>
+                <SelectTrigger id="gender" className="h-9 rounded-xl text-xs">
+                  <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="FEMALE">Female</SelectItem>
+                  <SelectItem value="MALE">Male</SelectItem>
+                  <SelectItem value="OTHER">Other</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-xs">
-                Phone Number
+              <Label htmlFor="phone" className="text-xs font-semibold">
+                Phone Number *
               </Label>
               <Input
                 id="phone"
+                required
                 placeholder="e.g. +234 801 234 5678"
                 value={newPatient.phone}
                 onChange={(e) => set("phone", e.target.value)}
@@ -172,12 +211,13 @@ export function RegisterPatientDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs">
-                Email Address
+              <Label htmlFor="email" className="text-xs font-semibold">
+                Email Address *
               </Label>
               <Input
                 id="email"
                 type="email"
+                required
                 placeholder="patient@example.com"
                 value={newPatient.email}
                 onChange={(e) => set("email", e.target.value)}
@@ -188,59 +228,72 @@ export function RegisterPatientDialog({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="dob" className="text-xs">
-                Date of Birth
+              <Label htmlFor="dob" className="text-xs font-semibold">
+                Date of Birth *
               </Label>
               <Input
                 id="dob"
                 type="date"
+                required
                 value={newPatient.dateOfBirth}
                 onChange={(e) => set("dateOfBirth", e.target.value)}
                 className="h-9 rounded-xl text-xs"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bloodGroup" className="text-xs">
-                Blood Group
+              <Label htmlFor="bloodGroup" className="text-xs font-semibold">
+                Blood Group *
               </Label>
-              <select
-                id="bloodGroup"
+              <Select
+                required
                 value={newPatient.bloodGroup}
-                onChange={(e) => set("bloodGroup", e.target.value)}
-                className="w-full h-9 rounded-xl border border-input bg-background px-3 text-xs font-medium shadow-xs outline-none"
+                onValueChange={(val) => set("bloodGroup", val)}
               >
-                {BLOOD_GROUPS.map((bg) => (
-                  <option key={bg} value={bg}>
-                    {bg}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="bloodGroup"
+                  className="h-9 rounded-xl text-xs"
+                >
+                  <SelectValue placeholder="Blood Group" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  {BLOOD_GROUPS.map((bg) => (
+                    <SelectItem key={bg} value={bg}>
+                      {bg}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="genotype" className="text-xs">
-                Genotype
+              <Label htmlFor="genotype" className="text-xs font-semibold">
+                Genotype *
               </Label>
-              <select
-                id="genotype"
+              <Select
+                required
                 value={newPatient.genotype}
-                onChange={(e) => set("genotype", e.target.value)}
-                className="w-full h-9 rounded-xl border border-input bg-background px-3 text-xs font-medium shadow-xs outline-none"
+                onValueChange={(val) => set("genotype", val)}
               >
-                {GENOTYPES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="genotype" className="h-9 rounded-xl text-xs">
+                  <SelectValue placeholder="Genotype" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  {GENOTYPES.map((g) => (
+                    <SelectItem key={g} value={g}>
+                      {g}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="address" className="text-xs">
-              Residential Address
+            <Label htmlFor="address" className="text-xs font-semibold">
+              Residential Address *
             </Label>
             <Input
               id="address"
+              required
               placeholder="Street, City, State"
               value={newPatient.address}
               onChange={(e) => set("address", e.target.value)}
@@ -249,25 +302,31 @@ export function RegisterPatientDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="primaryLocationId" className="text-xs">
-              Location
+            <Label
+              htmlFor="primaryLocationId"
+              className="text-xs font-semibold"
+            >
+              Location *
             </Label>
-            <select
-              id="primaryLocationId"
+            <Select
               required
               value={newPatient.primaryLocationId}
-              onChange={(e) => set("primaryLocationId", e.target.value)}
-              className="w-full h-9 rounded-xl border border-input bg-background px-3 text-xs font-medium shadow-xs outline-none"
+              onValueChange={(val) => set("primaryLocationId", val)}
             >
-              <option value="" disabled>
-                Select a location
-              </option>
-              {locations?.map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                id="primaryLocationId"
+                className="h-9 rounded-xl text-xs"
+              >
+                <SelectValue placeholder="Select a location" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                {locations?.map((location) => (
+                  <SelectItem key={location.id} value={location.id}>
+                    {location.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="pt-4 flex items-center justify-end gap-3 border-t border-border/60">

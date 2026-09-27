@@ -39,7 +39,8 @@ function getFlattenedPermissions(memberRoles: MembershipRole[]): Permission[] {
   const seen = new Set<string>();
   const result: Permission[] = [];
   for (const mr of memberRoles) {
-    for (const rp of mr.role.rolePermissions) {
+    const perms = mr.role.rolePermissions || mr.role.rolePermission || [];
+    for (const rp of perms) {
       if (!seen.has(rp.permission.id)) {
         seen.add(rp.permission.id);
         result.push(rp.permission);
