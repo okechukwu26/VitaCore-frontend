@@ -174,7 +174,7 @@ const ForgotPassword = () => {
               <p className="mt-6 text-center text-sm text-gray-500">
                 Remembered it?{" "}
                 <a
-                  href="/login"
+                  href="/login?tab=staff"
                   className="font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Back to sign in

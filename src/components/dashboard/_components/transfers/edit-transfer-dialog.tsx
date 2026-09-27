@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateTransferMutation } from "@/hooks/mutation/transfers";
+import { useAuthStore } from "@/stores/auth-store";
 import type {
   PatientTransfer,
   TransportMode,
@@ -41,6 +42,7 @@ export function EditTransferDialog({
   onOpenChange,
 }: EditTransferDialogProps) {
   const updateMutation = useUpdateTransferMutation(transfer?.id ?? "");
+  const currentTenant = useAuthStore((state) => state.tenant);
 
   const [form, setForm] = useState({
     destinationFacility: "",
@@ -74,6 +76,15 @@ export function EditTransferDialog({
     e.preventDefault();
     if (!form.destinationFacility || !form.transferReason) {
       toast.error("Destination and Transfer Reason are required");
+      return;
+    }
+
+    if (
+      currentTenant?.name &&
+      (form.destinationFacility.trim().toLowerCase() === currentTenant.name.trim().toLowerCase() ||
+       form.destinationFacility.trim().toLowerCase() === currentTenant.slug?.trim().toLowerCase())
+    ) {
+      toast.error("Cannot transfer a patient to your own facility");
       return;
     }
 

@@ -159,10 +159,20 @@ apiClient.interceptors.response.use(
 
       return apiClient(originalRequest);
     } catch (refreshError) {
+      const isPatientSession = Boolean(
+        useAuthStore.getState().account ||
+        useAuthStore.getState().patient ||
+        readAuthState()?.state?.account ||
+        (typeof window !== "undefined" &&
+          window.location.pathname.startsWith("/patient")),
+      );
+
       useAuthStore.getState().clearAuth();
 
       if (typeof window !== "undefined") {
-        window.location.href = "/login";
+        window.location.href = isPatientSession
+          ? "/login?tab=patient"
+          : "/login?tab=staff";
       }
 
       return Promise.reject(refreshError);

@@ -181,7 +181,7 @@ export default function HomePage() {
                   className="h-12 w-full sm:w-auto px-6 font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 rounded-xl"
                   asChild
                 >
-                  <Link href="/login">
+                  <Link href="/login?tab=patient">
                     <HeartHandshake className="size-4 mr-2" />
                     <span>Patient portal</span>
                   </Link>
@@ -475,7 +475,7 @@ export default function HomePage() {
                     className="h-12 px-8 border-white/20 bg-white/5 text-white hover:bg-white/10 rounded-xl"
                     asChild
                   >
-                    <Link href="/login">
+                    <Link href="/login?tab=patient">
                       <span>Patient portal</span>
                     </Link>
                   </Button>

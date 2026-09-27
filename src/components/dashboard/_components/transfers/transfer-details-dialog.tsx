@@ -106,7 +106,7 @@ export function TransferDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-border/70 shadow-2xl">
+      <DialogContent className="sm:max-w-4xl  max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-border/70 shadow-2xl">
         {/* Banner */}
         <div className="bg-gradient-to-r from-teal-700 via-sky-700 to-indigo-700 p-6 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -377,7 +377,8 @@ export function TransferDetailsDialog({
               Transfer Transit Workflow Actions
             </h4>
             <div className="flex flex-wrap gap-2">
-              {transfer.status === "PENDING" && isDestination &&
+              {transfer.status === "PENDING" &&
+                isDestination &&
                 (isAccepting ? (
                   <div className="w-full flex flex-col sm:flex-row sm:items-end gap-2">
                     <div className="flex-1 space-y-1.5">

@@ -61,7 +61,7 @@ export function AuthGuard({
     if (!mounted) return;
 
     if (!authenticated) {
-      router.replace("/login");
+      router.replace("/login?tab=staff");
       return;
     }
 
@@ -133,7 +133,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   function handleSignOut() {
     clearSession();
     toast.success("Signed out successfully");
-    router.push("/login");
+    router.push("/login?tab=staff");
   }
 
   return (

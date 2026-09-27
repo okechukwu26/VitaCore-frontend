@@ -193,7 +193,10 @@ export function PatientTransfersView() {
           </Button>
 
           <Button
-            onClick={() => setIsInitiateOpen(true)}
+            onClick={() => {
+              setInitiatedPartner({ partnerId: "", partnerName: "" });
+              setIsInitiateOpen(true);
+            }}
             className="gap-2 bg-gradient-to-r from-sky-600 to-teal-600 text-white shadow-md shadow-sky-600/20 rounded-xl font-semibold"
           >
             <Plus className="size-4" />
@@ -740,20 +743,29 @@ export function PatientTransfersView() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {connections.map((conn) => (
-                <NetworkFacilityCard
-                  key={conn.id}
-                  connection={conn}
-                  currentTenantId={currentTenant?.id}
-                  onInitiateTransfer={(partnerTenantId, partnerName) => {
-                    setInitiatedPartner({
-                      partnerId: partnerTenantId,
-                      partnerName: partnerName,
-                    });
-                    setIsInitiateOpen(true);
-                  }}
-                />
-              ))}
+              {connections
+                .filter((conn) => {
+                  const partner =
+                    conn.requesterTenantId === currentTenant?.id
+                      ? conn.receiverTenant
+                      : conn.requesterTenant;
+                  return partner && partner.id !== currentTenant?.id;
+                })
+                .map((conn) => (
+                  <NetworkFacilityCard
+                    key={conn.id}
+                    connection={conn}
+                    currentTenantId={currentTenant?.id}
+                    onInitiateTransfer={(partnerTenantId, partnerName) => {
+                      if (partnerTenantId === currentTenant?.id) return;
+                      setInitiatedPartner({
+                        partnerId: partnerTenantId,
+                        partnerName: partnerName,
+                      });
+                      setIsInitiateOpen(true);
+                    }}
+                  />
+                ))}
             </div>
           )}
 
@@ -809,7 +821,12 @@ export function PatientTransfersView() {
       {/* Transfer Modals */}
       <InitiateTransferDialog
         open={isInitiateOpen}
-        onOpenChange={setIsInitiateOpen}
+        onOpenChange={(open) => {
+          setIsInitiateOpen(open);
+          if (!open) {
+            setInitiatedPartner({ partnerId: "", partnerName: "" });
+          }
+        }}
         initiatedPartner={intitaitedPartner}
       />
 

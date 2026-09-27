@@ -2,7 +2,53 @@ import { apiClient, unwrapApiResponse } from "@/lib/api/client";
 import { buildQueryString } from "./queryBuilder";
 import { PaginatedDataRes } from "@/interface/http";
 import { PatientPortalUser } from "./portal";
+export interface IPatientCreateRecord {
+  patient: {
 
+    id: string;
+    tenantId: string;
+    medicalRecordNo: string;
+
+    firstName: string;
+    lastName: string;
+    otherNames: string | null;
+
+    email: string;
+    phone: string;
+
+    dateOfBirth: string;
+    gender: string;
+    sex: string;
+
+    bloodGroup: string;
+    genotype: string;
+
+    maritalStatus: string | null;
+    religion: string | null;
+    nationality: string | null;
+    language: string | null;
+
+    address: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    city: string | null;
+    stateProvince: string | null;
+    country: string | null;
+    postalCode: string | null;
+
+    patientImage: string | null;
+
+    status: PatientStatus;
+    patientAccount: PatientPortalUser;
+    primaryLocation: PrimaryLocation;
+
+    registeredByMembership: RegisteredByMembership;
+
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: string | null;
+  }
+}
 export interface PatientRecord {
   id: string;
   tenantId: string;
@@ -197,8 +243,8 @@ export const PatientApi = {
     return data;
   },
 
-  async createPatient(input: Partial<PatientRecord>): Promise<PatientRecord> {
-    return unwrapApiResponse<PatientRecord>(apiClient.post(`${PATH}`, input));
+  async createPatient(input: Partial<PatientRecord>): Promise<IPatientCreateRecord> {
+    return unwrapApiResponse<IPatientCreateRecord>(apiClient.post(`${PATH}`, input));
   },
 
   async updatePatient(
@@ -250,9 +296,9 @@ export const PatientApi = {
         reason: appointment.reason || undefined,
         pendingChangeRequest: appointment.changeRequests?.[0]
           ? {
-              ...appointment.changeRequests[0],
-              message: appointment.changeRequests[0].message || undefined,
-            }
+            ...appointment.changeRequests[0],
+            message: appointment.changeRequests[0].message || undefined,
+          }
           : undefined,
       };
     });

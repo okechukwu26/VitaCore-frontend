@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAvailableTenantsDirectoryQuery } from "@/hooks/query/transfers";
 import { useSendTenantConnectionMutation } from "@/hooks/mutation/transfers";
+import { useAuthStore } from "@/stores/auth-store";
 import type { AvailableTenantDirectoryItem } from "@/lib/api/transfers";
 
 interface ConnectionRequestDialogProps {
@@ -33,10 +34,13 @@ export function ConnectionRequestDialog({
     useState<AvailableTenantDirectoryItem | null>(null);
   const [notes, setNotes] = useState("");
 
+  const currentTenantId = useAuthStore((state) => state.tenant?.id);
   const { data: directory = [], isLoading } = useAvailableTenantsDirectoryQuery(
     search
   );
   const sendRequestMutation = useSendTenantConnectionMutation();
+
+  const filteredDirectory = directory.filter((t) => t.id !== currentTenantId);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,12 +101,12 @@ export function ConnectionRequestDialog({
                 <div className="p-6 text-center text-xs text-muted-foreground">
                   Searching directory...
                 </div>
-              ) : directory.length === 0 ? (
+              ) : filteredDirectory.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted-foreground">
                   No health facilities found matching your search.
                 </div>
               ) : (
-                directory.map((tenant) => {
+                filteredDirectory.map((tenant) => {
                   const isSelected = selectedTenant?.id === tenant.id;
                   return (
                     <div

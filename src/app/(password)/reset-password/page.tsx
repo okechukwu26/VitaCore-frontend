@@ -154,7 +154,7 @@ const ResetPassword = () => {
               </p>
 
               <a
-                href="/login"
+                href="/login?tab=staff"
                 className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-opacity hover:opacity-90"
               >
                 Back to sign in

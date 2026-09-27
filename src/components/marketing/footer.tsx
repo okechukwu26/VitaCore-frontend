@@ -81,12 +81,12 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href="/login" className="hover:text-primary transition-colors">
+                <Link href="/login?tab=staff" className="hover:text-primary transition-colors">
                   Staff Workspace Login
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-primary transition-colors">
+                <Link href="/login?tab=patient" className="hover:text-primary transition-colors">
                   Patient Portal Login
                 </Link>
               </li>

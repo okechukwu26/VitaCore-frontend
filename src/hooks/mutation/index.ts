@@ -15,3 +15,4 @@ export * from "./department";
 export * from "./location";
 export * from "./memberRole";
 export * from "./invite";
+export * from "./rota";

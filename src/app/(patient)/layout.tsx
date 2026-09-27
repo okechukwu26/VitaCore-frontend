@@ -37,7 +37,7 @@ export default function PatientLayout({
   useEffect(() => {
     if (mounted) {
       if (!isAuthenticated()) {
-        router.replace("/login");
+        router.replace("/login?tab=patient");
       } else if (!isPatient()) {
         // If staff user accidentally visits /patient/dashboard, redirect them to staff dashboard
         router.replace("/dashboard");
@@ -48,7 +48,7 @@ export default function PatientLayout({
   function handleSignOut() {
     clearSession();
     toast.success("Signed out of Patient Portal");
-    router.push("/login");
+    router.push("/login?tab=patient");
   }
 
   if (!mounted || !isAuthenticated() || !isPatient()) {

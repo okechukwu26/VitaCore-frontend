@@ -6,7 +6,12 @@ export type TenantSummary = {
   tenantId: string;
   tenantName: string;
   tenantSlug: string;
-  role: string;
+  role: Roles[];
+};
+type Roles = {
+  role: {
+    name: string;
+  };
 };
 
 export type PublicTenant = {

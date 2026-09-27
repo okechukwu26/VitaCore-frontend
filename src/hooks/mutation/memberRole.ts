@@ -78,13 +78,11 @@ export function useSuspendMember(options?: UseRemoveRoleOptions) {
   return useMutation<any, AxiosError, string>({
     mutationFn: MemberShipApi.susependMember,
     onSuccess: (data) => {
-      console.log(data);
       toast.success(data.message ?? "member suspended");
       queryClient.invalidateQueries({ queryKey: ["memberships"] });
       options?.onSuccess?.(data);
     },
     onError: (error: AxiosError) => {
-      console.log(error);
       toast.error(error.response.data.message ?? "Failed to remove role");
       // options?.onError?.(error);
     },
@@ -96,13 +94,11 @@ export function useReactivateMember(options?: UseRemoveRoleOptions) {
   return useMutation<any, AxiosError, string>({
     mutationFn: MemberShipApi.reactivateMember,
     onSuccess: (data) => {
-      console.log(data);
       toast.success(data.message ?? "member reactivated");
       queryClient.invalidateQueries({ queryKey: ["memberships"] });
       options?.onSuccess?.(data);
     },
     onError: (error: AxiosError) => {
-      console.log(error);
       toast.error(error.response.data.message ?? "Failed to remove role");
       // options?.onError?.(error);
     },
@@ -114,13 +110,11 @@ export function useDeactivateMember(options?: UseRemoveRoleOptions) {
   return useMutation<any, AxiosError, string>({
     mutationFn: MemberShipApi.deactivateMember,
     onSuccess: (data) => {
-      console.log(data);
       toast.success(data.message ?? "member deactivated");
       queryClient.invalidateQueries({ queryKey: ["memberships"] });
       options?.onSuccess?.(data);
     },
     onError: (error: AxiosError) => {
-      console.log(error);
       toast.error(error.response.data.message ?? "Failed to remove role");
       // options?.onError?.(error);
     },

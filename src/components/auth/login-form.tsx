@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -54,12 +54,26 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const defaultTab =
-    searchParams.get("tab") === "patient" ? "patient" : "staff";
+  const tabParam = searchParams.get("tab");
+  const defaultTab = tabParam === "patient" ? "patient" : "staff";
 
-  const [activeTab, setActiveTab] = useState<"staff" | "patient">(
-    defaultTab as any,
-  );
+  const [activeTab, setActiveTab] = useState<"staff" | "patient">(defaultTab);
+
+  useEffect(() => {
+    if (tabParam === "patient") {
+      setActiveTab("patient");
+    } else if (tabParam === "staff") {
+      setActiveTab("staff");
+    }
+  }, [tabParam]);
+
+  const handleTabChange = (val: string) => {
+    const newTab = val === "patient" ? "patient" : "staff";
+    setActiveTab(newTab);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", newTab);
+    router.replace(`/login?${params.toString()}`, { scroll: false });
+  };
 
   // Tenant-select modal state
   const [showTenantModal, setShowTenantModal] = useState(false);
@@ -124,21 +138,18 @@ export function LoginForm() {
       },
       {
         onSuccess: (session) => {
-          console.log(session, user);
           if (!user?.hasChangePassword) {
             router.push("/change-password");
             return;
-          }else{
+          } else {
             toast.success(
               `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
             );
-  
+
             setSession(session);
             setShowTenantModal(false);
             router.push("/dashboard");
-
           }
-
         },
         onError: () => {
           setSelectedTenantId(null);
@@ -222,7 +233,7 @@ export function LoginForm() {
           <div className="mt-4">
             <Tabs
               value={activeTab}
-              onValueChange={(val) => setActiveTab(val as any)}
+              onValueChange={handleTabChange}
               className="w-full"
             >
               <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted/60 p-1">
@@ -426,7 +437,10 @@ export function LoginForm() {
                         {t.tenantName}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        Role: {t.role}
+                        Role{t.role.length > 1 ? "s" : ""}:{" "}
+                        {t.role.length > 0
+                          ? t.role.map((r) => r.role.name).join(", ")
+                          : "—"}
                       </p>
                     </div>
                   </div>

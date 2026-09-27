@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { PatientApi, type PatientRecord, type PatientStatus } from "@/lib/api/patient";
+import { IPatientCreateRecord, PatientApi, type PatientRecord, type PatientStatus } from "@/lib/api/patient";
 import { patientQueryKeys } from "@/hooks/query/patient";
 import { getApiErrorMessage } from "@/lib/api/client";
 
@@ -14,7 +14,7 @@ export const patientMutationKeys = {
 };
 
 export function useCreatePatientMutation(
-  options?: UseMutationOptions<PatientRecord, Error, Partial<PatientRecord>>
+  options?: UseMutationOptions<IPatientCreateRecord, Error, Partial<PatientRecord>>
 ) {
   const queryClient = useQueryClient();
 
@@ -23,8 +23,9 @@ export function useCreatePatientMutation(
     mutationFn: PatientApi.createPatient,
     ...options,
     onSuccess: (data, variables, context) => {
+
       queryClient.invalidateQueries({ queryKey: ["patients"] });
-      toast.success(`Patient record created for ${data.firstName} ${data.lastName} (${data.medicalRecordNo})`);
+      toast.success(`Patient record created for ${data.patient.firstName} ${data.patient.lastName} (${data.patient.medicalRecordNo})`);
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }

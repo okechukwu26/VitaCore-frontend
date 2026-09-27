@@ -219,17 +219,6 @@ export function useStaffProfilesQuery(
   });
 }
 
-// Rota
-export function useStaffShiftsQuery(
-  options?: Omit<UseQueryOptions<StaffShift[], Error>, "queryKey" | "queryFn">,
-) {
-  return useQuery({
-    queryKey: ["rota", "shifts"],
-    queryFn: RotaApi.getShifts,
-    staleTime: 30 * 1000,
-    ...options,
-  });
-}
 
 // Attendance
 export function useTodayAttendanceQuery(

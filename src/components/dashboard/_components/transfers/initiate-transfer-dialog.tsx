@@ -42,19 +42,35 @@ export function InitiateTransferDialog({
   const { data: patients = [] } = usePatientsQuery();
   const { data: connectedPartners = [] } = useAcceptedTenantConnectionsQuery();
   const createMutation = useCreateTransferMutation();
-  const currentTenantId = useAuthStore((state) => state.tenant?.id);
+  const currentTenant = useAuthStore((state) => state.tenant);
+  const currentTenantId = currentTenant?.id;
 
   const partnerId = initiatedPartner?.partnerId;
   const partnerName = initiatedPartner?.partnerName;
-  const isPartnerLocked = !!partnerId;
+  const isPartnerLocked = !!partnerId && partnerId !== currentTenantId;
 
-  // Connection row that links me to the locked partner (either direction)
+  // Available partner facilities excluding current tenant
+  const availablePartners = connectedPartners
+    .map((c) => {
+      const partnerTenant =
+        c.requesterTenantId === currentTenantId
+          ? c.receiverTenant
+          : c.requesterTenant;
+      return {
+        connectionId: c.id,
+        partner: partnerTenant,
+      };
+    })
+    .filter(
+      (item) =>
+        item.partner &&
+        item.partner.id &&
+        item.partner.id !== currentTenantId,
+    );
+
+  // Connection row that links me to the locked partner
   const lockedConnection = partnerId
-    ? connectedPartners.find(
-        (c) =>
-          c.receiverTenant.id === partnerId ||
-          c.requesterTenant?.id === partnerId,
-      )
+    ? availablePartners.find((p) => p.partner.id === partnerId)
     : undefined;
 
   const [destinationType, setDestinationType] = useState<
@@ -82,16 +98,17 @@ export function InitiateTransferDialog({
   // Populate destination from the initiated partner whenever the dialog opens
   // (also re-applies after reset() and once connections finish loading).
   useEffect(() => {
-    if (!open || !partnerId) return;
-
-    setDestinationType("network");
-    setForm((prev) => ({
-      ...prev,
-      destinationTenantId: partnerId,
-      destinationFacility: partnerName ?? "",
-      tenantConnectionId: lockedConnection?.id ?? "",
-    }));
-  }, [open, partnerId, partnerName, lockedConnection?.id]);
+    if (!open) return;
+    if (partnerId && partnerId !== currentTenantId) {
+      setDestinationType("network");
+      setForm((prev) => ({
+        ...prev,
+        destinationTenantId: partnerId,
+        destinationFacility: partnerName ?? "",
+        tenantConnectionId: lockedConnection?.connectionId ?? "",
+      }));
+    }
+  }, [open, partnerId, partnerName, lockedConnection?.connectionId, currentTenantId]);
 
   function reset() {
     setForm({
@@ -129,17 +146,13 @@ export function InitiateTransferDialog({
   }
 
   function handlePartnerSelect(connId: string) {
-    const conn = connectedPartners.find((c) => c.id === connId);
-    if (conn) {
-      const partnerTenant =
-        conn.requesterTenantId === currentTenantId
-          ? conn.receiverTenant
-          : conn.requesterTenant;
+    const item = availablePartners.find((p) => p.connectionId === connId);
+    if (item && item.partner) {
       setForm((prev) => ({
         ...prev,
-        tenantConnectionId: conn.id,
-        destinationTenantId: partnerTenant.id,
-        destinationFacility: partnerTenant.name,
+        tenantConnectionId: item.connectionId,
+        destinationTenantId: item.partner.id,
+        destinationFacility: item.partner.name,
       }));
     }
   }
@@ -165,6 +178,24 @@ export function InitiateTransferDialog({
       toast.error(
         "Please select a registered patient, destination, and transfer reason",
       );
+      return;
+    }
+
+    if (
+      destinationType === "network" &&
+      form.destinationTenantId &&
+      form.destinationTenantId === currentTenantId
+    ) {
+      toast.error("Cannot transfer a patient to your own facility");
+      return;
+    }
+
+    if (
+      destinationType === "external" &&
+      currentTenant?.name &&
+      form.destinationFacility.trim().toLowerCase() === currentTenant.name.trim().toLowerCase()
+    ) {
+      toast.error("Cannot transfer a patient to your own facility");
       return;
     }
 
@@ -252,13 +283,13 @@ export function InitiateTransferDialog({
               </div>
 
               {isPartnerLocked ? (
-                <Select disabled value={lockedConnection?.id ?? partnerId}>
+                <Select disabled value={lockedConnection?.connectionId ?? partnerId}>
                   <SelectTrigger className="rounded-xl h-9 text-xs">
                     <SelectValue placeholder="Select connected hospital" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     <SelectItem
-                      value={lockedConnection?.id ?? partnerId!}
+                      value={lockedConnection?.connectionId ?? partnerId!}
                       className="text-xs"
                     >
                       {partnerName}
@@ -266,7 +297,7 @@ export function InitiateTransferDialog({
                   </SelectContent>
                 </Select>
               ) : destinationType === "network" ? (
-                connectedPartners.length === 0 ? (
+                availablePartners.length === 0 ? (
                   <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between">
                     <span>
                       No connected partner hospitals. Connect a facility under
@@ -283,9 +314,13 @@ export function InitiateTransferDialog({
                       <SelectValue placeholder="Select connected hospital" />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl">
-                      {connectedPartners.map((c) => (
-                        <SelectItem key={c.id} value={c.id} className="text-xs">
-                          {c.receiverTenant.name} ({c.receiverTenant.slug})
+                      {availablePartners.map(({ connectionId, partner }) => (
+                        <SelectItem
+                          key={connectionId}
+                          value={connectionId}
+                          className="text-xs"
+                        >
+                          {partner.name} ({partner.slug})
                         </SelectItem>
                       ))}
                     </SelectContent>

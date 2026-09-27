@@ -42,7 +42,6 @@ export function InvitesTab({
 
   const { mutate: mutateOnCancel, isPending: cancelPending } = useRevokeInvite({
     onSuccess(data) {
-      console.log(data);
       refetch();
     },
   });

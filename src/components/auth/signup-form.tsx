@@ -330,7 +330,7 @@ export function SignupForm() {
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href="/login?tab=staff"
             className="font-semibold text-primary hover:underline"
           >
             Sign in

@@ -3,15 +3,9 @@
 import { useState } from "react";
 import {
   Clock,
-  LogIn,
-  LogOut,
   Calendar,
-  CheckCircle2,
-  XCircle,
   Plus,
   Search,
-  UserCheck,
-  AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -36,20 +30,17 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  useTodayAttendanceQuery,
   useLeaveRequestsQuery,
 } from "@/hooks/query/operations";
 import {
-  useClockInMutation,
-  useClockOutMutation,
   useApplyLeaveMutation,
   useUpdateLeaveStatusMutation,
 } from "@/hooks/mutation/operations";
 import type { LeaveRequest } from "@/lib/api/attendance";
+import { ShiftAttendanceView } from "./_components/rota/ShiftAttendanceView";
 
 export function AttendanceLeaveView() {
   const [activeTab, setActiveTab] = useState<"attendance" | "leave">("attendance");
-  const [clockStaffName, setClockStaffName] = useState("");
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
   const [leaveSearch, setLeaveSearch] = useState("");
   const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null);
@@ -65,11 +56,8 @@ export function AttendanceLeaveView() {
     reason: "",
   });
 
-  const { data: attendanceList = [], isLoading: loadingAttendance } = useTodayAttendanceQuery();
   const { data: leaveRequests = [], isLoading: loadingLeave } = useLeaveRequestsQuery();
 
-  const clockInMutation = useClockInMutation();
-  const clockOutMutation = useClockOutMutation();
   const applyLeaveMutation = useApplyLeaveMutation();
   const updateLeaveStatusMutation = useUpdateLeaveStatusMutation(selectedLeave?.id ?? "");
 
@@ -77,26 +65,6 @@ export function AttendanceLeaveView() {
     const q = leaveSearch.toLowerCase();
     return l.staffName.toLowerCase().includes(q) || l.leaveType.toLowerCase().includes(q) || l.reason.toLowerCase().includes(q);
   });
-
-  function handleClockIn() {
-    if (!clockStaffName.trim()) {
-      toast.error("Please enter staff full name to clock in");
-      return;
-    }
-    clockInMutation.mutate(clockStaffName, {
-      onSuccess: () => setClockStaffName(""),
-    });
-  }
-
-  function handleClockOut() {
-    if (!clockStaffName.trim()) {
-      toast.error("Please enter staff full name to clock out");
-      return;
-    }
-    clockOutMutation.mutate(clockStaffName, {
-      onSuccess: () => setClockStaffName(""),
-    });
-  }
 
   function handleApplyLeave(e: React.FormEvent) {
     e.preventDefault();
@@ -163,7 +131,7 @@ export function AttendanceLeaveView() {
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          Today&apos;s Time Clock ({attendanceList.length} Clocked)
+          Duty attendance & EOD
         </button>
         <button
           onClick={() => setActiveTab("leave")}
@@ -178,105 +146,7 @@ export function AttendanceLeaveView() {
       </div>
 
       {activeTab === "attendance" ? (
-        <div className="space-y-4">
-          {/* Quick Clock-in/out widget */}
-          <Card className="border-border/60 bg-muted/20 shadow-xs">
-            <CardContent className="p-4">
-              <div className="flex flex-col sm:flex-row items-center gap-3">
-                <div className="relative flex-1 w-full">
-                  <Input
-                    placeholder="Enter employee name to clock in or clock out..."
-                    value={clockStaffName}
-                    onChange={(e) => setClockStaffName(e.target.value)}
-                    className="h-10 bg-background"
-                  />
-                </div>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <Button
-                    onClick={handleClockIn}
-                    disabled={clockInMutation.isPending}
-                    className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white h-10 flex-1 sm:flex-initial"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    Clock In
-                  </Button>
-                  <Button
-                    onClick={handleClockOut}
-                    disabled={clockOutMutation.isPending}
-                    variant="outline"
-                    className="gap-2 h-10 flex-1 sm:flex-initial"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Clock Out
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Today's Attendance Table */}
-          <Card className="border-border/60 shadow-xs">
-            <CardHeader>
-              <CardTitle className="text-base">Today&apos;s Presence Log</CardTitle>
-              <CardDescription>
-                Timestamped arrivals and departures for {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-muted/50 border-y border-border text-xs uppercase text-muted-foreground font-semibold">
-                    <tr>
-                      <th className="px-4 py-3">Staff Member</th>
-                      <th className="px-4 py-3">Role & Dept</th>
-                      <th className="px-4 py-3">Clock In</th>
-                      <th className="px-4 py-3">Clock Out</th>
-                      <th className="px-4 py-3 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {loadingAttendance ? (
-                      <tr>
-                        <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                          Loading attendance records...
-                        </td>
-                      </tr>
-                    ) : attendanceList.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                          No staff clocked in yet today.
-                        </td>
-                      </tr>
-                    ) : (
-                      attendanceList.map((rec) => (
-                        <tr key={rec.id} className="hover:bg-muted/30 transition-colors">
-                          <td className="px-4 py-3 font-semibold text-foreground">
-                            {rec.staffName}
-                          </td>
-                          <td className="px-4 py-3 text-xs">
-                            <div className="text-foreground">{rec.role}</div>
-                            <div className="text-muted-foreground">{rec.department}</div>
-                          </td>
-                          <td className="px-4 py-3 font-mono text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                            {rec.clockInTime || "—"}
-                          </td>
-                          <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                            {rec.clockOutTime || "On Duty (Active)"}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                              {rec.status}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <ShiftAttendanceView />
       ) : (
         /* Leave Requests Tab */
         <Card className="border-border/60 shadow-xs">

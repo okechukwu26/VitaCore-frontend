@@ -96,7 +96,7 @@ export function Navbar() {
         {/* Right CTA Actions */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
-            href="/login"
+            href="/login?tab=patient"
             className="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-500/20 dark:text-emerald-300"
           >
             <HeartHandshake className="size-3.5" />
@@ -104,7 +104,7 @@ export function Navbar() {
           </Link>
 
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/login">Staff Log in</Link>
+            <Link href="/login?tab=staff">Staff Log in</Link>
           </Button>
 
           <Button
@@ -158,7 +158,7 @@ export function Navbar() {
 
               <div className="mt-4 pt-4 border-t border-border/60 flex flex-col gap-2.5">
                 <Link
-                  href="/login"
+                  href="/login?tab=patient"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
                 >
@@ -172,7 +172,7 @@ export function Navbar() {
                   onClick={() => setIsOpen(false)}
                   asChild
                 >
-                  <Link href="/login">Staff Log in</Link>
+                  <Link href="/login?tab=staff">Staff Log in</Link>
                 </Button>
 
                 <Button

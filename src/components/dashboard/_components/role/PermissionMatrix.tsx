@@ -42,7 +42,6 @@ export function PermissionMatrix({
   const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
   const [toAdd, setToAdd] = useState<string[]>([]);
   const [toRemove, setToRemove] = useState<string[]>([]);
-  console.log(role?.rolePermission);
 
   const activePermissions: Permission[] =
     role?.rolePermission?.flatMap((rp) => rp.permission ?? []) ?? [];

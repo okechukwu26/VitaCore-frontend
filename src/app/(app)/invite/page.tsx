@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useVerifyInviteToken } from "@/hooks/query/invite";
@@ -87,7 +87,7 @@ const InviteConfirmation = () => {
       {
         onSuccess: () => {
           toast.success("Invite accepted");
-          router.push("/login");
+          router.push("/login?tab=staff");
         },
         onError: (err: any) => {
           toast.error(err.message ?? "Couldn't accept this invite");
@@ -378,4 +378,19 @@ const InviteConfirmation = () => {
   );
 };
 
-export default InviteConfirmation;
+export default function InvitePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+          <div className="flex flex-col items-center py-8 text-center">
+            <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
+            <p className="font-medium text-slate-900">Loading invite details…</p>
+          </div>
+        </div>
+      }
+    >
+      <InviteConfirmation />
+    </Suspense>
+  );
+}

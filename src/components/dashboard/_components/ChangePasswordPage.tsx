@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { KeyRound, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -53,8 +53,7 @@ function getPasswordStrength(password: string): {
   return { label: "Strong", className: "bg-emerald-500", score };
 }
 
-const ChangePasswordPage = ({ userType }: ChangePasswordPageProps) => {
-  console.log({ userType });
+const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
   const searchParams = useSearchParams();
   const resolvedType: UserType =
     userType ?? (searchParams.get("type") === "patient" ? "patient" : "staff");
@@ -126,7 +125,7 @@ const ChangePasswordPage = ({ userType }: ChangePasswordPageProps) => {
             toast.success("Password changed successfully");
             setForm(initialForm);
             state.updateUser();
-            router.push("/login");
+            router.push("/login?tab=staff");
           },
         },
       );
@@ -143,7 +142,7 @@ const ChangePasswordPage = ({ userType }: ChangePasswordPageProps) => {
 
             // TODO: swap in your actual staff-side store action if the name differs
             state.updatePatientAccount();
-            router.push("/login");
+            router.push("/login?tab=patient");
           },
           onError: (err: any) => {
             toast.error(
@@ -309,4 +308,14 @@ const ChangePasswordPage = ({ userType }: ChangePasswordPageProps) => {
   );
 };
 
-export default ChangePasswordPage;
+export default function ChangePasswordPage(props: ChangePasswordPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[70vh] items-center justify-center p-4" />
+      }
+    >
+      <ChangePasswordContent {...props} />
+    </Suspense>
+  );
+}

@@ -374,37 +374,6 @@ export function useUpdateStaffProfileMutation(
   });
 }
 
-// Rota
-export function useScheduleShiftMutation(
-  options?: UseMutationOptions<StaffShift, Error, Partial<StaffShift>>,
-) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: RotaApi.scheduleShift,
-    ...options,
-    onSuccess: (data, v, c) => {
-      queryClient.invalidateQueries({ queryKey: ["rota", "shifts"] });
-      toast.success("Shift added to duty schedule");
-      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
-    },
-  });
-}
-
-export function useDeleteShiftMutation(
-  id: string,
-  options?: UseMutationOptions<void, Error, void>,
-) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => RotaApi.deleteShift(id),
-    ...options,
-    onSuccess: (data, v, c) => {
-      queryClient.invalidateQueries({ queryKey: ["rota", "shifts"] });
-      toast.success("Shift removed");
-      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
-    },
-  });
-}
 
 // Attendance
 export function useClockInMutation(

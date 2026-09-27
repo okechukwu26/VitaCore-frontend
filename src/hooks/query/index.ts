@@ -17,3 +17,4 @@ export * from "./department";
 export * from "./location";
 export * from "./membership";
 export * from "./invite";
+export * from "./rota";

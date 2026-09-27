@@ -1,433 +1,521 @@
+// components/rota/RotaShiftsView.tsx
 "use client";
 
 import { useState } from "react";
-import {
-  CalendarDays,
-  Plus,
-  Search,
-  Clock,
-  Sun,
-  Sunset,
-  Moon,
-  Trash2,
-  Users,
-  MapPin,
-} from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useAuthStore } from "@/stores/auth-store";
+import { useDepartmentsQuery } from "@/hooks/query/department";
+import { useGetAllLocations } from "@/hooks/query/location";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useStaffShiftsQuery } from "@/hooks/query/operations";
+  useShiftsQuery,
+  useMyShiftsQuery,
+  useActiveRotaStaffQuery,
+  useShiftTemplatesQuery,
+  useShiftTemplatePresetsQuery,
+} from "@/hooks/query/rota";
 import {
   useScheduleShiftMutation,
+  useAutoGenerateRotaMutation,
   useDeleteShiftMutation,
-} from "@/hooks/mutation/operations";
-import type { StaffShift } from "@/lib/api/rota";
+  useNotifyStaffMutation,
+  useCreateShiftTemplateMutation,
+  useUpdateShiftTemplateMutation,
+  useDeleteShiftTemplateMutation,
+} from "@/hooks/mutation/rota";
+import type {
+  ActiveStaff,
+  AutoGenerateRotaPayload,
+  CreateShiftTemplatePayload,
+  ShiftTemplate,
+  ShiftType,
+  StaffShift,
+} from "@/lib/api/rota";
+import { ViewMode } from "./_components/rota/types";
+import {
+  AutoGenerateRotaModal,
+  AutoGenFormState,
+} from "./_components/rota/AutoGenerateRotaModal";
+import { useRotaDateRange } from "./_components/rota/use-rota-date-range";
+import { useShiftScheduling } from "./_components/rota/use-shift-scheduling";
+import { RotaPageHeader } from "./_components/rota/RotaPageHeader";
+import { RotaControlsBar } from "./_components/rota/RotaControlsBar";
+import { RotaFiltersBar } from "./_components/rota/RotaFiltersBar";
+import { WeeklyMatrixView } from "./_components/rota/WeeklyMatrixView";
+import { DailyTimelineView } from "./_components/rota/DailyTimelineView";
+import { MonthlyCalendarView } from "./_components/rota/MonthlyCalendarView";
+import { ShiftDefinitionsView } from "./_components/rota/ShiftDefinitionsView";
+import { MyShiftsView } from "./_components/rota/MyShiftsView";
+import { ScheduleShiftModal } from "./_components/rota/ScheduleShiftModal";
+import { ShiftTemplateModal } from "./_components/rota/ShiftTemplateModal";
+import { NotifyStaffModal } from "./_components/rota/NotifyStaffModal";
+import { ShiftDetailModal } from "./_components/rota/ShiftDetailModal";
+import { ConfirmDeleteDialog } from "./_components/rota/ConfirmDeleteDialog";
+
+const EMPTY_TEMPLATE_FORM: CreateShiftTemplatePayload = {
+  name: "",
+  shiftType: "MORNING",
+  startTime: "07:00",
+  endTime: "15:00",
+  color: "#3B82F6",
+  departmentId: null,
+  locationId: null,
+  description: "",
+  isActive: true,
+};
 
 export function RotaShiftsView() {
+  const [viewMode, setViewMode] = useState<ViewMode>("WEEK");
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+
   const [searchQuery, setSearchQuery] = useState("");
   const [shiftFilter, setShiftFilter] = useState("ALL");
+  const [departmentFilter, setDepartmentFilter] = useState("ALL");
+
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+  const [isAutoGenerateModalOpen, setIsAutoGenerateModalOpen] = useState(false);
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [selectedShiftForDetail, setSelectedShiftForDetail] =
+    useState<StaffShift | null>(null);
+  const [editingTemplate, setEditingTemplate] = useState<ShiftTemplate | null>(
+    null,
+  );
   const [shiftToDelete, setShiftToDelete] = useState<string | null>(null);
+  const [templateToDelete, setTemplateToDelete] = useState<string | null>(null);
 
-  const [shiftForm, setShiftForm] = useState({
-    staffName: "",
-    role: "Staff Nurse",
-    department: "Inpatient Services",
-    shiftType: "MORNING" as "MORNING" | "AFTERNOON" | "NIGHT" | "ON_CALL",
-    shiftDate: new Date().toISOString().slice(0, 10),
-    startTime: "07:00",
-    endTime: "15:00",
-    wardOrLocation: "Female Surgical Ward",
+  const { data: departments = [] } = useDepartmentsQuery();
+  const { data: locations = [] } = useGetAllLocations();
+  const { data: activeStaffList = [] } = useActiveRotaStaffQuery(
+    departmentFilter !== "ALL" ? departmentFilter : undefined,
+  );
+  const { data: shiftTemplates = [] } = useShiftTemplatesQuery();
+  const { data: presetTemplates = [] } = useShiftTemplatePresetsQuery();
+
+  const [templateForm, setTemplateForm] =
+    useState<CreateShiftTemplatePayload>(EMPTY_TEMPLATE_FORM);
+  const [autoGenForm, setAutoGenForm] = useState<AutoGenFormState>({
+    periodPreset: "7_DAYS",
+    startDate: new Date().toISOString().slice(0, 10),
+    endDate: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10),
+    departmentId: "ALL",
+    wardOrLocation: "Central Clinic & Inpatient Ward",
+    slotsMorning: 2,
+    slotsAfternoon: 2,
+    slotsNight: 1,
+    slotsOnCall: 1,
+    notifyStaff: true,
   });
 
-  const { data: shifts = [], isLoading } = useStaffShiftsQuery();
+  const { dateRange, weekDays } = useRotaDateRange(viewMode, currentDate);
+
+  const { data: shifts = [] } = useShiftsQuery({
+    startDate: dateRange.start,
+    endDate: dateRange.end,
+    departmentId: departmentFilter !== "ALL" ? departmentFilter : undefined,
+    shiftType: shiftFilter !== "ALL" ? (shiftFilter as ShiftType) : undefined,
+    search: searchQuery || undefined,
+  });
+
+  const { data: myShifts = [] } = useMyShiftsQuery();
+
+  const {
+    shiftForm,
+    setShiftForm,
+    selectedTemplate,
+    calculatedDatetime,
+    potentialOverlapWarning,
+  } = useShiftScheduling(shiftTemplates, shifts);
+
   const scheduleMutation = useScheduleShiftMutation();
-  const deleteMutation = useDeleteShiftMutation(shiftToDelete ?? "");
+  const autoGenerateMutation = useAutoGenerateRotaMutation();
+  const deleteMutation = useDeleteShiftMutation();
+  const notifyMutation = useNotifyStaffMutation();
+  const createTemplateMutation = useCreateShiftTemplateMutation();
+  const updateTemplateMutation = useUpdateShiftTemplateMutation(
+    editingTemplate?.id ?? "",
+  );
+  const deleteTemplateMutation = useDeleteShiftTemplateMutation();
 
-  const filteredShifts = shifts.filter((s) => {
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      s.staffName.toLowerCase().includes(q) ||
-      s.role.toLowerCase().includes(q) ||
-      s.wardOrLocation.toLowerCase().includes(q);
-    const matchesShift = shiftFilter === "ALL" || s.shiftType === shiftFilter;
-    return matchesSearch && matchesShift;
-  });
+  const handlePrev = () => {
+    const next = new Date(currentDate);
+    if (viewMode === "DAY") next.setDate(next.getDate() - 1);
+    else if (viewMode === "MONTH") next.setMonth(next.getMonth() - 1);
+    else next.setDate(next.getDate() - 7);
+    setCurrentDate(next);
+  };
 
-  const morningCount = shifts.filter((s) => s.shiftType === "MORNING").length;
-  const afternoonCount = shifts.filter((s) => s.shiftType === "AFTERNOON").length;
-  const nightOrCallCount = shifts.filter((s) => s.shiftType === "NIGHT" || s.shiftType === "ON_CALL").length;
+  const handleNext = () => {
+    const next = new Date(currentDate);
+    if (viewMode === "DAY") next.setDate(next.getDate() + 1);
+    else if (viewMode === "MONTH") next.setMonth(next.getMonth() + 1);
+    else next.setDate(next.getDate() + 7);
+    setCurrentDate(next);
+  };
 
-  function handleSchedule(e: React.FormEvent) {
+  const handleScheduleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shiftForm.staffName || !shiftForm.wardOrLocation) {
-      toast.error("Staff name and ward / location are required");
+    if (!shiftForm.shiftTemplateId && shiftTemplates.length > 0) {
+      toast.error("Please select a shift definition.");
+      return;
+    }
+    if (!shiftForm.userId) {
+      toast.error("Please select a clinical staff member.");
+      return;
+    }
+    if (!shiftForm.shiftDate) {
+      toast.error("Please choose a shift date.");
       return;
     }
 
-    scheduleMutation.mutate(
-      {
+    try {
+      await scheduleMutation.mutateAsync({
         ...shiftForm,
-        status: "SCHEDULED",
-      },
-      {
-        onSuccess: () => {
-          setIsScheduleModalOpen(false);
-          setShiftForm({
-            staffName: "",
-            role: "Staff Nurse",
-            department: "Inpatient Services",
-            shiftType: "MORNING",
-            shiftDate: new Date().toISOString().slice(0, 10),
-            startTime: "07:00",
-            endTime: "15:00",
-            wardOrLocation: "Female Surgical Ward",
-          });
-        },
-      }
-    );
-  }
+        shiftType: selectedTemplate?.shiftType || shiftForm.shiftType,
+        startTime: selectedTemplate?.startTime || shiftForm.startTime,
+        endTime: selectedTemplate?.endTime || shiftForm.endTime,
+      });
+      setIsScheduleModalOpen(false);
+    } catch {
+      // toast handled in mutation
+    }
+  };
 
-  function handleDelete(id: string) {
-    setShiftToDelete(id);
-    deleteMutation.mutate(undefined, {
-      onSuccess: () => {
-        setShiftToDelete(null);
-      },
+  const handleTemplateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!templateForm.name || !templateForm.name.trim()) {
+      toast.error("Please enter a shift definition name.");
+      return;
+    }
+
+    try {
+      if (editingTemplate) {
+        await updateTemplateMutation.mutateAsync(templateForm);
+      } else {
+        await createTemplateMutation.mutateAsync(templateForm);
+      }
+      setIsTemplateModalOpen(false);
+      setEditingTemplate(null);
+    } catch {
+      // toast handled in mutation
+    }
+  };
+
+  const handleSeedPresets = async () => {
+    try {
+      for (const p of presetTemplates) {
+        await createTemplateMutation.mutateAsync({
+          name: p.name,
+          shiftType: p.shiftType,
+          startTime: p.startTime,
+          endTime: p.endTime,
+          color: p.color,
+          description: p.description,
+          isActive: true,
+        });
+      }
+      toast.success("Standard clinical shift definitions seeded successfully!");
+    } catch {
+      // error handled in mutation
+    }
+  };
+
+  const handleAutoGenerateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const payload: AutoGenerateRotaPayload = {
+        startDate: autoGenForm.startDate,
+        endDate: autoGenForm.endDate,
+        departmentId:
+          autoGenForm.departmentId !== "ALL"
+            ? autoGenForm.departmentId
+            : undefined,
+        wardOrLocation: autoGenForm.wardOrLocation,
+        slotsPerShift: {
+          MORNING: autoGenForm.slotsMorning,
+          AFTERNOON: autoGenForm.slotsAfternoon,
+          NIGHT: autoGenForm.slotsNight,
+          ON_CALL: autoGenForm.slotsOnCall,
+        },
+        notifyStaff: autoGenForm.notifyStaff,
+      };
+
+      await autoGenerateMutation.mutateAsync(payload);
+      setIsAutoGenerateModalOpen(false);
+    } catch {
+      // toast handled in mutation
+    }
+  };
+
+  const handleQuickSlotSchedule = (
+    staff: ActiveStaff,
+    dateStr: string,
+    defaultType: ShiftType = "MORNING",
+  ) => {
+    const template =
+      shiftTemplates.find((t) => t.shiftType === defaultType) ||
+      shiftTemplates[0];
+
+    setShiftForm({
+      shiftTemplateId: template?.id || null,
+      userId: staff.userId,
+      role: staff.role || "Clinical Staff",
+      locationId: staff.locationId || undefined,
+      departmentId: staff.departmentId || undefined,
+      shiftType: template?.shiftType || defaultType,
+      shiftDate: dateStr,
+      startTime: template?.startTime || "07:00",
+      endTime: template?.endTime || "15:00",
+      wardOrLocation: staff.departmentName || "General Ward",
+      notes: "",
     });
-  }
+    setIsScheduleModalOpen(true);
+  };
+
+  const handleScheduleFromTemplate = (tmpl: ShiftTemplate) => {
+    setShiftForm({
+      shiftTemplateId: tmpl.id,
+      userId: "",
+      role: "Clinical Staff",
+      locationId: tmpl.locationId || undefined,
+      departmentId: tmpl.departmentId || undefined,
+      shiftType: tmpl.shiftType,
+      shiftDate: new Date().toISOString().slice(0, 10),
+      startTime: tmpl.startTime,
+      endTime: tmpl.endTime,
+      wardOrLocation: tmpl.departmentName || "General Ward",
+      notes: tmpl.description || "",
+    });
+    setIsScheduleModalOpen(true);
+  };
+
+  const openNewScheduleModal = () => {
+    const defaultTmpl = shiftTemplates[0];
+    const defaultStaff = activeStaffList[0];
+    setShiftForm({
+      shiftTemplateId: defaultTmpl?.id || null,
+      userId: defaultStaff?.userId || "",
+      role: defaultStaff?.role || "Clinical Staff",
+      locationId:
+        defaultStaff?.locationId || defaultTmpl?.locationId || undefined,
+      departmentId:
+        defaultStaff?.departmentId || defaultTmpl?.departmentId || undefined,
+      shiftType: defaultTmpl?.shiftType || "MORNING",
+      shiftDate: new Date().toISOString().slice(0, 10),
+      startTime: defaultTmpl?.startTime || "07:00",
+      endTime: defaultTmpl?.endTime || "15:00",
+      wardOrLocation: defaultStaff?.departmentName || "General Ward",
+      notes: "",
+    });
+    setIsScheduleModalOpen(true);
+  };
+
+  const openNewTemplateModal = () => {
+    setEditingTemplate(null);
+    setTemplateForm(EMPTY_TEMPLATE_FORM);
+    setIsTemplateModalOpen(true);
+  };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-primary" />
-            Duty Rota & Shifts Roster
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Coordinate clinical shifts, on-call schedules, theatre rotations, and inpatient duty assignments.
-          </p>
-        </div>
-        <Button onClick={() => setIsScheduleModalOpen(true)} className="gap-2 shrink-0">
-          <Plus className="h-4 w-4" />
-          Schedule Shift
-        </Button>
-      </div>
+      <RotaPageHeader
+        onOpenNotify={() => setIsNotifyModalOpen(true)}
+        onOpenAutoGenerate={() => setIsAutoGenerateModalOpen(true)}
+        onOpenNewTemplate={openNewTemplateModal}
+        onOpenScheduleShift={openNewScheduleModal}
+      />
 
-      {/* Shift Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border/60 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Total Scheduled</span>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold">{shifts.length}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs text-muted-foreground">Active roster shifts</div>
-          </CardContent>
-        </Card>
+      <RotaControlsBar
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        myShiftsCount={myShifts.length}
+        currentDate={currentDate}
+        dateRange={dateRange}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onToday={() => setCurrentDate(new Date())}
+      />
 
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400">
-              <span>Morning Shifts</span>
-              <Sun className="h-4 w-4 text-amber-600" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {morningCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs text-amber-600/80">07:00 — 15:00 Day roster</div>
-          </CardContent>
-        </Card>
+      {viewMode !== "TEMPLATES" && (
+        <RotaFiltersBar
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          departmentFilter={departmentFilter}
+          onDepartmentFilterChange={setDepartmentFilter}
+          shiftFilter={shiftFilter}
+          onShiftFilterChange={setShiftFilter}
+          departments={departments}
+        />
+      )}
 
-        <Card className="border-blue-500/20 bg-blue-500/5 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-blue-600 dark:text-blue-400">
-              <span>Afternoon Shifts</span>
-              <Sunset className="h-4 w-4 text-blue-600" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {afternoonCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs text-blue-600/80">14:00 — 21:00 Evening roster</div>
-          </CardContent>
-        </Card>
+      {viewMode === "WEEK" && (
+        <WeeklyMatrixView
+          activeStaffList={activeStaffList}
+          shifts={shifts}
+          weekDays={weekDays}
+          onQuickSlotSchedule={handleQuickSlotSchedule}
+          onSelectShift={setSelectedShiftForDetail}
+        />
+      )}
 
-        <Card className="border-purple-500/20 bg-purple-500/5 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-purple-600 dark:text-purple-400">
-              <span>Night & On-Call</span>
-              <Moon className="h-4 w-4 text-purple-600" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              {nightOrCallCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xs text-purple-600/80">Overnight emergency coverage</div>
-          </CardContent>
-        </Card>
-      </div>
+      {viewMode === "DAY" && (
+        <DailyTimelineView
+          shifts={shifts}
+          currentDate={currentDate}
+          onSelectShift={setSelectedShiftForDetail}
+          onDeleteShift={setShiftToDelete}
+        />
+      )}
 
-      {/* Rota Table */}
-      <Card className="border-border/60 shadow-xs">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search staff, location, ward..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-9"
-              />
-            </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Select value={shiftFilter} onValueChange={setShiftFilter}>
-                <SelectTrigger className="h-9 w-full sm:w-44">
-                  <SelectValue placeholder="All Shifts" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Shifts</SelectItem>
-                  <SelectItem value="MORNING">Morning (Day)</SelectItem>
-                  <SelectItem value="AFTERNOON">Afternoon</SelectItem>
-                  <SelectItem value="NIGHT">Night Duty</SelectItem>
-                  <SelectItem value="ON_CALL">Emergency On-Call</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardHeader>
+      {viewMode === "MONTH" && (
+        <MonthlyCalendarView
+          currentDate={currentDate}
+          shifts={shifts}
+          onSelectDay={(date: Date) => {
+            setCurrentDate(date);
+            setViewMode("DAY");
+          }}
+        />
+      )}
 
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-muted/50 border-y border-border text-xs uppercase text-muted-foreground font-semibold">
-                <tr>
-                  <th className="px-4 py-3">Shift Type</th>
-                  <th className="px-4 py-3">Assigned Staff</th>
-                  <th className="px-4 py-3">Department & Ward</th>
-                  <th className="px-4 py-3">Date & Working Hours</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      Loading duty schedule...
-                    </td>
-                  </tr>
-                ) : filteredShifts.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      No duty shifts scheduled for selected filters.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredShifts.map((shift) => (
-                    <tr key={shift.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="px-4 py-3">
-                        {shift.shiftType === "MORNING" ? (
-                          <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 gap-1">
-                            <Sun className="h-3 w-3" /> Morning
-                          </Badge>
-                        ) : shift.shiftType === "AFTERNOON" ? (
-                          <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 gap-1">
-                            <Sunset className="h-3 w-3" /> Afternoon
-                          </Badge>
-                        ) : shift.shiftType === "NIGHT" ? (
-                          <Badge className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 gap-1">
-                            <Moon className="h-3 w-3" /> Night
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="gap-1 font-semibold">
-                            <Clock className="h-3 w-3" /> On-Call
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="font-semibold text-foreground">{shift.staffName}</div>
-                        <div className="text-xs text-muted-foreground">{shift.role}</div>
-                      </td>
-                      <td className="px-4 py-3 text-xs">
-                        <div className="flex items-center gap-1 font-medium text-foreground">
-                          <MapPin className="h-3 w-3 text-muted-foreground" />
-                          <span>{shift.wardOrLocation}</span>
-                        </div>
-                        <div className="text-muted-foreground mt-0.5">{shift.department}</div>
-                      </td>
-                      <td className="px-4 py-3 text-xs">
-                        <div className="font-medium text-foreground">
-                          {new Date(shift.shiftDate).toLocaleDateString(undefined, {
-                            weekday: "short",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </div>
-                        <div className="text-muted-foreground font-mono">
-                          {shift.startTime} — {shift.endTime}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                          {shift.status}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          onClick={() => handleDelete(shift.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+      {viewMode === "TEMPLATES" && (
+        <ShiftDefinitionsView
+          shiftTemplates={shiftTemplates}
+          onSeedPresets={handleSeedPresets}
+          onNewTemplate={openNewTemplateModal}
+          onEditTemplate={(tmpl: ShiftTemplate) => {
+            setEditingTemplate(tmpl);
+            setTemplateForm({
+              name: tmpl.name,
+              shiftType: tmpl.shiftType,
+              startTime: tmpl.startTime,
+              endTime: tmpl.endTime,
+              color: tmpl.color || "#3B82F6",
+              departmentId: tmpl.departmentId || null,
+              locationId: tmpl.locationId || null,
+              description: tmpl.description || "",
+              isActive: tmpl.isActive,
+            });
+            setIsTemplateModalOpen(true);
+          }}
+          onDeleteTemplate={setTemplateToDelete}
+          onScheduleFromTemplate={handleScheduleFromTemplate}
+        />
+      )}
 
-      {/* Schedule Shift Modal */}
-      <Dialog open={isScheduleModalOpen} onOpenChange={setIsScheduleModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Assign Duty Shift</DialogTitle>
-            <DialogDescription>
-              Schedule clinician or nursing staff to an operational shift and ward location.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSchedule} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="staffName">Staff Full Name</Label>
-              <Input
-                id="staffName"
-                placeholder="e.g. Nurse Chioma Okafor"
-                value={shiftForm.staffName}
-                onChange={(e) => setShiftForm({ ...shiftForm, staffName: e.target.value })}
-                required
-              />
-            </div>
+      {viewMode === "MY_SHIFTS" && (
+        <MyShiftsView
+          myShifts={myShifts}
+          onSelectShift={setSelectedShiftForDetail}
+        />
+      )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="shiftRole">Role</Label>
-                <Input
-                  id="shiftRole"
-                  placeholder="e.g. SNO / Senior Nurse"
-                  value={shiftForm.role}
-                  onChange={(e) => setShiftForm({ ...shiftForm, role: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="shiftType">Shift Type</Label>
-                <Select
-                  value={shiftForm.shiftType}
-                  onValueChange={(val: any) => setShiftForm({ ...shiftForm, shiftType: val })}
-                >
-                  <SelectTrigger id="shiftType">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="MORNING">Morning (07:00 - 15:00)</SelectItem>
-                    <SelectItem value="AFTERNOON">Afternoon (14:00 - 21:00)</SelectItem>
-                    <SelectItem value="NIGHT">Night Duty (20:00 - 08:00)</SelectItem>
-                    <SelectItem value="ON_CALL">Emergency On-Call</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+      <ScheduleShiftModal
+        open={isScheduleModalOpen}
+        onOpenChange={setIsScheduleModalOpen}
+        shiftTemplates={shiftTemplates}
+        activeStaffList={activeStaffList}
+        locations={locations}
+        departments={departments}
+        shiftForm={shiftForm}
+        setShiftForm={setShiftForm}
+        selectedTemplate={selectedTemplate}
+        calculatedDatetime={calculatedDatetime}
+        potentialOverlapWarning={potentialOverlapWarning}
+        onSeedPresets={handleSeedPresets}
+        onSubmit={handleScheduleSubmit}
+        isSubmitting={scheduleMutation.isPending}
+      />
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="wardLoc">Ward / Location</Label>
-                <Input
-                  id="wardLoc"
-                  placeholder="e.g. Intensive Care Unit"
-                  value={shiftForm.wardOrLocation}
-                  onChange={(e) => setShiftForm({ ...shiftForm, wardOrLocation: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="shiftDate">Shift Date</Label>
-                <Input
-                  id="shiftDate"
-                  type="date"
-                  value={shiftForm.shiftDate}
-                  onChange={(e) => setShiftForm({ ...shiftForm, shiftDate: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
+      <ShiftTemplateModal
+        open={isTemplateModalOpen}
+        onOpenChange={setIsTemplateModalOpen}
+        editingTemplate={editingTemplate}
+        templateForm={templateForm}
+        setTemplateForm={setTemplateForm}
+        locations={locations}
+        departments={departments}
+        onSubmit={handleTemplateSubmit}
+        isSubmitting={
+          createTemplateMutation.isPending || updateTemplateMutation.isPending
+        }
+      />
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="startTime">Start Time</Label>
-                <Input
-                  id="startTime"
-                  type="time"
-                  value={shiftForm.startTime}
-                  onChange={(e) => setShiftForm({ ...shiftForm, startTime: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="endTime">End Time</Label>
-                <Input
-                  id="endTime"
-                  type="time"
-                  value={shiftForm.endTime}
-                  onChange={(e) => setShiftForm({ ...shiftForm, endTime: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
+      <AutoGenerateRotaModal
+        open={isAutoGenerateModalOpen}
+        onOpenChange={setIsAutoGenerateModalOpen}
+        autoGenForm={autoGenForm}
+        setAutoGenForm={setAutoGenForm}
+        departments={departments}
+        onSubmit={handleAutoGenerateSubmit}
+        isSubmitting={autoGenerateMutation.isPending}
+      />
 
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setIsScheduleModalOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={scheduleMutation.isPending}>
-                {scheduleMutation.isPending ? "Assigning..." : "Confirm Schedule"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <NotifyStaffModal
+        open={isNotifyModalOpen}
+        onOpenChange={setIsNotifyModalOpen}
+        dateRange={dateRange}
+        shiftsCount={shifts.length}
+        isSending={notifyMutation.isPending}
+        onSend={async () => {
+          try {
+            await notifyMutation.mutateAsync({
+              startDate: dateRange.start,
+              endDate: dateRange.end,
+              departmentId:
+                departmentFilter !== "ALL" ? departmentFilter : undefined,
+            });
+            setIsNotifyModalOpen(false);
+          } catch {
+            // toast handled in mutation
+          }
+        }}
+      />
+
+      <ShiftDetailModal
+        shift={selectedShiftForDetail}
+        onOpenChange={(open: boolean) =>
+          !open && setSelectedShiftForDetail(null)
+        }
+        isDeleting={deleteMutation.isPending}
+        onDelete={async (shiftId: string) => {
+          await deleteMutation.mutateAsync(shiftId);
+          setSelectedShiftForDetail(null);
+        }}
+      />
+
+      <ConfirmDeleteDialog
+        open={!!shiftToDelete}
+        onOpenChange={(open: boolean) => !open && setShiftToDelete(null)}
+        title="Remove Duty Shift?"
+        description="Are you sure you want to cancel and remove this shift from the active duty roster?"
+        confirmLabel="Delete Shift"
+        pendingLabel="Removing..."
+        isPending={deleteMutation.isPending}
+        onConfirm={async () => {
+          if (shiftToDelete) {
+            await deleteMutation.mutateAsync(shiftToDelete);
+            setShiftToDelete(null);
+          }
+        }}
+      />
+
+      <ConfirmDeleteDialog
+        open={!!templateToDelete}
+        onOpenChange={(open: boolean) => !open && setTemplateToDelete(null)}
+        title="Remove Shift Definition?"
+        description="Are you sure you want to remove this shift template? Existing rota assignments will retain their shift hours."
+        confirmLabel="Delete Definition"
+        pendingLabel="Removing..."
+        isPending={deleteTemplateMutation.isPending}
+        onConfirm={async () => {
+          if (templateToDelete) {
+            await deleteTemplateMutation.mutateAsync(templateToDelete);
+            setTemplateToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }
