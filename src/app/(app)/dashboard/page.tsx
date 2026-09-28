@@ -31,6 +31,8 @@ import { PayrollView } from "@/components/dashboard/payroll-view";
 import { StaffDirectoryView } from "@/components/dashboard/staff-directory-view";
 import { RotaShiftsView } from "@/components/dashboard/rota-shifts-view";
 import { AttendanceLeaveView } from "@/components/dashboard/attendance-leave-view";
+import { MyEodView } from "@/components/dashboard/my-eod-view";
+import { AttendanceRecordsView } from "@/components/dashboard/attendance-records-view";
 import { AuditLogView } from "@/components/dashboard/audit-log-view";
 import { TenantSettingsView } from "@/components/dashboard/tenant-settings-view";
 import Users from "@/components/dashboard/user.invite";
@@ -99,6 +101,14 @@ export default function StaffDashboardPage() {
         return <RotaShiftsView />;
       case "attendance-leave":
         return <AttendanceLeaveView />;
+      case "my-attendance":
+        return <AttendanceRecordsView mine />;
+      case "attendance":
+        return <AttendanceRecordsView />;
+      case "my-eod":
+        return <MyEodView mine />;
+      case "eod":
+        return <MyEodView />;
 
       // Administration & Security
       case "organization":

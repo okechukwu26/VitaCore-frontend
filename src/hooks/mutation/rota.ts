@@ -265,6 +265,24 @@ export function useClockOutOfShiftMutation() {
   });
 }
 
+export function useStartAttendanceBreakMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ attendanceId, reason }: { attendanceId: string; reason?: string }) => RotaApi.startBreak(attendanceId, reason),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: rotaQueryKeys.all }); toast.success("Break started. Your shift timer is paused."); },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to start break")),
+  });
+}
+
+export function useEndAttendanceBreakMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (attendanceId: string) => RotaApi.endBreak(attendanceId),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: rotaQueryKeys.all }); toast.success("Break ended. Your shift timer has resumed."); },
+    onError: (error) => toast.error(getApiErrorMessage(error, "Unable to resume shift")),
+  });
+}
+
 export function useCreateEodReportMutation() {
   const queryClient = useQueryClient();
   return useMutation<ShiftEodReport, Error, CreateEodReportPayload>({

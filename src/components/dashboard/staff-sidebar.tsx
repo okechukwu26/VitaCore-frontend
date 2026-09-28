@@ -60,6 +60,10 @@ export type SidebarTabKey =
   | "staff-directory"
   | "rota-shifts"
   | "attendance-leave"
+  | "my-attendance"
+  | "attendance"
+  | "my-eod"
+  | "eod"
   | "organization"
   | "roles"
   | "users"
@@ -268,15 +272,33 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
       },
       {
         key: "rota-shifts",
-        label: "Rota & shifts",
+        label: "Rota & shift",
         icon: CalendarCheck,
         requiredPermissions: ["rota:read", "shift:read"],
       },
       {
-        key: "attendance-leave",
-        label: "Attendance & leave",
+        key: "my-attendance",
+        label: "My attendance",
         icon: ClipboardList,
-        requiredPermissions: ["attendance:read", "leave:read"],
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "attendance",
+        label: "Attendance",
+        icon: ClipboardList,
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "my-eod",
+        label: "My EOD",
+        icon: ClipboardList,
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "eod",
+        label: "EOD",
+        icon: ClipboardList,
+        requiredPermissions: ["attendance:read"],
       },
     ],
   },
