@@ -1,7 +1,7 @@
 // components/rota/NotifyStaffModal.tsx
 "use client";
 
-import { Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Mail } from "lucide-react";
 
 interface NotifyStaffModalProps {
   open: boolean;

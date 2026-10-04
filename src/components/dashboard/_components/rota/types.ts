@@ -1,5 +1,11 @@
 // components/rota/types.ts
-export type ViewMode = "WEEK" | "DAY" | "MONTH" | "TEMPLATES" | "MY_SHIFTS";
+export type ViewMode =
+  | "WEEK"
+  | "DAY"
+  | "MONTH"
+  | "TEMPLATES"
+  | "MY_SHIFTS"
+  | "SWAPS";
 
 export const PRESET_COLORS = [
   "#3B82F6", // Blue

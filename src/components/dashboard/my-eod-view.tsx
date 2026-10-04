@@ -1,133 +1,429 @@
+// src/components/dashboard/my-eod-view.tsx
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, FileText, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import {
+  AlertCircle,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  FileText,
+  Filter,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { RotaApi } from "@/lib/api/rota";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useEodReportsQuery, useMyEodReportsQuery } from "@/hooks/query/eod";
+import { useGetLocations } from "@/hooks/query/location";
+import { useDepartmentsQuery } from "@/hooks/query/department";
+import { EodReportCard } from "./_components/rota/eod/EodReportCard";
+import type { EodReviewStatus } from "@/lib/api/eod";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
 export function MyEodView({ mine = false }: { mine?: boolean }) {
   const [search, setSearch] = useState("");
+  const [locationId, setLocationId] = useState<string>("all");
+  const [departmentId, setDepartmentId] = useState<string>("all");
+  const [reviewStatus, setReviewStatus] = useState<string>("all");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useQuery({
-    queryKey: ["rota", mine ? "my-eod-reports" : "eod-reports", search, page],
-    queryFn: () =>
-      mine
-        ? RotaApi.getMyEodReports({ search, page, pageSize: PAGE_SIZE })
-        : RotaApi.getEodReportsPage({ search, page, pageSize: PAGE_SIZE }),
-  });
+  const [pageSize, setPageSize] = useState(10);
+
+  // Fetch locations & departments
+  const { data: locations = [] } = useGetLocations();
+  const { data: departments = [] } = useDepartmentsQuery();
+
+  const filterParams = {
+    search: search.trim() || undefined,
+    locationId: locationId !== "all" ? locationId : undefined,
+    departmentId: departmentId !== "all" ? departmentId : undefined,
+    reviewStatus:
+      reviewStatus !== "all"
+        ? (reviewStatus as EodReviewStatus)
+        : undefined,
+    startDate: startDate || undefined,
+    endDate: endDate || undefined,
+    page,
+    pageSize,
+  };
+
+  const myQuery = useMyEodReportsQuery(filterParams, { enabled: mine });
+  const allQuery = useEodReportsQuery(filterParams, { enabled: !mine });
+
+  const query = mine ? myQuery : allQuery;
+  const data = query.data;
+  const isLoading = query.isLoading;
   const reports = data?.items || [];
-  const pageCount = Math.max(1, Math.ceil((data?.total || 0) / PAGE_SIZE));
+  const total = data?.total || 0;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  function resetFilters() {
+    setSearch("");
+    setLocationId("all");
+    setDepartmentId("all");
+    setReviewStatus("all");
+    setStartDate("");
+    setEndDate("");
+    setPage(1);
+  }
+
+  const hasActiveFilters =
+    search !== "" ||
+    locationId !== "all" ||
+    departmentId !== "all" ||
+    reviewStatus !== "all" ||
+    startDate !== "" ||
+    endDate !== "";
+
+  // Summary counts for current page
+  const pendingCount = reports.filter((r) => r.reviewStatus === "PENDING").length;
+  const changesRequestedCount = reports.filter(
+    (r) => r.reviewStatus === "CHANGES_REQUESTED",
+  ).length;
+  const approvedCount = reports.filter(
+    (r) => r.reviewStatus === "APPROVED",
+  ).length;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <FileText className="h-6 w-6 text-primary" />
-          {mine ? "My EOD reports" : "EOD reports"}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {mine
-            ? "Your submitted end-of-duty handovers."
-            : "Search submitted handovers across staff, duty notes, departments, and locations."}
-        </p>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
+            <FileText className="h-6 w-6 text-primary" />
+            {mine ? "My End-of-Day Handover Reports" : "Staff EOD Handover Reports"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {mine
+              ? "Your submitted shift handovers, clinical summaries, patient counts, and supervisor review status."
+              : "Review, approve, or request corrections on clinical handovers submitted by duty staff across all departments."}
+          </p>
+        </div>
       </div>
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              className="pl-9"
-              placeholder={
-                mine
-                  ? "Search your summary, duty, or notes…"
-                  : "Search staff name, summary, duty, location, or notes…"
-              }
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {isLoading ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              Loading EOD reports…
-            </p>
-          ) : reports.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              No EOD reports match your search.
-            </p>
-          ) : (
-            reports.map((report) => (
-              <article
-                key={report.id}
-                className="rounded-xl border border-border/70 p-4"
+
+      {/* Summary KPI Cards for facility view */}
+      {!mine && (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Card className="border-border/60 shadow-xs">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="flex items-center justify-between text-xs font-medium">
+                <span>Total Filtered</span>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardDescription>
+              <CardTitle className="text-2xl font-bold text-foreground">
+                {total}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-xs text-muted-foreground">Handover reports</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/60 shadow-xs">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="flex items-center justify-between text-xs font-medium">
+                <span>Awaiting Review</span>
+                <Clock3 className="h-4 w-4 text-amber-600" />
+              </CardDescription>
+              <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                {pendingCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-xs text-muted-foreground">Pending supervisor</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/60 shadow-xs">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="flex items-center justify-between text-xs font-medium">
+                <span>Changes Requested</span>
+                <AlertCircle className="h-4 w-4 text-rose-600" />
+              </CardDescription>
+              <CardTitle className="text-2xl font-bold text-rose-600 dark:text-rose-400">
+                {changesRequestedCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-xs text-muted-foreground">Awaiting correction</p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/60 shadow-xs">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="flex items-center justify-between text-xs font-medium">
+                <span>Approved</span>
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              </CardDescription>
+              <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                {approvedCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-xs text-muted-foreground">Verified by supervisor</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Filters Bar */}
+      <Card className="border-border/60 shadow-xs">
+        <CardContent className="p-4 space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={
+                  mine
+                    ? "Search summary, duty, or notes…"
+                    : "Search staff, duty, notes…"
+                }
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                className="pl-9 h-9 text-xs"
+              />
+            </div>
+
+            {/* Location Filter */}
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <Select
+                value={locationId}
+                onValueChange={(val) => {
+                  setLocationId(val);
+                  setPage(1);
+                }}
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h2 className="font-semibold">
-                      {!mine && `${report.authorName || "Staff member"} · `}
-                      {report.shiftType || "Duty handover"}
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {report.departmentName ||
-                        report.locationName ||
-                        "Facility duty"}{" "}
-                      ·{" "}
-                      {report.createdAt
-                        ? new Date(report.createdAt).toLocaleString()
-                        : "Submitted"}
-                    </p>
-                  </div>
-                  <span className="text-xs font-medium text-emerald-700">
-                    Submitted
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-6">{report.summary}</p>
-                {report.pendingTasks && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">
-                      Pending:
-                    </span>{" "}
-                    {report.pendingTasks}
-                  </p>
-                )}
-              </article>
-            ))
-          )}
-          <div className="flex items-center justify-between border-t pt-3 text-sm text-muted-foreground">
-            <span>
-              {data?.total || 0} report{(data?.total || 0) === 1 ? "" : "s"}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((value) => value - 1)}
-                disabled={page === 1}
+                <SelectTrigger className="h-9 text-xs w-full">
+                  <SelectValue placeholder="All Locations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Locations</SelectItem>
+                  {locations.map((loc) => (
+                    <SelectItem key={loc.id} value={loc.id}>
+                      {loc.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Department Filter */}
+            <div className="flex items-center gap-1.5">
+              <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <Select
+                value={departmentId}
+                onValueChange={(val) => {
+                  setDepartmentId(val);
+                  setPage(1);
+                }}
               >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <span>
-                Page {page} of {pageCount}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((value) => value + 1)}
-                disabled={page >= pageCount}
+                <SelectTrigger className="h-9 text-xs w-full">
+                  <SelectValue placeholder="All Departments" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Departments</SelectItem>
+                  {departments.map((dept) => (
+                    <SelectItem key={dept.id} value={dept.id}>
+                      {dept.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Review Status Filter */}
+            <div className="flex items-center gap-1.5">
+              <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <Select
+                value={reviewStatus}
+                onValueChange={(val) => {
+                  setReviewStatus(val);
+                  setPage(1);
+                }}
               >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
+                <SelectTrigger className="h-9 text-xs w-full">
+                  <SelectValue placeholder="All Review Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Review Statuses</SelectItem>
+                  <SelectItem value="PENDING">Awaiting Review</SelectItem>
+                  <SelectItem value="CHANGES_REQUESTED">
+                    Changes Requested
+                  </SelectItem>
+                  <SelectItem value="APPROVED">Approved</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
+
+          {/* Date range row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-muted-foreground font-medium">Date range:</span>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setPage(1);
+                }}
+                className="h-8 w-36 text-xs"
+              />
+              <span className="text-muted-foreground">to</span>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setPage(1);
+                }}
+                className="h-8 w-36 text-xs"
+              />
+            </div>
+
+            {hasActiveFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs text-muted-foreground hover:text-foreground"
+                onClick={resetFilters}
+              >
+                Clear all filters
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Reports List Card */}
+      <Card className="border-border/60 shadow-xs">
+        <CardHeader className="p-4 pb-3 flex flex-row items-center justify-between">
+          <CardTitle className="text-base font-bold text-foreground">
+            {mine ? "My Submissions" : "Staff Handover Submissions"}
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Rows per page:</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(val) => {
+                setPageSize(Number(val));
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="h-8 w-20 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt} value={String(opt)}>
+                    {opt}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-4 pt-0 space-y-3">
+          {isLoading ? (
+            <div className="py-16 text-center text-sm text-muted-foreground animate-pulse">
+              Loading EOD reports…
+            </div>
+          ) : reports.length === 0 ? (
+            <div className="py-16 text-center text-sm text-muted-foreground rounded-xl border border-dashed p-8">
+              <FileText className="mx-auto h-8 w-8 text-muted-foreground/60" />
+              <p className="mt-3 font-semibold text-foreground">
+                No EOD handover reports found
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Try adjusting your search query, location, or review status filters.
+              </p>
+            </div>
+          ) : (
+            reports.map((report) => (
+              <EodReportCard
+                key={report.id}
+                report={report}
+                showAuthor={!mine}
+              />
+            ))
+          )}
+
+          {/* Pagination Footer */}
+          {total > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground">
+              <span>
+                Showing{" "}
+                <span className="font-semibold text-foreground">
+                  {(page - 1) * pageSize + 1}
+                </span>{" "}
+                to{" "}
+                <span className="font-semibold text-foreground">
+                  {Math.min(page * pageSize, total)}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-foreground">{total}</span>{" "}
+                reports
+              </span>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1 || isLoading}
+                  className="h-8 px-2.5 gap-1 text-xs"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Previous
+                </Button>
+
+                <div className="px-2 font-medium">
+                  Page {page} of {pageCount}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                  disabled={page >= pageCount || isLoading}
+                  className="h-8 px-2.5 gap-1 text-xs"
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

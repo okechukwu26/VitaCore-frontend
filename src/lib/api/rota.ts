@@ -1,16 +1,70 @@
 // src/lib/api/rota.ts
 import { apiClient, unwrapApiResponse } from "@/lib/api/client";
+import {
+  AttendanceBreaks,
+  AttendanceFilterParams,
+  AttendanceStatus,
+  PaginatedAttendance,
+  ShiftAttendance,
+  AttendanceApi,
+} from "./attendance";
+import {
+  CreateShiftPayload,
+  ExtraShiftPayload,
+  ShiftFilterParams,
+  ShiftStatus,
+  ShiftSwapRequest,
+  StaffShift,
+  SwapStatus,
+  ShiftApi,
+} from "./shift";
+import {
+  CreateEodReportPayload,
+  EodReportFilterParams,
+  EodReviewStatus,
+  IncidentItem,
+  IncidentSeverity,
+  PaginatedEodReports,
+  ShiftEodReport,
+  UpdateEodReportPayload,
+  EodApi,
+} from "./eod";
+import {
+  PaginatedTimesheets,
+  TimesheetFilterParams,
+  TimesheetRecord,
+  TimesheetStatus,
+  TimesheetApi,
+} from "./timesheet";
+
+export type {
+  AttendanceBreaks,
+  AttendanceFilterParams,
+  AttendanceStatus,
+  PaginatedAttendance,
+  ShiftAttendance,
+  CreateShiftPayload,
+  ExtraShiftPayload,
+  ShiftFilterParams,
+  ShiftStatus,
+  ShiftSwapRequest,
+  StaffShift,
+  SwapStatus,
+  CreateEodReportPayload,
+  EodReportFilterParams,
+  EodReviewStatus,
+  IncidentItem,
+  IncidentSeverity,
+  PaginatedEodReports,
+  ShiftEodReport,
+  UpdateEodReportPayload,
+  PaginatedTimesheets,
+  TimesheetFilterParams,
+  TimesheetRecord,
+  TimesheetStatus,
+};
 
 export type ShiftType = "MORNING" | "AFTERNOON" | "NIGHT" | "ON_CALL";
-
-export type ShiftStatus =
-  | "SCHEDULED"
-  | "CONFIRMED"
-  | "SWAP_REQUESTED"
-  | "COMPLETED"
-  | "ABSENT"
-  | "SWAPPED"
-  | "CANCELLED";
 
 export interface ShiftTemplate {
   id: string;
@@ -63,148 +117,6 @@ export interface UpdateShiftTemplatePayload {
   isActive?: boolean;
 }
 
-export interface StaffShift {
-  id: string;
-  tenantId: string;
-  tenantCalendarId?: string;
-  staffCalendarId?: string;
-  shiftTemplateId?: string | null;
-  shiftTemplateName?: string;
-  shiftColor?: string;
-  userId: string;
-  membershipId?: string | null;
-  staffProfileId?: string | null;
-  assignedById?: string | null;
-  swappedFromUserId?: string | null;
-  departmentId?: string | null;
-  locationId?: string | null;
-
-  shiftType: ShiftType;
-  status: ShiftStatus;
-
-  shiftDate: string; // ISO string or YYYY-MM-DD (date specific)
-  startTime: string; // HH:mm (time specific)
-  endTime: string; // HH:mm (time specific)
-  startsAt: string; // ISO DateTime (combined datetime)
-  endsAt: string; // ISO DateTime (combined datetime)
-
-  role?: string | null;
-  wardOrLocation?: string | null;
-  notes?: string | null;
-
-  // Joined display attributes
-  staffName?: string;
-  staffEmail?: string;
-  departmentName?: string;
-  locationName?: string;
-  assignedByName?: string;
-
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export type AttendanceStatus =
-  | "CLOCKED_IN"
-  | "CLOCKED_OUT"
-  | "AUTO_CLOCKED_OUT"
-  | "LATE"
-  | "EARLY_DEPARTURE"
-  | "MISSED";
-
-export type IncidentSeverity = "NONE" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
-
-export interface ShiftAttendance {
-  id: string;
-  shiftId?: string | null;
-  userId: string;
-  membershipId?: string | null;
-  staffProfileId?: string | null;
-  locationId?: string | null;
-  departmentId?: string | null;
-  clockInTime: string;
-  clockOutTime?: string | null;
-  clockInMethod: "WEB" | "MOBILE" | "SYSTEM_AUTO" | "MANUAL" | "QR_CODE";
-  clockOutMethod?:
-    | "WEB"
-    | "MOBILE"
-    | "SYSTEM_AUTO"
-    | "MANUAL"
-    | "QR_CODE"
-    | null;
-  status: AttendanceStatus;
-  isExtraShift: boolean;
-  shiftDate: string;
-  totalMinutes?: number | null;
-  overtimeMinutes?: number | null;
-  breakStartedAt?: string | null;
-  totalBreakMinutes?: number;
-  notes?: string | null;
-  staffName?: string;
-  departmentName?: string;
-  locationName?: string;
-  shiftTemplateName?: string;
-  shiftType?: ShiftType;
-  shiftStartsAt?: string;
-  shiftEndsAt?: string;
-  eodReport?: ShiftEodReport | null;
-}
-
-export interface ShiftEodReport {
-  id: string;
-  attendanceId: string;
-  shiftId?: string | null;
-  shiftType: string;
-  userId: string;
-  summary: string;
-  dutiesCompleted?: string | null;
-  patientsAttendedCount: number;
-  patientHighlights?: string | null;
-  incidentsOccurred: boolean;
-  incidentSeverity: IncidentSeverity;
-  incidentDescription?: string | null;
-  incidentActionTaken?: string | null;
-  equipmentOrSupplyIssues?: string | null;
-  pendingTasks?: string | null;
-  handoverNotes?: string | null;
-  isReviewed: boolean;
-  supervisorFeedback?: string | null;
-  authorName?: string;
-  departmentName?: string;
-  locationName?: string;
-  shiftDate?: string;
-  createdAt?: string;
-}
-
-export interface PaginatedEodReports {
-  items: ShiftEodReport[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
-export interface AttendanceFilterParams {
-  userId?: string;
-  shiftId?: string;
-  startDate?: string;
-  endDate?: string;
-  status?: AttendanceStatus;
-}
-
-export interface CreateEodReportPayload {
-  attendanceId: string;
-  summary: string;
-  dutiesCompleted?: string;
-  patientsAttendedCount?: number;
-  patientHighlights?: string;
-  incidentsOccurred?: boolean;
-  incidentSeverity?: IncidentSeverity;
-  incidentDescription?: string;
-  incidentActionTaken?: string;
-  equipmentOrSupplyIssues?: string;
-  pendingTasks?: string;
-  handoverNotes?: string;
-}
-
 export interface ActiveStaff {
   userId: string;
   membershipId: string;
@@ -222,42 +134,12 @@ export interface ActiveStaff {
   specialty?: string | null;
 }
 
-export interface ShiftFilterParams {
-  shiftTemplateId?: string;
-  userId?: string;
-  membershipId?: string;
-  departmentId?: string;
-  locationId?: string;
-  shiftType?: ShiftType;
-  status?: ShiftStatus;
-  startDate?: string;
-  endDate?: string;
-  search?: string;
-}
-
 export interface ShiftTemplateFilterParams {
   departmentId?: string;
   locationId?: string;
   shiftType?: ShiftType;
   isActive?: boolean;
   search?: string;
-}
-
-export interface CreateShiftPayload {
-  shiftTemplateId?: string | null;
-  userId: string;
-  membershipId?: string | null;
-  staffProfileId?: string | null;
-  departmentId?: string | null;
-  locationId?: string | null;
-  shiftType?: ShiftType;
-  status?: ShiftStatus;
-  shiftDate: string; // YYYY-MM-DD
-  startTime?: string; // HH:mm
-  endTime?: string; // HH:mm
-  role?: string | null;
-  wardOrLocation?: string | null;
-  notes?: string | null;
 }
 
 export interface AutoGenerateRotaPayload {
@@ -287,21 +169,8 @@ export interface AutoGenerateRotaResult {
   unassignedSlots: number;
 }
 
-export interface ExtraShiftPayload {
-  shiftTemplateId?: string;
-  shiftDate: string;
-  startTime?: string;
-  endTime?: string;
-  shiftType?: ShiftType;
-  locationId?: string;
-  departmentId?: string;
-  wardOrLocation?: string;
-  notes?: string;
-  role?: string;
-}
-
 export const RotaApi = {
-  // Shift Templates (Time-Specific Shifts)
+  // Shift Templates
   async listShiftTemplates(
     filter?: ShiftTemplateFilterParams,
   ): Promise<ShiftTemplate[]> {
@@ -333,6 +202,18 @@ export const RotaApi = {
     }
   },
 
+  async seedStandardShiftTemplates(
+    locationId: string,
+    departmentId: string,
+  ): Promise<ShiftTemplate[]> {
+    return unwrapApiResponse<ShiftTemplate[]>(
+      apiClient.post("/rota/shift-templates/seed-standard", {
+        locationId,
+        departmentId,
+      }),
+    );
+  },
+
   async getShiftTemplateById(id: string): Promise<ShiftTemplate> {
     return unwrapApiResponse<ShiftTemplate>(
       apiClient.get(`/rota/shift-templates/${id}`),
@@ -362,51 +243,6 @@ export const RotaApi = {
     );
   },
 
-  // Rota Assignments (Date-Specific Staff Shifts)
-  async getShifts(filter?: ShiftFilterParams): Promise<StaffShift[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filter?.shiftTemplateId)
-        params.set("shiftTemplateId", filter.shiftTemplateId);
-      if (filter?.userId) params.set("userId", filter.userId);
-      if (filter?.membershipId) params.set("membershipId", filter.membershipId);
-      if (filter?.departmentId) params.set("departmentId", filter.departmentId);
-      if (filter?.locationId) params.set("locationId", filter.locationId);
-      if (filter?.shiftType) params.set("shiftType", filter.shiftType);
-      if (filter?.status) params.set("status", filter.status);
-      if (filter?.startDate) params.set("startDate", filter.startDate);
-      if (filter?.endDate) params.set("endDate", filter.endDate);
-      if (filter?.search) params.set("search", filter.search);
-
-      const qs = params.toString() ? `?${params.toString()}` : "";
-      return await unwrapApiResponse<StaffShift[]>(
-        apiClient.get(`/rota/shifts${qs}`),
-      );
-    } catch {
-      return [];
-    }
-  },
-
-  async getMyShifts(filter?: {
-    startDate?: string;
-    endDate?: string;
-    status?: ShiftStatus;
-  }): Promise<StaffShift[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filter?.startDate) params.set("startDate", filter.startDate);
-      if (filter?.endDate) params.set("endDate", filter.endDate);
-      if (filter?.status) params.set("status", filter.status);
-
-      const qs = params.toString() ? `?${params.toString()}` : "";
-      return await unwrapApiResponse<StaffShift[]>(
-        apiClient.get(`/rota/my-shifts${qs}`),
-      );
-    } catch {
-      return [];
-    }
-  },
-
   async getActiveStaff(
     departmentId?: string,
     locationId?: string,
@@ -425,29 +261,12 @@ export const RotaApi = {
     }
   },
 
-  async scheduleShift(input: CreateShiftPayload): Promise<StaffShift> {
-    return unwrapApiResponse<StaffShift>(apiClient.post("/rota/shifts", input));
-  },
-
   async autoGenerateRota(
     input: AutoGenerateRotaPayload,
   ): Promise<AutoGenerateRotaResult> {
     return unwrapApiResponse<AutoGenerateRotaResult>(
       apiClient.post("/rota/generate", input),
     );
-  },
-
-  async updateShift(
-    id: string,
-    input: Partial<StaffShift>,
-  ): Promise<StaffShift> {
-    return unwrapApiResponse<StaffShift>(
-      apiClient.patch(`/rota/shifts/${id}`, input),
-    );
-  },
-
-  async deleteShift(id: string): Promise<void> {
-    return unwrapApiResponse<void>(apiClient.delete(`/rota/shifts/${id}`));
   },
 
   async notifyStaff(payload: {
@@ -461,154 +280,50 @@ export const RotaApi = {
     );
   },
 
-  async getActiveAttendance(): Promise<ShiftAttendance | null> {
-    return unwrapApiResponse<ShiftAttendance | null>(
-      apiClient.get("/rota/attendance/active"),
-    );
-  },
+  // Shifts (delegated to ShiftApi)
+  getShifts: ShiftApi.getShifts,
+  getMyShifts: ShiftApi.getMyShifts,
+  getOpenShifts: ShiftApi.getOpenShifts,
+  getShiftById: ShiftApi.getShiftById,
+  scheduleShift: ShiftApi.scheduleShift,
+  requestExtraShift: ShiftApi.requestExtraShift,
+  claimOpenShift: ShiftApi.claimOpenShift,
+  updateShift: ShiftApi.updateShift,
+  deleteShift: ShiftApi.deleteShift,
+  getSwapRequests: ShiftApi.getSwapRequests,
+  requestShiftSwap: ShiftApi.requestShiftSwap,
+  acceptSwapRequest: ShiftApi.acceptSwapRequest,
+  decideSwapRequest: ShiftApi.decideSwapRequest,
+  cancelSwapRequest: ShiftApi.cancelSwapRequest,
 
-  async listAttendances(
-    filter?: AttendanceFilterParams,
-  ): Promise<ShiftAttendance[]> {
-    const params = new URLSearchParams();
-    if (filter?.userId) params.set("userId", filter.userId);
-    if (filter?.shiftId) params.set("shiftId", filter.shiftId);
-    if (filter?.startDate) params.set("startDate", filter.startDate);
-    if (filter?.endDate) params.set("endDate", filter.endDate);
-    if (filter?.status) params.set("status", filter.status);
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<ShiftAttendance[]>(
-      apiClient.get(`/rota/attendance${qs}`),
-    );
-  },
+  // Attendance (delegated to AttendanceApi)
+  getActiveAttendance: AttendanceApi.getActiveAttendance,
+  listAttendances: AttendanceApi.listAttendances,
+  getMyAttendance: AttendanceApi.getMyAttendance,
+  clockIn: AttendanceApi.clockIn,
+  clockOut: AttendanceApi.clockOut,
+  startBreak: AttendanceApi.startBreak,
+  endBreak: AttendanceApi.endBreak,
+  autoClockOut: AttendanceApi.autoClockOut,
+  manualAdjustAttendance: AttendanceApi.manualAdjust,
+  getAttendanceById: AttendanceApi.getAttendanceById,
 
-  async clockIn(input: {
-    shiftId?: string;
-    isExtraShift?: boolean;
-    notes?: string;
-  }): Promise<ShiftAttendance> {
-    return unwrapApiResponse<ShiftAttendance>(
-      apiClient.post("/rota/attendance/clock-in", input),
-    );
-  },
+  // EOD (delegated to EodApi)
+  createEodReport: EodApi.createEodReport,
+  updateEodReport: EodApi.updateEodReport,
+  reviewEodReport: EodApi.reviewEodReport,
+  getMyEodReports: EodApi.getMyEodReports,
+  getEodReportsPage: EodApi.getEodReportsPage,
+  getEodReportById: EodApi.getEodReportById,
+  deleteEodReport: EodApi.deleteEodReport,
 
-  async clockOut(input?: {
-    attendanceId?: string;
-    notes?: string;
-  }): Promise<ShiftAttendance> {
-    return unwrapApiResponse<ShiftAttendance>(
-      apiClient.post("/rota/attendance/clock-out", input ?? {}),
-    );
-  },
-
-  async startBreak(
-    attendanceId: string,
-    reason?: string,
-  ): Promise<ShiftAttendance> {
-    return unwrapApiResponse<ShiftAttendance>(
-      apiClient.post(`/rota/attendance/${attendanceId}/breaks/start`, {
-        reason,
-      }),
-    );
-  },
-
-  async endBreak(attendanceId: string): Promise<ShiftAttendance> {
-    return unwrapApiResponse<ShiftAttendance>(
-      apiClient.post(`/rota/attendance/${attendanceId}/breaks/end`),
-    );
-  },
-
-  async createEodReport(
-    input: CreateEodReportPayload,
-  ): Promise<ShiftEodReport> {
-    return unwrapApiResponse<ShiftEodReport>(
-      apiClient.post("/rota/eod-reports", input),
-    );
-  },
-
-  async listEodReports(filter?: {
-    attendanceId?: string;
-    userId?: string;
-  }): Promise<ShiftEodReport[]> {
-    const params = new URLSearchParams();
-    if (filter?.attendanceId) params.set("attendanceId", filter.attendanceId);
-    if (filter?.userId) params.set("userId", filter.userId);
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<ShiftEodReport[]>(
-      apiClient.get(`/rota/eod-reports${qs}`),
-    );
-  },
-
-  async getMyEodReports(filter?: {
-    search?: string;
-    page?: number;
-    pageSize?: number;
-  }): Promise<PaginatedEodReports> {
-    const params = new URLSearchParams();
-    if (filter?.search) params.set("search", filter.search);
-    if (filter?.page) params.set("page", String(filter.page));
-    if (filter?.pageSize) params.set("pageSize", String(filter.pageSize));
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<PaginatedEodReports>(
-      apiClient.get(`/rota/my-eod-reports${qs}`),
-    );
-  },
-
-  async getEodReportsPage(filter?: {
-    search?: string;
-    page?: number;
-    pageSize?: number;
-  }): Promise<PaginatedEodReports> {
-    const params = new URLSearchParams();
-    if (filter?.search) params.set("search", filter.search);
-    if (filter?.page) params.set("page", String(filter.page));
-    if (filter?.pageSize) params.set("pageSize", String(filter.pageSize));
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<PaginatedEodReports>(
-      apiClient.get(`/rota/eod-reports/page${qs}`),
-    );
-  },
-
-  async getMyAttendance(filter?: {
-    startDate?: string;
-    endDate?: string;
-  }): Promise<ShiftAttendance[]> {
-    const params = new URLSearchParams();
-    if (filter?.startDate) params.set("startDate", filter.startDate);
-    if (filter?.endDate) params.set("endDate", filter.endDate);
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<ShiftAttendance[]>(
-      apiClient.get(`/rota/my-attendance${qs}`),
-    );
-  },
-
-  async getOpenShifts(
-    filter?: Pick<
-      ShiftFilterParams,
-      "departmentId" | "locationId" | "shiftType" | "startDate" | "endDate"
-    >,
-  ): Promise<StaffShift[]> {
-    const params = new URLSearchParams();
-    if (filter?.departmentId) params.set("departmentId", filter.departmentId);
-    if (filter?.locationId) params.set("locationId", filter.locationId);
-    if (filter?.shiftType) params.set("shiftType", filter.shiftType);
-    if (filter?.startDate) params.set("startDate", filter.startDate);
-    if (filter?.endDate) params.set("endDate", filter.endDate);
-    const qs = params.toString() ? `?${params.toString()}` : "";
-    return unwrapApiResponse<StaffShift[]>(
-      apiClient.get(`/rota/shifts/open${qs}`),
-    );
-  },
-
-  async claimOpenShift(id: string): Promise<StaffShift> {
-    return unwrapApiResponse<StaffShift>(
-      apiClient.post(`/rota/shifts/${id}/claim`),
-    );
-  },
-
-  async requestExtraShift(input: ExtraShiftPayload): Promise<StaffShift> {
-    return unwrapApiResponse<StaffShift>(
-      apiClient.post("/rota/shifts/extra", input),
-    );
-  },
+  // Timesheets (delegated to TimesheetApi)
+  listTimesheets: TimesheetApi.listTimesheets,
+  getMyTimesheets: TimesheetApi.getMyTimesheets,
+  getCurrentPeriodTimesheet: TimesheetApi.getCurrentPeriodTimesheet,
+  getTimesheetById: TimesheetApi.getTimesheetById,
+  submitTimesheet: TimesheetApi.submitTimesheet,
+  reviewTimesheet: TimesheetApi.reviewTimesheet,
 };
+
+export { ShiftApi, AttendanceApi, EodApi, TimesheetApi };

@@ -37,7 +37,7 @@ import {
   useUpdateLeaveStatusMutation,
 } from "@/hooks/mutation/operations";
 import type { LeaveRequest } from "@/lib/api/attendance";
-import { ShiftAttendanceView } from "./_components/rota/ShiftAttendanceView";
+import { ShiftAttendanceView } from "./_components/rota/shift/ShiftAttendanceView";
 
 export function AttendanceLeaveView() {
   const [activeTab, setActiveTab] = useState<"attendance" | "leave">("attendance");
@@ -125,21 +125,19 @@ export function AttendanceLeaveView() {
       <div className="flex border-b border-border">
         <button
           onClick={() => setActiveTab("attendance")}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${
-            activeTab === "attendance"
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${activeTab === "attendance"
               ? "border-primary text-primary font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
+            }`}
         >
           Duty attendance & EOD
         </button>
         <button
           onClick={() => setActiveTab("leave")}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${
-            activeTab === "leave"
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px ${activeTab === "leave"
               ? "border-primary text-primary font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
+            }`}
         >
           Leave Applications & Approvals ({leaveRequests.length})
         </button>

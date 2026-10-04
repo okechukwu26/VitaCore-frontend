@@ -36,20 +36,23 @@ import {
   AutoGenFormState,
 } from "./_components/rota/AutoGenerateRotaModal";
 import { useRotaDateRange } from "./_components/rota/use-rota-date-range";
-import { useShiftScheduling } from "./_components/rota/use-shift-scheduling";
+import { useShiftScheduling } from "./_components/rota/shift/use-shift-scheduling";
 import { RotaPageHeader } from "./_components/rota/RotaPageHeader";
 import { RotaControlsBar } from "./_components/rota/RotaControlsBar";
 import { RotaFiltersBar } from "./_components/rota/RotaFiltersBar";
-import { WeeklyMatrixView } from "./_components/rota/WeeklyMatrixView";
-import { DailyTimelineView } from "./_components/rota/DailyTimelineView";
-import { MonthlyCalendarView } from "./_components/rota/MonthlyCalendarView";
-import { ShiftDefinitionsView } from "./_components/rota/ShiftDefinitionsView";
-import { MyShiftsView } from "./_components/rota/MyShiftsView";
-import { ScheduleShiftModal } from "./_components/rota/ScheduleShiftModal";
-import { ShiftTemplateModal } from "./_components/rota/ShiftTemplateModal";
+import { WeeklyMatrixView } from "./_components/rota/calendar/WeeklyMatrixView";
+import { DailyTimelineView } from "./_components/rota/calendar/DailyTimelineView";
+import { MonthlyCalendarView } from "./_components/rota/calendar/MonthlyCalendarView";
+import { ShiftDefinitionsView } from "./_components/rota/shift/ShiftDefinitionsView";
+import { MyShiftsView } from "./_components/rota/shift/MyShiftsView";
+import { ScheduleShiftModal } from "./_components/rota/shift/ScheduleShiftModal";
+import { ShiftTemplateModal } from "./_components/rota/shift/ShiftTemplateModal";
 import { NotifyStaffModal } from "./_components/rota/NotifyStaffModal";
-import { ShiftDetailModal } from "./_components/rota/ShiftDetailModal";
+import { ShiftDetailModal } from "./_components/rota/shift/ShiftDetailModal";
 import { ConfirmDeleteDialog } from "./_components/rota/ConfirmDeleteDialog";
+import { SeedStandardShiftsModal } from "./_components/rota/SeedStandardShiftsModal";
+import { ShiftSwapsView } from "./_components/rota/shift/ShiftSwapsView";
+import { ShiftSwapModal } from "./_components/rota/shift/ShiftSwapModal";
 
 const EMPTY_TEMPLATE_FORM: CreateShiftTemplatePayload = {
   name: "",
@@ -75,8 +78,10 @@ export function RotaShiftsView() {
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [isAutoGenerateModalOpen, setIsAutoGenerateModalOpen] = useState(false);
   const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [isSeedModalOpen, setIsSeedModalOpen] = useState(false);
   const [selectedShiftForDetail, setSelectedShiftForDetail] =
     useState<StaffShift | null>(null);
+  const [swapModalShift, setSwapModalShift] = useState<StaffShift | null>(null);
   const [editingTemplate, setEditingTemplate] = useState<ShiftTemplate | null>(
     null,
   );
@@ -113,9 +118,11 @@ export function RotaShiftsView() {
   const { data: shifts = [] } = useShiftsQuery({
     startDate: dateRange.start,
     endDate: dateRange.end,
-    departmentId: departmentFilter !== "ALL" ? departmentFilter : undefined,
+
     shiftType: shiftFilter !== "ALL" ? (shiftFilter as ShiftType) : undefined,
     search: searchQuery || undefined,
+    locationId: templateForm.locationId ?? undefined,
+    departmentId: templateForm.departmentId ?? undefined,
   });
 
   const { data: myShifts = [] } = useMyShiftsQuery();
@@ -202,23 +209,8 @@ export function RotaShiftsView() {
     }
   };
 
-  const handleSeedPresets = async () => {
-    try {
-      for (const p of presetTemplates) {
-        await createTemplateMutation.mutateAsync({
-          name: p.name,
-          shiftType: p.shiftType,
-          startTime: p.startTime,
-          endTime: p.endTime,
-          color: p.color,
-          description: p.description,
-          isActive: true,
-        });
-      }
-      toast.success("Standard clinical shift definitions seeded successfully!");
-    } catch {
-      // error handled in mutation
-    }
+  const handleSeedPresets = () => {
+    setIsSeedModalOpen(true);
   };
 
   const handleAutoGenerateSubmit = async (e: React.FormEvent) => {
@@ -341,11 +333,11 @@ export function RotaShiftsView() {
         <RotaFiltersBar
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
-          departmentFilter={departmentFilter}
-          onDepartmentFilterChange={setDepartmentFilter}
+          templateForm={templateForm}
+          setTemplateForm={setTemplateForm}
+          locations={locations}
           shiftFilter={shiftFilter}
           onShiftFilterChange={setShiftFilter}
-          departments={departments}
         />
       )}
 
@@ -382,6 +374,8 @@ export function RotaShiftsView() {
       {viewMode === "TEMPLATES" && (
         <ShiftDefinitionsView
           shiftTemplates={shiftTemplates}
+          locations={locations}
+          departments={departments}
           onSeedPresets={handleSeedPresets}
           onNewTemplate={openNewTemplateModal}
           onEditTemplate={(tmpl: ShiftTemplate) => {
@@ -408,8 +402,11 @@ export function RotaShiftsView() {
         <MyShiftsView
           myShifts={myShifts}
           onSelectShift={setSelectedShiftForDetail}
+          onRequestSwap={(shift) => setSwapModalShift(shift)}
         />
       )}
+
+      {viewMode === "SWAPS" && <ShiftSwapsView />}
 
       <ScheduleShiftModal
         open={isScheduleModalOpen}
@@ -479,10 +476,17 @@ export function RotaShiftsView() {
           !open && setSelectedShiftForDetail(null)
         }
         isDeleting={deleteMutation.isPending}
+        onRequestSwap={(shift) => setSwapModalShift(shift)}
         onDelete={async (shiftId: string) => {
           await deleteMutation.mutateAsync(shiftId);
           setSelectedShiftForDetail(null);
         }}
+      />
+
+      <ShiftSwapModal
+        open={Boolean(swapModalShift)}
+        onOpenChange={(open) => !open && setSwapModalShift(null)}
+        shift={swapModalShift}
       />
 
       <ConfirmDeleteDialog
@@ -515,6 +519,13 @@ export function RotaShiftsView() {
             setTemplateToDelete(null);
           }
         }}
+      />
+
+      <SeedStandardShiftsModal
+        open={isSeedModalOpen}
+        onOpenChange={setIsSeedModalOpen}
+        locations={locations}
+        existingTemplates={shiftTemplates}
       />
     </div>
   );

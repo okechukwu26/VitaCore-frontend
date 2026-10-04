@@ -33,6 +33,10 @@ import { RotaShiftsView } from "@/components/dashboard/rota-shifts-view";
 import { AttendanceLeaveView } from "@/components/dashboard/attendance-leave-view";
 import { MyEodView } from "@/components/dashboard/my-eod-view";
 import { AttendanceRecordsView } from "@/components/dashboard/attendance-records-view";
+import { TimesheetsView } from "@/components/dashboard/timesheet-view";
+import { CalendarView } from "@/components/dashboard/calendar-view";
+import { LeaveRequestsView } from "@/components/dashboard/leave-requests-view";
+import { ShiftSwapsView } from "@/components/dashboard/_components/rota/shift/ShiftSwapsView";
 import { AuditLogView } from "@/components/dashboard/audit-log-view";
 import { TenantSettingsView } from "@/components/dashboard/tenant-settings-view";
 import Users from "@/components/dashboard/user.invite";
@@ -97,6 +101,14 @@ export default function StaffDashboardPage() {
       // Human Resources & Staff Management
       case "staff-directory":
         return <StaffDirectoryView />;
+      case "my-calendar":
+        return <CalendarView mine={true} />;
+      case "facility-calendar":
+        return <CalendarView mine={false} />;
+      case "leave-requests":
+        return <LeaveRequestsView defaultTab="mine" />;
+      case "shift-swaps":
+        return <ShiftSwapsView />;
       case "rota-shifts":
         return <RotaShiftsView />;
       case "attendance-leave":
@@ -109,6 +121,10 @@ export default function StaffDashboardPage() {
         return <MyEodView mine />;
       case "eod":
         return <MyEodView />;
+      case "my-timesheets":
+        return <TimesheetsView mine />;
+      case "timesheets":
+        return <TimesheetsView />;
 
       // Administration & Security
       case "organization":

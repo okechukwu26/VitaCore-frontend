@@ -31,6 +31,7 @@ export function useCreateDepartment(
     mutationKey: departmentMutationKeys.create,
     ...options,
     onSuccess: (data, variables, context) => {
+      toast.success("department created successfully");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }
@@ -62,6 +63,7 @@ export function useUpdateDepartment(
     mutationKey: departmentMutationKeys.update,
     ...options,
     onSuccess: (data, variables, context) => {
+      toast.success("update successfuly");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }

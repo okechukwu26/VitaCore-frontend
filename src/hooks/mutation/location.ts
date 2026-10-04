@@ -33,6 +33,7 @@ export function useCreateLocation(
     mutationKey: locationMutationKeys.create,
     ...options,
     onSuccess: (data, variables, context) => {
+      toast.success("Location created successfully");
       if (options?.onSuccess)
         (options.onSuccess as any)(data, variables, context);
       queryClient.invalidateQueries({ queryKey: locationQueryKeys.all });
@@ -57,6 +58,7 @@ export function useUpdateLocation(
     mutationKey: locationMutationKeys.update,
     ...options,
     onSuccess: (data, variables, context) => {
+      toast.success("location updated");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }
@@ -85,6 +87,7 @@ export function useUpdateLocationStatus(
     mutationKey: locationMutationKeys.deactivate,
     ...options,
     onSuccess: (data, variables, context) => {
+      toast.success("location status updated");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }

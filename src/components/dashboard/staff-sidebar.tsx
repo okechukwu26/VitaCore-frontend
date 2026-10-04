@@ -3,12 +3,17 @@
 import {
   Activity,
   Ambulance,
+  ArrowLeftRight,
   BedDouble,
   Boxes,
   Building2,
+  Calendar,
   CalendarCheck,
+  CalendarDays,
+  CalendarOff,
   ClipboardList,
   CreditCard,
+  FileSpreadsheet,
   FileText,
   FlaskConical,
   HeartPulse,
@@ -58,12 +63,18 @@ export type SidebarTabKey =
   | "insurance-hmo"
   | "payroll"
   | "staff-directory"
+  | "my-calendar"
+  | "facility-calendar"
+  | "leave-requests"
+  | "shift-swaps"
   | "rota-shifts"
   | "attendance-leave"
   | "my-attendance"
   | "attendance"
   | "my-eod"
   | "eod"
+  | "my-timesheets"
+  | "timesheets"
   | "organization"
   | "roles"
   | "users"
@@ -271,6 +282,30 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         requiredPermissions: ["org:staff:read", "staff-profile:read"],
       },
       {
+        key: "my-calendar",
+        label: "My Calendar",
+        icon: Calendar,
+        requiredPermissions: ["attendance:read", "shift:read"],
+      },
+      {
+        key: "facility-calendar",
+        label: "Facility Calendar",
+        icon: CalendarDays,
+        requiredPermissions: ["rota:read", "shift:read"],
+      },
+      {
+        key: "leave-requests",
+        label: "Leave requests",
+        icon: CalendarOff,
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "shift-swaps",
+        label: "Shift swaps",
+        icon: ArrowLeftRight,
+        requiredPermissions: ["shift:read"],
+      },
+      {
         key: "rota-shifts",
         label: "Rota & shift",
         icon: CalendarCheck,
@@ -296,8 +331,20 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
       },
       {
         key: "eod",
-        label: "EOD",
+        label: "EOD reports",
         icon: ClipboardList,
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "my-timesheets",
+        label: "My timesheets",
+        icon: FileSpreadsheet,
+        requiredPermissions: ["attendance:read"],
+      },
+      {
+        key: "timesheets",
+        label: "Staff timesheets",
+        icon: FileSpreadsheet,
         requiredPermissions: ["attendance:read"],
       },
     ],

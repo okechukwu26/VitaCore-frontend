@@ -3,15 +3,9 @@ import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import {
   ActiveStaff,
   RotaApi,
-  ShiftFilterParams,
-  ShiftStatus,
   ShiftTemplate,
   ShiftTemplateFilterParams,
   ShiftTemplatePreset,
-  StaffShift,
-  ShiftAttendance,
-  AttendanceFilterParams,
-  ShiftEodReport,
 } from "@/lib/api/rota";
 
 export const rotaQueryKeys = {
@@ -20,22 +14,16 @@ export const rotaQueryKeys = {
     ["rota", "templates", filter] as const,
   templatePresets: ["rota", "templates", "presets"] as const,
   templateDetail: (id: string) => ["rota", "templates", id] as const,
-  shifts: (filter?: ShiftFilterParams) => ["rota", "shifts", filter] as const,
-  myShifts: (filter?: { startDate?: string; endDate?: string; status?: ShiftStatus }) =>
-    ["rota", "my-shifts", filter] as const,
   staff: (departmentId?: string, locationId?: string) =>
     ["rota", "staff", departmentId, locationId] as const,
-  activeAttendance: ["rota", "attendance", "active"] as const,
-  attendance: (filter?: AttendanceFilterParams) => ["rota", "attendance", filter] as const,
-  eodReports: (filter?: { attendanceId?: string; userId?: string }) =>
-    ["rota", "eod-reports", filter] as const,
-  openShifts: (filter?: Pick<ShiftFilterParams, "departmentId" | "locationId" | "shiftType" | "startDate" | "endDate">) =>
-    ["rota", "open-shifts", filter] as const,
 };
 
 export function useShiftTemplatesQuery(
   filter?: ShiftTemplateFilterParams,
-  options?: Omit<UseQueryOptions<ShiftTemplate[], Error>, "queryKey" | "queryFn">,
+  options?: Omit<
+    UseQueryOptions<ShiftTemplate[], Error>,
+    "queryKey" | "queryFn"
+  >,
 ) {
   return useQuery({
     queryKey: rotaQueryKeys.templates(filter),
@@ -45,7 +33,10 @@ export function useShiftTemplatesQuery(
 }
 
 export function useShiftTemplatePresetsQuery(
-  options?: Omit<UseQueryOptions<ShiftTemplatePreset[], Error>, "queryKey" | "queryFn">,
+  options?: Omit<
+    UseQueryOptions<ShiftTemplatePreset[], Error>,
+    "queryKey" | "queryFn"
+  >,
 ) {
   return useQuery({
     queryKey: rotaQueryKeys.templatePresets,
@@ -54,32 +45,13 @@ export function useShiftTemplatePresetsQuery(
   });
 }
 
-export function useShiftsQuery(
-  filter?: ShiftFilterParams,
-  options?: Omit<UseQueryOptions<StaffShift[], Error>, "queryKey" | "queryFn">,
-) {
-  return useQuery({
-    queryKey: rotaQueryKeys.shifts(filter),
-    queryFn: () => RotaApi.getShifts(filter),
-    ...options,
-  });
-}
-
-export function useMyShiftsQuery(
-  filter?: { startDate?: string; endDate?: string; status?: ShiftStatus },
-  options?: Omit<UseQueryOptions<StaffShift[], Error>, "queryKey" | "queryFn">,
-) {
-  return useQuery({
-    queryKey: rotaQueryKeys.myShifts(filter),
-    queryFn: () => RotaApi.getMyShifts(filter),
-    ...options,
-  });
-}
-
 export function useActiveRotaStaffQuery(
   departmentId?: string,
   locationId?: string,
-  options?: Omit<UseQueryOptions<ActiveStaff[], Error>, "queryKey" | "queryFn">,
+  options?: Omit<
+    UseQueryOptions<ActiveStaff[], Error>,
+    "queryKey" | "queryFn"
+  >,
 ) {
   return useQuery({
     queryKey: rotaQueryKeys.staff(departmentId, locationId),
@@ -88,33 +60,35 @@ export function useActiveRotaStaffQuery(
   });
 }
 
-export function useActiveAttendanceQuery() {
-  return useQuery({
-    queryKey: rotaQueryKeys.activeAttendance,
-    queryFn: RotaApi.getActiveAttendance,
-    refetchInterval: 60_000,
-  });
-}
+// Re-export query hooks from dedicated modules for seamless backward compatibility
+export {
+  useShiftsQuery,
+  useMyShiftsQuery,
+  useOpenShiftsQuery,
+  useShiftDetailQuery,
+  useShiftSwapsQuery,
+  shiftQueryKeys,
+} from "./shift";
 
-export function useAttendancesQuery(filter?: AttendanceFilterParams) {
-  return useQuery<ShiftAttendance[]>({
-    queryKey: rotaQueryKeys.attendance(filter),
-    queryFn: () => RotaApi.listAttendances(filter),
-  });
-}
+export {
+  useActiveAttendanceQuery,
+  useAttendancesQuery,
+  useMyAttendanceQuery,
+  useAttendanceDetailQuery,
+  attendanceQueryKeys,
+} from "./attendance";
 
-export function useEodReportsQuery(filter?: { attendanceId?: string; userId?: string }) {
-  return useQuery<ShiftEodReport[]>({
-    queryKey: rotaQueryKeys.eodReports(filter),
-    queryFn: () => RotaApi.listEodReports(filter),
-  });
-}
+export {
+  useEodReportsQuery,
+  useMyEodReportsQuery,
+  useEodReportDetailQuery,
+  eodQueryKeys,
+} from "./eod";
 
-export function useOpenShiftsQuery(
-  filter?: Pick<ShiftFilterParams, "departmentId" | "locationId" | "shiftType" | "startDate" | "endDate">,
-) {
-  return useQuery<StaffShift[]>({
-    queryKey: rotaQueryKeys.openShifts(filter),
-    queryFn: () => RotaApi.getOpenShifts(filter),
-  });
-}
+export {
+  useTimesheetsQuery,
+  useMyTimesheetsQuery,
+  useCurrentPeriodTimesheetQuery,
+  useTimesheetDetailQuery,
+  timesheetQueryKeys,
+} from "./timesheet";

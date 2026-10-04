@@ -1,7 +1,7 @@
 // components/rota/AutoGenerateRotaModal.tsx
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -20,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Sparkles } from "lucide-react";
 
 export interface AutoGenFormState {
   periodPreset: "1_DAY" | "7_DAYS" | "14_DAYS" | "30_DAYS" | "CUSTOM";
