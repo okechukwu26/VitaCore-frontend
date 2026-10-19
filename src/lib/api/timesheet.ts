@@ -145,4 +145,135 @@ export const TimesheetApi = {
       apiClient.patch(`/timesheets/${id}/review`, payload),
     );
   },
+
+  // Timesheet Container APIs
+  async getContainers(): Promise<TimesheetContainer[]> {
+    return unwrapApiResponse<TimesheetContainer[]>(
+      apiClient.get("/timesheets/containers"),
+    );
+  },
+
+  async getCurrentContainer(): Promise<TimesheetContainer> {
+    return unwrapApiResponse<TimesheetContainer>(
+      apiClient.get("/timesheets/containers/current"),
+    );
+  },
+
+  async getContainerById(id: string): Promise<TimesheetContainer> {
+    return unwrapApiResponse<TimesheetContainer>(
+      apiClient.get(`/timesheets/containers/${id}`),
+    );
+  },
+
+  async calculateContainerTotals(id: string): Promise<TimesheetContainer> {
+    return unwrapApiResponse<TimesheetContainer>(
+      apiClient.post(`/timesheets/containers/${id}/calculate`),
+    );
+  },
+
+  async getContainerEntries(
+    containerId: string,
+    filter?: { membershipId?: string; status?: TimesheetEntryStatus },
+  ): Promise<TimesheetEntry[]> {
+    const q = new URLSearchParams();
+    if (filter?.membershipId) q.set("membershipId", filter.membershipId);
+    if (filter?.status) q.set("status", filter.status);
+    const qs = q.toString() ? `?${q.toString()}` : "";
+    return unwrapApiResponse<TimesheetEntry[]>(
+      apiClient.get(`/timesheets/containers/${containerId}/entries${qs}`),
+    );
+  },
+
+  async createManualEntry(
+    payload: CreateManualEntryPayload,
+  ): Promise<TimesheetEntry> {
+    return unwrapApiResponse<TimesheetEntry>(
+      apiClient.post("/timesheets/entries", payload),
+    );
+  },
+
+  async reviewEntry(
+    id: string,
+    decision: "APPROVE" | "REJECT",
+    notes?: string,
+  ): Promise<TimesheetEntry> {
+    return unwrapApiResponse<TimesheetEntry>(
+      apiClient.patch(`/timesheets/entries/${id}/review`, { decision, notes }),
+    );
+  },
 };
+
+export type TimesheetContainerStatus =
+  | "OPEN"
+  | "SUBMITTED"
+  | "APPROVED"
+  | "LOCKED";
+
+export type TimesheetEntryStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface StaffContainerSummary {
+  membershipId: string;
+  staffName?: string;
+  staffEmail?: string;
+  totalWorkedSeconds: number;
+  totalBreakSeconds: number;
+  totalOvertimeSeconds: number;
+  entryCount: number;
+}
+
+export interface TimesheetContainer {
+  id: string;
+  tenantId: string;
+  title: string;
+  periodType: "WEEKLY" | "BI_WEEKLY" | "MONTHLY" | "CUSTOM";
+  periodStart: string;
+  periodEnd: string;
+  status: TimesheetContainerStatus;
+  totalWorkedSeconds: number;
+  totalBreakSeconds: number;
+  totalOvertimeSeconds: number;
+  entryCount: number;
+  calculatedAt?: string | null;
+  reviewedById?: string | null;
+  reviewedAt?: string | null;
+  reviewNotes?: string | null;
+  staffSummaries?: StaffContainerSummary[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TimesheetEntry {
+  id: string;
+  containerId: string;
+  membershipId: string;
+  userId: string;
+  attendanceId?: string | null;
+  shiftId?: string | null;
+  entryDate: string;
+  startsAt: string;
+  endsAt: string;
+  workedSeconds: number;
+  breakSeconds: number;
+  overtimeSeconds: number;
+  status: TimesheetEntryStatus;
+  isManual: boolean;
+  notes?: string | null;
+  staffName?: string;
+  staffEmail?: string;
+  shiftType?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateManualEntryPayload {
+  membershipId?: string;
+  userId?: string;
+  entryDate: string;
+  startsAt: string;
+  endsAt: string;
+  workedMinutes?: number;
+  breakMinutes?: number;
+  overtimeMinutes?: number;
+  notes: string;
+  shiftId?: string;
+}

@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRolesQuery } from "@/hooks";
+import { useAttendanceSSE } from "@/hooks/useAttendanceSSE";
 
 type AuthGuardProps = {
   children: React.ReactNode;
@@ -129,6 +130,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const displayName = user
     ? `${user.firstName} ${user.lastName}`
     : "Staff Member";
+
+  useAttendanceSSE();
 
   function handleSignOut() {
     clearSession();

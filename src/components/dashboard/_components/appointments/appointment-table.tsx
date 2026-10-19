@@ -204,15 +204,26 @@ export function AppointmentTable({
                     )}
 
                     {apt.status === "IN_PROGRESS" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 px-2 text-[11px] gap-1 text-emerald-600 hover:bg-emerald-500/10 border-emerald-500/30"
-                        onClick={() => onUpdateStatus(apt, "COMPLETED")}
-                      >
-                        <CheckCircle2 className="size-3" />
-                        Complete
-                      </Button>
+                      <>
+                        <Button
+                          size="sm"
+                          className="h-7 px-2.5 text-[11px] gap-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-xs"
+                          onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
+                        >
+                          <Activity className="size-3 animate-pulse" />
+                          Resume
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-[11px] gap-1 text-emerald-600 hover:bg-emerald-500/10 border-emerald-500/30"
+                          onClick={() => onUpdateStatus(apt, "COMPLETED")}
+                        >
+                          <CheckCircle2 className="size-3" />
+                          Complete
+                        </Button>
+                      </>
                     )}
 
                     {apt.status !== "COMPLETED" &&

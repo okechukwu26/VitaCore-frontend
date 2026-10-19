@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Activity,
   Ambulance,
@@ -11,6 +12,7 @@ import {
   CalendarCheck,
   CalendarDays,
   CalendarOff,
+  ChevronDown,
   ClipboardList,
   CreditCard,
   FileSpreadsheet,
@@ -45,6 +47,7 @@ export type SidebarTabKey =
   | "patient-portal"
   | "patient-transfers"
   | "appointments"
+  | "my-appointments"
   | "queue"
   | "consultations"
   | "triage"
@@ -92,12 +95,14 @@ export interface NavItemConfig {
 
 export interface NavCategoryConfig {
   category: string;
+  icon: any;
   items: NavItemConfig[];
 }
 
 const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   {
     category: "Overview",
+    icon: LayoutDashboard,
     items: [
       {
         key: "overview",
@@ -109,6 +114,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Patients",
+    icon: Users,
     items: [
       {
         key: "patients",
@@ -132,15 +138,22 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Front desk",
+    icon: CalendarCheck,
     items: [
       {
         key: "appointments",
-        label: "Appointments",
+        label: "General Appointments",
         icon: CalendarCheck,
         requiredPermissions: ["appointment:read"],
         badge: "4",
         badgeColor:
           "bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-500/30",
+      },
+      {
+        key: "my-appointments",
+        label: "My Appointments",
+        icon: Stethoscope,
+        requiredPermissions: ["appointment:read"],
       },
       {
         key: "queue",
@@ -155,6 +168,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Clinical care",
+    icon: Stethoscope,
     items: [
       {
         key: "consultations",
@@ -190,6 +204,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Diagnostics",
+    icon: FlaskConical,
     items: [
       {
         key: "laboratory",
@@ -219,6 +234,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Pharmacy & supply",
+    icon: Pill,
     items: [
       {
         key: "pharmacy",
@@ -248,6 +264,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Finance",
+    icon: CreditCard,
     items: [
       {
         key: "billing",
@@ -274,6 +291,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Staff & HR",
+    icon: UserCog,
     items: [
       {
         key: "staff-directory",
@@ -351,6 +369,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
   },
   {
     category: "Administration",
+    icon: ShieldCheck,
     items: [
       {
         key: "organization",
@@ -401,8 +420,79 @@ export function StaffSidebar({
   onToggleCollapse,
   className,
 }: StaffSidebarProps) {
-  // No permission filtering yet — every category and item renders as-is.
   const visibleCategories = NAVIGATION_CATEGORIES;
+
+  // Track collapsed state per category
+  const [collapsedCategories, setCollapsedCategories] = useState<
+    Record<string, boolean>
+  >(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem(
+          "vitalcore_sidebar_collapsed_categories",
+        );
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return {};
+  });
+
+  // Ensure active category is never collapsed so user sees active item
+  useEffect(() => {
+    const parentCategory = NAVIGATION_CATEGORIES.find((cat) =>
+      cat.items.some((i) => i.key === activeTab),
+    )?.category;
+
+    if (parentCategory && collapsedCategories[parentCategory]) {
+      setCollapsedCategories((prev) => {
+        const next = { ...prev, [parentCategory]: false };
+        try {
+          localStorage.setItem(
+            "vitalcore_sidebar_collapsed_categories",
+            JSON.stringify(next),
+          );
+        } catch {}
+        return next;
+      });
+    }
+  }, [activeTab]);
+
+  const toggleCategory = (category: string) => {
+    setCollapsedCategories((prev) => {
+      const next = { ...prev, [category]: !prev[category] };
+      try {
+        localStorage.setItem(
+          "vitalcore_sidebar_collapsed_categories",
+          JSON.stringify(next),
+        );
+      } catch {}
+      return next;
+    });
+  };
+
+  const collapseAll = () => {
+    const next: Record<string, boolean> = {};
+    NAVIGATION_CATEGORIES.forEach((cat) => {
+      const hasActive = cat.items.some((i) => i.key === activeTab);
+      if (!hasActive) {
+        next[cat.category] = true;
+      }
+    });
+    setCollapsedCategories(next);
+    try {
+      localStorage.setItem(
+        "vitalcore_sidebar_collapsed_categories",
+        JSON.stringify(next),
+      );
+    } catch {}
+  };
+
+  const expandAll = () => {
+    setCollapsedCategories({});
+    try {
+      localStorage.removeItem("vitalcore_sidebar_collapsed_categories");
+    } catch {}
+  };
 
   return (
     <aside
@@ -438,74 +528,139 @@ export function StaffSidebar({
         </div>
       </div>
 
-      {/* Nav — the only scrollable region, so header/footer stay pinned */}
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-3">
-        {visibleCategories.map((cat) => (
-          <div key={cat.category} className="space-y-1">
-            <p
-              className={cn(
-                "hidden px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground/70",
-                !isCollapsed && "lg:block",
-              )}
+      {/* Quick Collapse / Expand All controls when sidebar is open */}
+      {!isCollapsed && (
+        <div className="hidden lg:flex items-center justify-between px-3 pt-1 pb-2 text-[10px] text-muted-foreground/60 border-b border-border/30 mx-2 mb-1">
+          <span className="font-semibold uppercase tracking-wider text-[9px]">
+            Sections
+          </span>
+          <div className="flex items-center gap-1.5 text-[10px]">
+            <button
+              type="button"
+              onClick={expandAll}
+              className="text-muted-foreground hover:text-primary transition-colors cursor-pointer px-1 py-0.5 rounded hover:bg-muted/40"
+              title="Expand all sections"
             >
-              {cat.category}
-            </p>
+              Expand all
+            </button>
+            <span className="opacity-40">|</span>
+            <button
+              type="button"
+              onClick={collapseAll}
+              className="text-muted-foreground hover:text-primary transition-colors cursor-pointer px-1 py-0.5 rounded hover:bg-muted/40"
+              title="Collapse other sections"
+            >
+              Collapse
+            </button>
+          </div>
+        </div>
+      )}
 
-            <div className="space-y-1">
-              {cat.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.key;
+      {/* Nav — the only scrollable region, so header/footer stay pinned */}
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+        {visibleCategories.map((cat) => {
+          const CategoryIcon = cat.icon;
+          const isCatCollapsed = Boolean(collapsedCategories[cat.category]);
+          const containsActive = cat.items.some((item) => item.key === activeTab);
 
-                return (
-                  <button
-                    key={item.key}
-                    onClick={() => onSelectTab(item.key)}
-                    type="button"
-                    title={item.label}
-                    className={cn(
-                      "group relative flex w-full items-center justify-center gap-3 rounded-xl px-0 py-2.5 text-xs font-semibold transition-all",
-                      !isCollapsed && "lg:justify-start lg:px-3",
-                      isActive
-                        ? "bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                    )}
-                  >
-                    <Icon
+          return (
+            <div key={cat.category} className="space-y-1">
+              {/* Category Header: button when expanded, hidden on mobile/collapsed */}
+              <button
+                type="button"
+                onClick={() => toggleCategory(cat.category)}
+                className={cn(
+                  "group flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition-colors",
+                  containsActive
+                    ? "text-primary/95 bg-primary/5"
+                    : "text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground",
+                  isCollapsed ? "hidden" : "hidden lg:flex",
+                )}
+                title={
+                  isCatCollapsed
+                    ? `Expand ${cat.category}`
+                    : `Collapse ${cat.category}`
+                }
+              >
+                <div className="flex items-center gap-1.5 truncate">
+                  {CategoryIcon && (
+                    <CategoryIcon className="size-3 text-muted-foreground/70 group-hover:text-primary transition-colors" />
+                  )}
+                  <span className="truncate">{cat.category}</span>
+                  <span className="text-[9px] font-medium text-muted-foreground/50 lowercase">
+                    ({cat.items.length})
+                  </span>
+                </div>
+                <ChevronDown
+                  className={cn(
+                    "size-3 text-muted-foreground/60 group-hover:text-foreground transition-transform duration-200",
+                    isCatCollapsed ? "-rotate-90" : "rotate-0",
+                  )}
+                />
+              </button>
+
+              {/* Submenu items list */}
+              <div
+                className={cn(
+                  "space-y-1 transition-all duration-200",
+                  !isCollapsed && isCatCollapsed ? "lg:hidden" : "block",
+                )}
+              >
+                {cat.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.key;
+
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => onSelectTab(item.key)}
+                      type="button"
+                      title={item.label}
                       className={cn(
-                        "size-4 shrink-0 transition-transform group-hover:scale-110",
+                        "group relative flex w-full items-center justify-center gap-3 rounded-xl px-0 py-2.5 text-xs font-semibold transition-all",
+                        !isCollapsed && "lg:justify-start lg:px-3",
                         isActive
-                          ? "text-white"
-                          : "text-muted-foreground group-hover:text-primary",
-                      )}
-                    />
-
-                    <div
-                      className={cn(
-                        "hidden flex-1 items-center justify-between overflow-hidden",
-                        !isCollapsed && "lg:flex",
+                          ? "bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                       )}
                     >
-                      <span className="truncate">{item.label}</span>
-                      {item.badge && !isActive && (
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            "px-1.5 py-0 text-[9px] font-bold",
-                            item.badgeColor,
-                          )}
-                        >
-                          {item.badge}
-                        </Badge>
-                      )}
-                    </div>
+                      <Icon
+                        className={cn(
+                          "size-4 shrink-0 transition-transform group-hover:scale-110",
+                          isActive
+                            ? "text-white"
+                            : "text-muted-foreground group-hover:text-primary",
+                        )}
+                      />
 
-                    <span className="sr-only">{item.label}</span>
-                  </button>
-                );
-              })}
+                      <div
+                        className={cn(
+                          "hidden flex-1 items-center justify-between overflow-hidden",
+                          !isCollapsed && "lg:flex",
+                        )}
+                      >
+                        <span className="truncate">{item.label}</span>
+                        {item.badge && !isActive && (
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "px-1.5 py-0 text-[9px] font-bold",
+                              item.badgeColor,
+                            )}
+                          >
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <span className="sr-only">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       {/* Footer — fixed, hidden on mobile since collapse doesn't apply there */}

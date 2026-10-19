@@ -187,7 +187,9 @@ export function AppointmentDetailsDialog({
               </span>
               <p className="font-semibold text-foreground truncate">
                 {appointment.clinician
-                  ? `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+                  ? appointment.clinician.firstName.toLowerCase().startsWith("dr")
+                    ? `${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+                    : `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
                   : "Unassigned (Walk-in / Pool)"}
               </p>
               {appointment.clinician?.email && (
@@ -305,14 +307,27 @@ export function AppointmentDetailsDialog({
             )}
 
             {appointment.status === "IN_PROGRESS" && onUpdateStatus && (
-              <Button
-                size="sm"
-                className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 font-semibold"
-                onClick={() => onUpdateStatus(appointment, "COMPLETED")}
-              >
-                <CheckCircle2 className="size-3.5" />
-                Complete Visit
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onUpdateStatus(appointment, "IN_PROGRESS");
+                  }}
+                >
+                  <Activity className="size-3.5 animate-pulse" />
+                  Resume Session
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 font-semibold"
+                  onClick={() => onUpdateStatus(appointment, "COMPLETED")}
+                >
+                  <CheckCircle2 className="size-3.5" />
+                  Complete Visit
+                </Button>
+              </>
             )}
           </div>
 

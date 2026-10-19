@@ -9,10 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useState } from "react";
 import type { StaffShift } from "@/lib/api/rota";
-import { ArrowLeftRight, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ArrowRightLeft, Trash2 } from "lucide-react";
 import { AttendanceSection } from "../attendance/AttendanceSection";
 import { getShiftTypeBadge, getStatusBadge } from "./shift-badges";
+import { TransferShiftModal } from "./TransferShiftModal";
 
 interface ShiftDetailModalProps {
   shift: StaffShift | null;
@@ -20,6 +22,7 @@ interface ShiftDetailModalProps {
   onDelete: (shiftId: string) => void;
   isDeleting: boolean;
   onRequestSwap?: (shift: StaffShift) => void;
+  onTransferSuccess?: () => void;
 }
 
 export function ShiftDetailModal({
@@ -28,11 +31,17 @@ export function ShiftDetailModal({
   onDelete,
   isDeleting,
   onRequestSwap,
+  onTransferSuccess,
 }: ShiftDetailModalProps) {
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
+
   const canSwap =
     shift &&
     (shift.status === "SCHEDULED" || shift.status === "CONFIRMED") &&
     Boolean(onRequestSwap);
+
+  const canTransfer =
+    shift && (shift.status === "SCHEDULED" || shift.status === "CONFIRMED");
 
   return (
     <Dialog
@@ -133,6 +142,18 @@ export function ShiftDetailModal({
                     Request Swap
                   </Button>
                 )}
+
+                {canTransfer && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-primary border-primary/30 hover:bg-primary/10 gap-1.5"
+                    onClick={() => setIsTransferOpen(true)}
+                  >
+                    <ArrowRightLeft className="w-3.5 h-3.5" />
+                    Transfer Shift
+                  </Button>
+                )}
               </div>
 
               <Button
@@ -145,6 +166,16 @@ export function ShiftDetailModal({
             </DialogFooter>
           </div>
         )}
+
+        <TransferShiftModal
+          shift={shift}
+          open={isTransferOpen}
+          onOpenChange={setIsTransferOpen}
+          onSuccess={() => {
+            onTransferSuccess?.();
+            onOpenChange(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

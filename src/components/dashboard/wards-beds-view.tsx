@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BedDouble, Building2, DoorClosed, Plus } from "lucide-react";
+import { BedDouble, Building2, DoorClosed, History, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -48,6 +48,8 @@ import { BedsPanel } from "./_components/ward-bed-room/BedsPanel";
 import { CheckInModal } from "./_components/ward-bed-room/modals/CheckInModal";
 import { CheckOutModal } from "./_components/ward-bed-room/modals/CheckOutModal";
 import { TransferModal } from "./_components/ward-bed-room/modals/TransferModal";
+import { BedHistoryModal } from "./_components/ward-bed-room/BedHistoryModal";
+import { BedOccupancyHistoryPanel } from "./_components/ward-bed-room/BedOccupancyHistoryPanel";
 
 export function WardsBedsView() {
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -60,6 +62,13 @@ export function WardsBedsView() {
   const [isCheckOutOpen, setIsCheckOutOpen] = useState(false);
   const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const [historyBed, setHistoryBed] = useState<Bed | null>(null);
+
+  function openBedHistory(bed: Bed) {
+    setHistoryBed(bed);
+    setIsHistoryModalOpen(true);
+  }
 
   const {
     data: wardsData,
@@ -261,6 +270,10 @@ export function WardsBedsView() {
           </TabsTrigger>
           <TabsTrigger value="rooms">Rooms ({rooms.length})</TabsTrigger>
           <TabsTrigger value="beds">Beds ({beds.length})</TabsTrigger>
+          <TabsTrigger value="history" className="gap-1.5 rounded-lg px-4">
+            <History className="size-3.5" />
+            Occupancy History
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="wards" className="mt-4">
@@ -273,6 +286,7 @@ export function WardsBedsView() {
             onTransfer={openTransfer}
             onCheckOut={openCheckOut}
             onSetAvailable={setBedAvailable}
+            onOpenHistory={openBedHistory}
           />
           {wardPages > 1 && (
             <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
@@ -317,7 +331,12 @@ export function WardsBedsView() {
             onTransfer={openTransfer}
             onCheckOut={openCheckOut}
             onSetAvailable={setBedAvailable}
+            onOpenHistory={openBedHistory}
           />
+        </TabsContent>
+
+        <TabsContent value="history" className="mt-4">
+          <BedOccupancyHistoryPanel />
         </TabsContent>
       </Tabs>
 
@@ -365,6 +384,11 @@ export function WardsBedsView() {
         availableBeds={availableBedsList}
         isPending={transferMutation.isPending}
         onSubmit={handleTransferBed}
+      />
+      <BedHistoryModal
+        open={isHistoryModalOpen}
+        onOpenChange={setIsHistoryModalOpen}
+        bed={historyBed}
       />
     </div>
   );

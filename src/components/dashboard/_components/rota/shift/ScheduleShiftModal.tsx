@@ -193,12 +193,23 @@ export function ScheduleShiftModal({
                 <SelectValue placeholder="Select staff member..." />
               </SelectTrigger>
               <SelectContent>
-                {activeStaffList.map((s) => (
-                  <SelectItem key={s.userId} value={s.userId}>
-                    {s.firstName} {s.lastName} ({s.role}{" "}
-                    {s.departmentName ? `• ${s.departmentName}` : ""})
-                  </SelectItem>
-                ))}
+                {activeStaffList.map((s) => {
+                  const isDoctor =
+                    /doctor|physician|surgeon|consultant|specialist/i.test(
+                      `${s.role} ${s.jobTitle || ""} ${s.specialty || ""}`,
+                    );
+                  const fullName = `${s.firstName} ${s.lastName}`.trim();
+                  const displayName =
+                    isDoctor && !fullName.toLowerCase().startsWith("dr")
+                      ? `Dr. ${fullName}`
+                      : fullName;
+                  return (
+                    <SelectItem key={s.userId} value={s.userId}>
+                      {displayName} ({s.role}
+                      {s.departmentName ? ` • ${s.departmentName}` : ""})
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>

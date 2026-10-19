@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -128,20 +138,27 @@ export function ShiftAttendanceView() {
   const [section, setSection] = useState<"clock-in" | "clock-out">("clock-in");
   const [completedAttendance, setCompletedAttendance] =
     useState<ShiftAttendance | null>(null);
+  const [showClockOutModal, setShowClockOutModal] = useState(false);
   const [isEodModalOpen, setIsEodModalOpen] = useState(false);
   const [selectedEodAttendance, setSelectedEodAttendance] =
     useState<ShiftAttendance | null>(null);
 
-  const { data: activeAttendance, isLoading } = useActiveAttendanceQuery();
-  const { data: myShifts = [] } = useMyShiftsQuery({
-    startDate: localDate(),
-    endDate: localDate(),
-  });
-  const { data: todayAttendanceData } = useAttendancesQuery(
-    userId
-      ? { userId, startDate: localDate(), endDate: localDate() }
-      : undefined,
+  const todayStr = useMemo(() => localDate(), []);
+  const myShiftsFilter = useMemo(
+    () => ({ startDate: todayStr, endDate: todayStr }),
+    [todayStr],
   );
+  const todayFilter = useMemo(
+    () =>
+      userId
+        ? { userId, startDate: todayStr, endDate: todayStr }
+        : undefined,
+    [userId, todayStr],
+  );
+
+  const { data: activeAttendance, isLoading } = useActiveAttendanceQuery();
+  const { data: myShifts = [] } = useMyShiftsQuery(myShiftsFilter);
+  const { data: todayAttendanceData } = useAttendancesQuery(todayFilter);
   const todayAttendance = todayAttendanceData?.items || [];
 
   const clockIn = useClockInForShiftMutation();
@@ -224,6 +241,16 @@ export function ShiftAttendanceView() {
 
   async function handleClockIn() {
     if (!targetShift || !shiftWindow?.canClockIn) return;
+
+    if (
+      accidentalClockoutCandidate &&
+      accidentalClockoutCandidate.shiftId === targetShift.id
+    ) {
+      await handleReopenAttendance(accidentalClockoutCandidate.id);
+      setSection("clock-out");
+      return;
+    }
+
     await clockIn.mutateAsync({ shiftId: targetShift.id });
     setSection("clock-out");
   }
@@ -234,6 +261,7 @@ export function ShiftAttendanceView() {
       attendanceId: activeAttendance.id,
     });
     setCompletedAttendance(result);
+    setShowClockOutModal(false);
   }
 
   async function handleBreakToggle() {
@@ -605,7 +633,10 @@ export function ShiftAttendanceView() {
                         ) : shiftWindow.canClockIn ? (
                           <>
                             <LogIn className="mr-2 h-4 w-4" />
-                            Clock in now
+                            {accidentalClockoutCandidate &&
+                            accidentalClockoutCandidate.shiftId === targetShift.id
+                              ? "Resume Shift Session"
+                              : "Clock in now"}
                           </>
                         ) : (
                           <span className="font-mono tabular-nums">
@@ -750,7 +781,7 @@ export function ShiftAttendanceView() {
                         </Button>
 
                         <Button
-                          onClick={handleClockOut}
+                          onClick={() => setShowClockOutModal(true)}
                           disabled={isOnBreak || clockOut.isPending}
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs"
                         >
@@ -947,6 +978,41 @@ export function ShiftAttendanceView() {
           existingReport={selectedEodAttendance.eodReport}
         />
       )}
+
+      {/* Clock Out Confirmation Modal */}
+      <AlertDialog
+        open={showClockOutModal}
+        onOpenChange={setShowClockOutModal}
+      >
+        <AlertDialogContent className="sm:max-w-[440px]">
+          <AlertDialogHeader className="text-center sm:text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <LogOut className="h-6 w-6" />
+            </div>
+            <AlertDialogTitle className="text-lg font-bold">
+              Are you sure you want to clock out?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-muted-foreground mt-1">
+              This will conclude your active duty session for this shift. If you clock out by mistake while your shift is still ongoing, you can clock back in at any time to resume and continue your session.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-4 sm:justify-center gap-2">
+            <AlertDialogCancel disabled={clockOut.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async (e) => {
+                e.preventDefault();
+                await handleClockOut();
+              }}
+              disabled={clockOut.isPending}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+            >
+              {clockOut.isPending ? "Clocking out…" : "Yes, Clock Out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

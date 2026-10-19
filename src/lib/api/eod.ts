@@ -83,7 +83,9 @@ export interface EodReportFilterParams {
 }
 
 export interface CreateEodReportPayload {
-  attendanceId: string;
+  attendanceId?: string | null;
+  shiftId?: string | null;
+  reportDate?: string;
   summary: string;
   dutiesCompleted?: string;
   patientsAttendedCount?: number;
@@ -194,4 +196,19 @@ export const EodApi = {
   async deleteEodReport(id: string): Promise<void> {
     return unwrapApiResponse<void>(apiClient.delete(`/eod/${id}`));
   },
+
+  async checkCanSubmit(date?: string): Promise<CanSubmitEodResponse> {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : "";
+    return unwrapApiResponse<CanSubmitEodResponse>(
+      apiClient.get(`/eod/can-submit${qs}`),
+    );
+  },
 };
+
+export interface CanSubmitEodResponse {
+  canSubmit: boolean;
+  reason?: string;
+  hasActiveSession: boolean;
+  hasPendingShifts: boolean;
+  alreadySubmitted: boolean;
+}

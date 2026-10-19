@@ -48,32 +48,28 @@ export const AppointmentsApi = {
   },
 
   async getAppointments(params?: Record<string, any>): Promise<Appointment[]> {
-    try {
-      const cleanParams: Record<string, any> = {};
-      if (params) {
-        Object.entries(params).forEach(([key, val]) => {
-          if (
-            val !== undefined &&
-            val !== null &&
-            val !== "" &&
-            val !== "ALL"
-          ) {
-            cleanParams[key] = val;
-          }
-        });
-      }
-      const queryString = buildQueryString(cleanParams);
-      const { data } = await apiClient.get(`${PATH}${queryString}`);
-      if (data?.data?.result && Array.isArray(data.data.result)) {
-        return data.data.result;
-      }
-      if (Array.isArray(data?.data)) {
-        return data.data;
-      }
-      return [];
-    } catch {
-      return [];
+    const cleanParams: Record<string, any> = {};
+    if (params) {
+      Object.entries(params).forEach(([key, val]) => {
+        if (
+          val !== undefined &&
+          val !== null &&
+          val !== "" &&
+          val !== "ALL"
+        ) {
+          cleanParams[key] = val;
+        }
+      });
     }
+    const queryString = buildQueryString(cleanParams);
+    const { data } = await apiClient.get(`${PATH}${queryString}`);
+    if (data?.data?.result && Array.isArray(data.data.result)) {
+      return data.data.result;
+    }
+    if (Array.isArray(data?.data)) {
+      return data.data;
+    }
+    return [];
   },
 
   async getQueue(params?: {
@@ -81,14 +77,26 @@ export const AppointmentsApi = {
     departmentId?: string;
     status?: string;
   }): Promise<Appointment[]> {
-    try {
-      const res = await unwrapApiResponse<any>(
-        apiClient.get(`${PATH}/location/queue`, { params }),
-      );
-      return Array.isArray(res) ? res : res?.result || res?.data || [];
-    } catch {
-      return [];
+    const cleanParams: Record<string, any> = {};
+    if (params) {
+      if (params.locationId && params.locationId !== "ALL") cleanParams.locationId = params.locationId;
+      if (params.departmentId && params.departmentId !== "ALL") cleanParams.departmentId = params.departmentId;
+      if (params.status && params.status !== "ALL") cleanParams.status = params.status;
     }
+    const res = await unwrapApiResponse<any>(
+      apiClient.get(`${PATH}/location/queue`, { params: cleanParams }),
+    );
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res?.result)) return res.result;
+    if (Array.isArray(res?.all)) return res.all;
+    if (res?.waiting || res?.triage || res?.inProgress) {
+      return [
+        ...(Array.isArray(res.waiting) ? res.waiting : []),
+        ...(Array.isArray(res.triage) ? res.triage : []),
+        ...(Array.isArray(res.inProgress) ? res.inProgress : []),
+      ];
+    }
+    return [];
   },
 
   async bookAppointment(input: BookAppointmentInput): Promise<Appointment> {

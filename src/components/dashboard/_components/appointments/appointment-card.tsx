@@ -173,14 +173,25 @@ export function AppointmentCard({
             )}
 
             {appointment.status === "IN_PROGRESS" && (
-              <Button
-                size="sm"
-                className="h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1"
-                onClick={() => onUpdateStatus(appointment, "COMPLETED")}
-              >
-                <CheckCircle2 className="size-3" />
-                Complete
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
+                  onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
+                >
+                  <Activity className="size-3 animate-pulse" />
+                  Resume
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 rounded-lg border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 text-xs gap-1"
+                  onClick={() => onUpdateStatus(appointment, "COMPLETED")}
+                >
+                  <CheckCircle2 className="size-3" />
+                  Complete
+                </Button>
+              </>
             )}
 
             {appointment.status !== "COMPLETED" &&

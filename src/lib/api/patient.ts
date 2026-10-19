@@ -282,7 +282,9 @@ export const PatientApi = {
       return {
         id: appointment.id,
         doctor: appointment.clinician
-          ? `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+          ? appointment.clinician.firstName.toLowerCase().startsWith("dr")
+            ? `${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+            : `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
           : "Awaiting clinician assignment",
         specialty: appointment.department?.name || "General consultation",
         date: scheduledAt.toLocaleDateString(undefined, {

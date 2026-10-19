@@ -63,9 +63,7 @@ export function InitiateTransferDialog({
     })
     .filter(
       (item) =>
-        item.partner &&
-        item.partner.id &&
-        item.partner.id !== currentTenantId,
+        item.partner && item.partner.id && item.partner.id !== currentTenantId,
     );
 
   // Connection row that links me to the locked partner
@@ -108,7 +106,13 @@ export function InitiateTransferDialog({
         tenantConnectionId: lockedConnection?.connectionId ?? "",
       }));
     }
-  }, [open, partnerId, partnerName, lockedConnection?.connectionId, currentTenantId]);
+  }, [
+    open,
+    partnerId,
+    partnerName,
+    lockedConnection?.connectionId,
+    currentTenantId,
+  ]);
 
   function reset() {
     setForm({
@@ -170,11 +174,7 @@ export function InitiateTransferDialog({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (
-      !form.patientId ||
-      !form.destinationFacility ||
-      !form.transferReason
-    ) {
+    if (!form.patientId || !form.destinationFacility || !form.transferReason) {
       toast.error(
         "Please select a registered patient, destination, and transfer reason",
       );
@@ -193,7 +193,8 @@ export function InitiateTransferDialog({
     if (
       destinationType === "external" &&
       currentTenant?.name &&
-      form.destinationFacility.trim().toLowerCase() === currentTenant.name.trim().toLowerCase()
+      form.destinationFacility.trim().toLowerCase() ===
+        currentTenant.name.trim().toLowerCase()
     ) {
       toast.error("Cannot transfer a patient to your own facility");
       return;
@@ -271,19 +272,14 @@ export function InitiateTransferDialog({
                   >
                     Connected Network Partner
                   </button>
-                  <button
-                    type="button"
-                    disabled={isPartnerLocked}
-                    onClick={() => switchDestinationType("external")}
-                    className={toggleClass(destinationType === "external")}
-                  >
-                    External Hospital
-                  </button>
                 </div>
               </div>
 
               {isPartnerLocked ? (
-                <Select disabled value={lockedConnection?.connectionId ?? partnerId}>
+                <Select
+                  disabled
+                  value={lockedConnection?.connectionId ?? partnerId}
+                >
                   <SelectTrigger className="rounded-xl h-9 text-xs">
                     <SelectValue placeholder="Select connected hospital" />
                   </SelectTrigger>

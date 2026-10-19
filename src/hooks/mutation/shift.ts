@@ -182,3 +182,28 @@ export function useCancelShiftSwapMutation() {
       toast.error(getApiErrorMessage(error, "Failed to cancel swap request")),
   });
 }
+
+export function useTransferShiftMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      shiftId,
+      targetUserId,
+      transferNotes,
+    }: {
+      shiftId: string;
+      targetUserId: string;
+      transferNotes?: string;
+    }) => ShiftApi.transferShift(shiftId, targetUserId, transferNotes),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: shiftQueryKeys.all });
+      toast.success(
+        `Shift successfully transferred to ${data.staffName || "colleague"}.`,
+      );
+    },
+    onError: (error) => {
+      const message = getApiErrorMessage(error, "Failed to transfer shift");
+      toast.error(message);
+    },
+  });
+}

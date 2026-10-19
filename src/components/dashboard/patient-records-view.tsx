@@ -13,10 +13,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -34,7 +31,10 @@ import { EditPatientDialog } from "./_components/patient/edit-patient-dialog";
 import { DeletePatientDialog } from "./_components/patient/delete-patient-dialog";
 import { ChangePatientStatusDialog } from "./_components/patient/change-patient-status-dialog";
 import type { PatientRecord } from "@/lib/api/patient";
-import { initialNewPatientForm, type NewPatientForm } from "./_components/patient/types";
+import {
+  initialNewPatientForm,
+  type NewPatientForm,
+} from "./_components/patient/types";
 
 export function PatientRecordsView() {
   const hasPermission = useAuthStore((state) => state.hasPermission);
@@ -44,21 +44,29 @@ export function PatientRecordsView() {
     isOwnerOrAdmin || hasPermission("patient:register");
 
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-  const [newPatient, setNewPatient] = useState<NewPatientForm>(initialNewPatientForm);
+  const [newPatient, setNewPatient] = useState<NewPatientForm>(
+    initialNewPatientForm,
+  );
 
   // Selected patient state for modals
-  const [selectedPatientForView, setSelectedPatientForView] = useState<PatientRecord | null>(null);
-  const [selectedPatientForEdit, setSelectedPatientForEdit] = useState<PatientRecord | null>(null);
-  const [selectedPatientForStatus, setSelectedPatientForStatus] = useState<PatientRecord | null>(null);
-  const [selectedPatientForDelete, setSelectedPatientForDelete] = useState<PatientRecord | null>(null);
+  const [selectedPatientForView, setSelectedPatientForView] =
+    useState<PatientRecord | null>(null);
+  const [selectedPatientForEdit, setSelectedPatientForEdit] =
+    useState<PatientRecord | null>(null);
+  const [selectedPatientForStatus, setSelectedPatientForStatus] =
+    useState<PatientRecord | null>(null);
+  const [selectedPatientForDelete, setSelectedPatientForDelete] =
+    useState<PatientRecord | null>(null);
 
   // Paginated query
   const { data, isLoading, query, updateQuery } = useGetPaginatedPatients();
 
   const patients = (data?.data?.result ?? []) as PatientRecord[];
-  const total = data?.data?.total ?? 0;
+  const total = data?.data?.totalInDb ?? 0;
   const calculatedTotalPages = Math.ceil(total / (query.limit || 10)) || 1;
-  const totalPages = data?.data?.totalInDb ? Math.min(data.data.totalInDb, calculatedTotalPages) : calculatedTotalPages;
+  const totalPages = data?.data?.totalInDb
+    ? Math.min(data.data.totalInDb, calculatedTotalPages)
+    : calculatedTotalPages;
 
   const currentStatusFilter = query.status || "ALL";
 
@@ -90,7 +98,8 @@ export function PatientRecordsView() {
             Master Patient Index (MPI)
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Search patient records, view electronic medical history (EMR), and enroll new in-facility patients.
+            Search patient records, view electronic medical history (EMR), and
+            enroll new in-facility patients.
           </p>
         </div>
 
@@ -133,7 +142,10 @@ export function PatientRecordsView() {
                   })
                 }
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs font-semibold">
+                <SelectTrigger
+                  size="lg"
+                  className="h-10 rounded-xl bg-background/60 text-xs font-semibold"
+                >
                   <SelectValue placeholder="All Genders" />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -151,7 +163,15 @@ export function PatientRecordsView() {
             <span className="text-[11px] font-bold text-muted-foreground mr-1 uppercase tracking-wider">
               Status:
             </span>
-            {(["ALL", "ACTIVE", "INACTIVE", "DECEASED", "TRANSFERRED_OUT"] as const).map((st) => (
+            {(
+              [
+                "ALL",
+                "ACTIVE",
+                "INACTIVE",
+                "DECEASED",
+                "TRANSFERRED_OUT",
+              ] as const
+            ).map((st) => (
               <button
                 key={st}
                 onClick={() => handleStatusFilterChange(st)}
@@ -161,7 +181,11 @@ export function PatientRecordsView() {
                     : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                {st === "ALL" ? "All Patients" : st === "TRANSFERRED_OUT" ? "Transferred Out" : st}
+                {st === "ALL"
+                  ? "All Patients"
+                  : st === "TRANSFERRED_OUT"
+                    ? "Transferred Out"
+                    : st}
               </button>
             ))}
           </div>
@@ -182,9 +206,14 @@ export function PatientRecordsView() {
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border/60 pt-4 px-2">
           <p className="text-xs text-muted-foreground">
-            Showing Page <span className="font-semibold text-foreground">{query.page}</span> of{" "}
-            <span className="font-semibold text-foreground">{calculatedTotalPages}</span> ·{" "}
-            <span className="font-semibold text-foreground">{total}</span> total patients
+            Showing Page{" "}
+            <span className="font-semibold text-foreground">{query.page}</span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {calculatedTotalPages}
+            </span>{" "}
+            · <span className="font-semibold text-foreground">{total}</span>{" "}
+            total patients
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -198,30 +227,33 @@ export function PatientRecordsView() {
               Previous
             </Button>
             <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, calculatedTotalPages) }, (_, i) => {
-                let pageNum = i + 1;
-                if (calculatedTotalPages > 5 && query.page > 3) {
-                  pageNum = query.page - 3 + i;
-                  if (pageNum > calculatedTotalPages) {
-                    pageNum = calculatedTotalPages - (4 - i);
+              {Array.from(
+                { length: Math.min(5, calculatedTotalPages) },
+                (_, i) => {
+                  let pageNum = i + 1;
+                  if (calculatedTotalPages > 5 && query.page > 3) {
+                    pageNum = query.page - 3 + i;
+                    if (pageNum > calculatedTotalPages) {
+                      pageNum = calculatedTotalPages - (4 - i);
+                    }
                   }
-                }
-                return (
-                  <Button
-                    key={pageNum}
-                    size="sm"
-                    variant={query.page === pageNum ? "default" : "outline"}
-                    className={`size-8 p-0 text-xs rounded-xl ${
-                      query.page === pageNum
-                        ? "bg-sky-600 text-white font-bold"
-                        : "text-muted-foreground"
-                    }`}
-                    onClick={() => updateQuery({ page: pageNum })}
-                  >
-                    {pageNum}
-                  </Button>
-                );
-              })}
+                  return (
+                    <Button
+                      key={pageNum}
+                      size="sm"
+                      variant={query.page === pageNum ? "default" : "outline"}
+                      className={`size-8 p-0 text-xs rounded-xl ${
+                        query.page === pageNum
+                          ? "bg-sky-600 text-white font-bold"
+                          : "text-muted-foreground"
+                      }`}
+                      onClick={() => updateQuery({ page: pageNum })}
+                    >
+                      {pageNum}
+                    </Button>
+                  );
+                },
+              )}
             </div>
             <Button
               size="sm"

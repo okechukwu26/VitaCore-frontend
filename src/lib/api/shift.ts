@@ -328,4 +328,14 @@ export const ShiftApi = {
       apiClient.post(`/shifts/swaps/${swapId}/cancel`),
     );
   },
+
+  async transferShift(
+    id: string,
+    targetUserId: string,
+    transferNotes?: string,
+  ): Promise<StaffShift> {
+    return unwrapApiResponse<StaffShift>(
+      apiClient.post(`/shifts/${id}/transfer`, { targetUserId, transferNotes }),
+    );
+  },
 };

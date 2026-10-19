@@ -34,6 +34,7 @@ import {
   Inbox,
   Layers,
   MapPin,
+  Plus,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -42,6 +43,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { getShiftTypeBadge } from "./shift-badges";
+import { ShiftSwapModal } from "./ShiftSwapModal";
 
 export function ShiftSwapsView() {
   const currentUserId = useAuthStore((state) => state.user?.id);
@@ -67,6 +69,7 @@ export function ShiftSwapsView() {
   const [rejectModalSwap, setRejectModalSwap] =
     useState<ShiftSwapRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [isNewSwapModalOpen, setIsNewSwapModalOpen] = useState(false);
 
   const { data: allSwaps = [], isLoading, refetch } = useShiftSwapsQuery();
 
@@ -217,6 +220,15 @@ export function ShiftSwapsView() {
             supervisory approvals.
           </p>
         </div>
+
+        <Button
+          size="sm"
+          onClick={() => setIsNewSwapModalOpen(true)}
+          className="gap-1.5 font-semibold shadow-xs"
+        >
+          <Plus className="h-4 w-4" />
+          Request Shift Swap
+        </Button>
       </div>
 
       {/* Tabs Control */}
@@ -563,6 +575,15 @@ export function ShiftSwapsView() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ShiftSwapModal
+        open={isNewSwapModalOpen}
+        onOpenChange={setIsNewSwapModalOpen}
+        onSuccess={() => {
+          refetch();
+          setActiveTab("SENT");
+        }}
+      />
     </div>
   );
 }

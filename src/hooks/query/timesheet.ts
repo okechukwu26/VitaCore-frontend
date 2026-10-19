@@ -95,3 +95,63 @@ export function useTimesheetDetailQuery(
     ...options,
   });
 }
+
+export function useTimesheetContainersQuery(
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/timesheet").TimesheetContainer[], Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["timesheet-containers", "list"] as const,
+    queryFn: () => TimesheetApi.getContainers(),
+    ...options,
+  });
+}
+
+export function useCurrentTimesheetContainerQuery(
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/timesheet").TimesheetContainer, Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["timesheet-containers", "current"] as const,
+    queryFn: () => TimesheetApi.getCurrentContainer(),
+    ...options,
+  });
+}
+
+export function useTimesheetContainerDetailQuery(
+  id: string,
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/timesheet").TimesheetContainer, Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["timesheet-containers", "detail", id] as const,
+    queryFn: () => TimesheetApi.getContainerById(id),
+    enabled: Boolean(id),
+    ...options,
+  });
+}
+
+export function useTimesheetContainerEntriesQuery(
+  containerId?: string | null,
+  filter?: {
+    membershipId?: string;
+    status?: import("@/lib/api/timesheet").TimesheetEntryStatus;
+  },
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/timesheet").TimesheetEntry[], Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["timesheet-containers", "entries", containerId, filter] as const,
+    queryFn: () => TimesheetApi.getContainerEntries(containerId!, filter),
+    enabled: Boolean(containerId),
+    ...options,
+  });
+}

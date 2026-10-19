@@ -57,3 +57,17 @@ export function useEodReportDetailQuery(
     ...options,
   });
 }
+
+export function useCanSubmitEodQuery(
+  date?: string,
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/eod").CanSubmitEodResponse, Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["eod", "can-submit", date] as const,
+    queryFn: () => EodApi.checkCanSubmit(date),
+    ...options,
+  });
+}

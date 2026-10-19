@@ -177,6 +177,8 @@ export function EodReportCard({
     !!r.reviewedAt ||
     breaks.length > 0;
 
+  console.log(r.reviewStatus);
+
   return (
     <article className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs transition-all hover:border-border">
       <div className="space-y-3 p-3 sm:p-4">
@@ -248,7 +250,7 @@ export function EodReportCard({
               </Button>
             )}
 
-            {showAuthor && (
+            {showAuthor && r.reviewStatus !== "APPROVED" && (
               <Button
                 variant="default"
                 size="sm"

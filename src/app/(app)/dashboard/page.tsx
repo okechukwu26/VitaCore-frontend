@@ -16,6 +16,7 @@ import { LocationsDepartmentsView } from "@/components/dashboard/location";
 import { PatientPortalView } from "@/components/dashboard/patient-portal-view";
 import { PatientTransfersView } from "@/components/dashboard/patient-transfers-view";
 import { AppointmentsView } from "@/components/dashboard/appointments-view";
+import { MyAppointmentsView } from "@/components/dashboard/my-appointments-view";
 import { QueueManagementView } from "@/components/dashboard/queue-management-view";
 import { AdmissionsView } from "@/components/dashboard/admissions-view";
 import { WardsBedsView } from "@/components/dashboard/wards-beds-view";
@@ -43,7 +44,28 @@ import Users from "@/components/dashboard/user.invite";
 
 export default function StaffDashboardPage() {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState<SidebarTabKey>("overview");
+  const [activeTab, setActiveTab] = useState<SidebarTabKey>(() => {
+    if (typeof window === "undefined") return "overview";
+    try {
+      const activeSession = localStorage.getItem("vitalcore_active_consultation_session");
+      if (activeSession) {
+        const parsed = JSON.parse(activeSession);
+        if (parsed?.appointmentId) {
+          return "my-appointments";
+        }
+      }
+      const savedTab = localStorage.getItem("vitalcore_active_tab") as SidebarTabKey;
+      if (savedTab) return savedTab;
+    } catch {}
+    return "overview";
+  });
+
+  const handleSelectTab = (tab: SidebarTabKey) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("vitalcore_active_tab", tab);
+    }
+  };
 
   function renderActiveView() {
     switch (activeTab) {
@@ -56,6 +78,8 @@ export default function StaffDashboardPage() {
         return <PatientTransfersView />;
       case "appointments":
         return <AppointmentsView />;
+      case "my-appointments":
+        return <MyAppointmentsView />;
       case "queue":
         return <QueueManagementView />;
       case "consultations":
@@ -149,7 +173,7 @@ export default function StaffDashboardPage() {
     <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden">
       <StaffSidebar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         isCollapsed={isCollapsed}
         onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
         className="h-full overflow-y-auto"

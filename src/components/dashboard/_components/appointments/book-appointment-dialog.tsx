@@ -38,6 +38,85 @@ import { useBookAppointmentMutation } from "@/hooks/mutation/appointments";
 import { useStaffProfilesQuery } from "@/hooks/query/operations";
 import type { BookAppointmentInput } from "@/interface/appointment";
 
+export function getStaffClinicalRoleInfo(staff: any): {
+  isClinician: boolean;
+  isDoctor: boolean;
+  displayName: string;
+  displayRole: string;
+} {
+  const roles: Array<{ code?: string | null; name?: string | null }> =
+    staff?.membership?.roles?.map((r: any) => r?.role).filter(Boolean) || [];
+
+  const roleCodes = roles.map((r) => (r.code || "").toUpperCase());
+  const roleNames = roles.map((r) => r.name || "");
+  const jobTitle = (staff?.jobTitle || "").trim();
+  const specialty = (staff?.specialty || "").trim();
+  const licenseNumber = (staff?.licenseNumber || "").trim();
+
+  const combinedMeta = `${jobTitle} ${specialty} ${roleCodes.join(" ")} ${roleNames.join(" ")}`.toLowerCase();
+
+  const isDoctor =
+    roleCodes.includes("DOCTOR") ||
+    /doctor|physician|surgeon|consultant|specialist|pediatrician|cardiologist|gynecologist|obstetrician|oncologist|orthopedic|neurologist|psychiatrist|dermatologist|pathologist|gp\b|general\s*practitioner|resident\b/i.test(
+      combinedMeta,
+    );
+
+  const isClinician =
+    isDoctor ||
+    roleCodes.includes("NURSE") ||
+    roleCodes.includes("WARD_NURSE") ||
+    roleCodes.includes("THEATRE_NURSE") ||
+    roleCodes.includes("PHARMACIST") ||
+    roleCodes.includes("LAB_TECH") ||
+    roleCodes.includes("RADIOLOGIST") ||
+    Boolean(licenseNumber) ||
+    /nurse|matron|midwife|clinical|practitioner|therapist|physiotherapist/i.test(
+      combinedMeta,
+    );
+
+  let displayRole = "Clinical Staff";
+  if (isDoctor) {
+    if (jobTitle && /doctor|physician|surgeon|consultant|specialist|pediatrician|cardiologist|gynecologist|oncologist|neurologist/i.test(jobTitle)) {
+      displayRole = jobTitle;
+    } else if (specialty) {
+      displayRole = `Doctor • ${specialty}`;
+    } else {
+      displayRole = "Attending Doctor";
+    }
+  } else {
+    const clinicalRoleObj = roles.find((r) =>
+      /nurse|matron|midwife|clinical|practitioner|therapist|pharmacist|radiologist/i.test(r.name || ""),
+    );
+    if (jobTitle && !/admin|receptionist|billing|cashier|manager/i.test(jobTitle)) {
+      displayRole = jobTitle;
+    } else if (clinicalRoleObj?.name) {
+      displayRole = clinicalRoleObj.name;
+    } else if (specialty) {
+      displayRole = specialty;
+    } else {
+      displayRole = "Nurse / Clinician";
+    }
+  }
+
+  const user = staff?.membership?.user;
+  const rawName = user
+    ? `${user.firstName} ${user.lastName}`.trim()
+    : (staff?.jobTitle || staff?.employeeNo || "Staff Member");
+
+  const displayName = isDoctor
+    ? (rawName.toLowerCase().startsWith("dr.") || rawName.toLowerCase().startsWith("dr ")
+        ? rawName
+        : `Dr. ${rawName}`)
+    : rawName;
+
+  return {
+    isClinician,
+    isDoctor,
+    displayName,
+    displayRole,
+  };
+}
+
 interface BookAppointmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -70,26 +149,31 @@ export function BookAppointmentDialog({
   } = useGetDepartmentByLocationId(locationId, {
     enabled: Boolean(locationId),
   });
-  const { data: staffProfiles = [], isLoading: loadingStaffProfiles } =
+  const { data: staffProfilesData, isLoading: loadingStaffProfiles } =
     useStaffProfilesQuery();
+  const staffProfiles = staffProfilesData?.data?.result ?? [];
 
-  const locationStaff = staffProfiles.filter(
-    (staff) =>
-      Boolean(staff.userId) &&
-      staff.isActive !== false &&
-      (!locationId || !staff.primaryLocationId || staff.primaryLocationId === locationId) &&
-      (!departmentId || !staff.departmentId || staff.departmentId === departmentId),
-  );
-  const doctorOrSpecialist = locationStaff.filter((staff) =>
-    /doctor|physician|specialist|consultant|clinician/i.test(
-      `${staff.jobTitle ?? ""} ${staff.role ?? ""} ${staff.specialization ?? ""}`,
-    ),
-  );
-  // Some tenants do not yet label clinician job titles consistently. In that
-  // case, still surface active assigned staff rather than blocking booking.
-  const availableClinicians = doctorOrSpecialist.length
-    ? doctorOrSpecialist
-    : locationStaff;
+  const locationStaff = staffProfiles.filter((staff) => {
+    const userId = staff.membership?.user?.id;
+    if (!userId) return false;
+    if (staff.isActive === false) return false;
+    const matchesLoc =
+      !locationId ||
+      staff.locationId === locationId ||
+      staff.membership?.primaryLocation?.id === locationId;
+    const matchesDept =
+      !departmentId ||
+      staff.departmentId === departmentId ||
+      staff.membership?.primaryDepartment?.id === departmentId;
+    return matchesLoc && matchesDept;
+  });
+
+  // Filter strictly to clinical staff (Doctors, Specialists, Nurse Practitioners).
+  // Non-clinical roles (Superadmin, Admin, Receptionist, Billing) are never shown unless they are also qualified clinicians.
+  const availableClinicians = locationStaff.filter((staff) => {
+    const { isClinician } = getStaffClinicalRoleInfo(staff);
+    return isClinician;
+  });
 
   // Mutation
   const bookMutation = useBookAppointmentMutation({
@@ -302,9 +386,9 @@ export function BookAppointmentDialog({
                       !locationId
                         ? "Select a facility location first"
                         : loadingStaffProfiles
-                          ? "Loading doctors and specialists..."
+                          ? "Loading clinicians..."
                           : availableClinicians.length === 0
-                            ? "No active doctor or specialist is assigned here"
+                            ? "No licensed clinicians assigned to this facility"
                             : "Choose the clinician who will attend"
                     }
                   />
@@ -312,22 +396,30 @@ export function BookAppointmentDialog({
                 <SelectContent className="max-h-60 rounded-xl">
                   {availableClinicians.length === 0 ? (
                     <div className="p-3 text-center text-xs text-muted-foreground">
-                      No eligible clinicians found for this selection
+                      No registered clinicians (Doctor, Specialist, or Nurse Practitioner) found for this facility/department.
                     </div>
                   ) : (
-                    availableClinicians.map((staff) => (
-                      <SelectItem key={staff.userId} value={staff.userId!}>
-                        <div className="flex flex-col py-0.5 text-left">
-                          <span className="font-semibold text-foreground text-xs">
-                            Dr. {staff.fullName}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {staff.specialization || staff.jobTitle || "Clinical staff"}
-                            {staff.department ? ` • ${staff.department}` : ""}
-                          </span>
-                        </div>
-                      </SelectItem>
-                    ))
+                    availableClinicians.map((staff) => {
+                      const uId = staff.membership?.user?.id ?? staff.id;
+                      const { displayName, displayRole } = getStaffClinicalRoleInfo(staff);
+                      const deptName =
+                        staff.department?.name ||
+                        staff.membership?.primaryDepartment?.name ||
+                        "";
+                      return (
+                        <SelectItem key={uId} value={uId}>
+                          <div className="flex flex-col py-0.5 text-left">
+                            <span className="font-semibold text-foreground text-xs">
+                              {displayName}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {displayRole}
+                              {deptName ? ` • ${deptName}` : ""}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      );
+                    })
                   )}
                 </SelectContent>
               </Select>

@@ -17,6 +17,7 @@ interface WardsPanelProps {
   onTransfer: (bed: Bed) => void;
   onCheckOut: (bed: Bed) => void;
   onSetAvailable: (bed: Bed) => void;
+  onOpenHistory?: (bed: Bed) => void;
 }
 
 export function WardsPanel({
@@ -28,6 +29,7 @@ export function WardsPanel({
   onTransfer,
   onCheckOut,
   onSetAvailable,
+  onOpenHistory,
 }: WardsPanelProps) {
   const [selectedWard, setSelectedWard] = useState<Ward | null>(null);
 
@@ -92,6 +94,7 @@ export function WardsPanel({
                   onTransfer={onTransfer}
                   onCheckOut={onCheckOut}
                   onSetAvailable={onSetAvailable}
+                  onOpenHistory={onOpenHistory}
                 />
               ))}
           </div>
@@ -117,6 +120,7 @@ export function WardsPanel({
                   onTransfer={onTransfer}
                   onCheckOut={onCheckOut}
                   onSetAvailable={onSetAvailable}
+                  onOpenHistory={onOpenHistory}
                 />
               ))}
             </div>

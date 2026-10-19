@@ -41,10 +41,20 @@ export interface PortalUserQuery {
   search?: string;
   status?: string;
 }
+export interface staffQuery {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  locationId: string;
+  departmentId: string;
+}
 const portalUserQueryKeys = {
   all: ["portal-users"] as const,
   paginated: (query: PortalUserQuery) =>
     ["portal-users", "paginated", query] as const,
+  staffPagination: (query: staffQuery) =>
+    ["staff", "paginated", query] as const,
 };
 type PortalUserQueryOptions = Omit<
   UseQueryOptions<PaginatedDataRes<PatientPortalAccount>, Error>,
@@ -207,18 +217,56 @@ export function usePayrollSummaryQuery(
 // Staff
 export function useStaffProfilesQuery(
   options?: Omit<
-    UseQueryOptions<StaffProfile[], Error>,
+    UseQueryOptions<PaginatedDataRes<StaffProfile>, Error>,
     "queryKey" | "queryFn"
   >,
 ) {
-  return useQuery({
-    queryKey: ["staff-profiles"],
-    queryFn: StaffApi.getStaffProfiles,
-    staleTime: 60 * 1000,
-    ...options,
+  const [query, setQuery] = useState<staffQuery>({
+    page: 1,
+    limit: 10,
+    search: "",
+    locationId: "",
+    departmentId: "",
   });
-}
+  const queryResult = useQuery<PaginatedDataRes<StaffProfile>, Error>({
+    ...options,
 
+    queryKey: portalUserQueryKeys.staffPagination(query),
+
+    queryFn: () => StaffApi.getStaffProfiles(query),
+  });
+  return {
+    ...queryResult,
+
+    query,
+
+    setQuery,
+
+    updateQuery: (updates: Partial<staffQuery>) => {
+      setQuery((previous) => ({
+        ...previous,
+        ...updates,
+      }));
+    },
+
+    resetQuery: () => {
+      setQuery({
+        page: 1,
+        limit: 10,
+        locationId: "",
+        search: "",
+        departmentId: "",
+      });
+    },
+  };
+
+  // return useQuery({
+  //   queryKey: ["staff-profiles"],
+  //   queryFn: StaffApi.getStaffProfiles,
+  //   staleTime: 60 * 1000,
+  //   ...options,
+  // });
+}
 
 // Attendance
 export function useTodayAttendanceQuery(

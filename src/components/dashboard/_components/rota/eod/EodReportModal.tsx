@@ -19,13 +19,16 @@ import {
   useUpdateEodReportMutation,
 } from "@/hooks/mutation/eod";
 import { useActiveRotaStaffQuery } from "@/hooks/query/rota";
+import { useCanSubmitEodQuery } from "@/hooks/query/eod";
 import type { ShiftEodReport } from "@/lib/api/eod";
 import {
   AlertTriangle,
   FileCheck2,
-  FileText
+  FileText,
+  ShieldAlert,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface EodReportModalProps {
   open: boolean;
@@ -67,6 +70,15 @@ export function EodReportModal({
   const createMutation = useCreateEodReportMutation();
   const updateMutation = useUpdateEodReportMutation();
 
+  const { data: canSubmitCheck, isLoading: isCheckingEligibility } =
+    useCanSubmitEodQuery(
+      attendanceDate ? attendanceDate.slice(0, 10) : undefined,
+      { enabled: open && !isEditing },
+    );
+
+  const cannotSubmit =
+    !isEditing && Boolean(canSubmitCheck && !canSubmitCheck.canSubmit);
+
   useEffect(() => {
     if (existingReport) {
       setForm({
@@ -98,7 +110,10 @@ export function EodReportModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.summary.trim()) return;
+    if (!form.summary.trim()) {
+      toast.error("Please provide a summary of shift activities before submitting.");
+      return;
+    }
 
     try {
       if (isEditing && existingReport) {
@@ -117,16 +132,15 @@ export function EodReportModal({
             handoverToUserId: form.handoverToUserId || undefined,
           },
         });
-      } else if (attendanceId) {
+      } else {
         await createMutation.mutateAsync({
-          attendanceId,
+          attendanceId: attendanceId || null,
+          reportDate: attendanceDate ? attendanceDate.slice(0, 10) : undefined,
           summary: form.summary.trim(),
           dutiesCompleted: form.dutiesCompleted || undefined,
-          patientsAttendedCount:
-            Number(form.patientsAttendedCount) || 0,
+          patientsAttendedCount: Number(form.patientsAttendedCount) || 0,
           patientHighlights: form.patientHighlights || undefined,
-          equipmentOrSupplyIssues:
-            form.equipmentOrSupplyIssues || undefined,
+          equipmentOrSupplyIssues: form.equipmentOrSupplyIssues || undefined,
           pendingTasks: form.pendingTasks || undefined,
           handoverNotes: form.handoverNotes || undefined,
           handoverToUserId: form.handoverToUserId || undefined,
@@ -197,6 +211,22 @@ export function EodReportModal({
               )}
             </DialogDescription>
           </DialogHeader>
+
+          {/* Eligibility Guard Alert Banner */}
+          {cannotSubmit && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs text-rose-900 dark:text-rose-200">
+              <div className="flex items-start gap-2.5">
+                <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold">Cannot Submit End of Day Report</p>
+                  <p className="opacity-95">{canSubmitCheck?.reason}</p>
+                  <p className="text-[11px] opacity-80 pt-0.5">
+                    End of Day handovers can only be submitted once per day, after clocking out and completing all scheduled duties.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Supervisor Feedback Banner if changes requested */}
           {existingReport?.supervisorFeedback && (
@@ -282,11 +312,23 @@ export function EodReportModal({
                     className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     <option value="">-- Select Incoming Colleague --</option>
-                    {staffList.map((s) => (
-                      <option key={s.userId} value={s.userId}>
-                        {s.firstName} {s.lastName} ({s.role || "Staff"})
-                      </option>
-                    ))}
+                    {staffList.map((s) => {
+                      const isDoctor =
+                        /doctor|physician|surgeon|consultant|specialist/i.test(
+                          `${s.role} ${s.jobTitle || ""} ${s.specialty || ""}`,
+                        );
+                      const fullName = `${s.firstName} ${s.lastName}`.trim();
+                      const displayName =
+                        isDoctor && !fullName.toLowerCase().startsWith("dr")
+                          ? `Dr. ${fullName}`
+                          : fullName;
+                      return (
+                        <option key={s.userId} value={s.userId}>
+                          {displayName} ({s.role || "Clinical Staff"}
+                          {s.departmentName ? ` • ${s.departmentName}` : ""})
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               </div>
@@ -362,7 +404,12 @@ export function EodReportModal({
             <Button
               type="submit"
               size="sm"
-              disabled={isPending || !form.summary.trim()}
+              disabled={
+                isPending ||
+                !form.summary.trim() ||
+                cannotSubmit ||
+                isCheckingEligibility
+              }
               className="font-semibold gap-1.5"
             >
               <FileCheck2 className="h-4 w-4" />
@@ -370,7 +417,9 @@ export function EodReportModal({
                 ? "Saving report…"
                 : isEditing
                   ? "Update Handover Report"
-                  : "Submit EOD Handover"}
+                  : cannotSubmit
+                    ? "Submission Locked"
+                    : "Submit EOD Handover"}
             </Button>
           </DialogFooter>
         </form>

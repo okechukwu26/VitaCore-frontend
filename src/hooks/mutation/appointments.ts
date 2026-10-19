@@ -88,6 +88,31 @@ export function useUpdateAppointmentStatusMutation(
   });
 }
 
+export function useUpdateAppointmentStatusActionMutation(
+  options?: UseMutationOptions<Appointment, Error, { id: string; status: string }>
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      AppointmentsApi.updateStatus(id, status),
+    ...options,
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success("Appointment status updated");
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Failed to update appointment status"));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+
 export function useRescheduleAppointmentMutation(
   id: string,
   options?: UseMutationOptions<Appointment, Error, { scheduledAt: string; durationMinutes?: number }>

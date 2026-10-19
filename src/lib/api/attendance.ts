@@ -201,8 +201,7 @@ export const AttendanceApi = {
         }
       | string,
   ): Promise<ShiftAttendance> {
-    const payload =
-      typeof input === "string" ? { staffId: input } : input;
+    const payload = typeof input === "string" ? { staffId: input } : input;
     return unwrapApiResponse<ShiftAttendance>(
       apiClient.post("/attendance/clock-in", payload),
     );
@@ -304,4 +303,29 @@ export const AttendanceApi = {
       apiClient.patch(`/attendance/leave/${id}/status`, { status }),
     );
   },
+
+  async getSessionEvents(attendanceId: string): Promise<AttendanceEvent[]> {
+    return unwrapApiResponse<AttendanceEvent[]>(
+      apiClient.get(`/attendance/${attendanceId}/events`),
+    );
+  },
 };
+
+export type AttendanceEventType =
+  | "CLOCK_IN"
+  | "BREAK_START"
+  | "BREAK_END"
+  | "CLOCK_OUT"
+  | "AUTO_CLOCK_OUT"
+  | "ADJUSTMENT";
+
+export interface AttendanceEvent {
+  id: string;
+  attendanceId: string;
+  eventType: AttendanceEventType;
+  timestamp: string;
+  payload?: any;
+  notes?: string | null;
+  createdByUserId?: string | null;
+  createdAt: string;
+}

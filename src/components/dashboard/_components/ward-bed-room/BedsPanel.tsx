@@ -26,6 +26,7 @@ interface BedsPanelProps {
   onTransfer: (bed: Bed) => void;
   onCheckOut: (bed: Bed) => void;
   onSetAvailable: (bed: Bed) => void;
+  onOpenHistory?: (bed: Bed) => void;
 }
 
 export function BedsPanel({
@@ -39,6 +40,7 @@ export function BedsPanel({
   onTransfer,
   onCheckOut,
   onSetAvailable,
+  onOpenHistory,
 }: BedsPanelProps) {
   const [page, setPage] = useState(1);
   const pageSize = 15;
@@ -105,6 +107,7 @@ export function BedsPanel({
               onTransfer={onTransfer}
               onCheckOut={onCheckOut}
               onSetAvailable={onSetAvailable}
+              onOpenHistory={onOpenHistory}
             />
           ))
         )}

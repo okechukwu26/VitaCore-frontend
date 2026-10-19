@@ -29,15 +29,20 @@ import {
 } from "@/components/ui/select";
 import { useGetPaginatedAppointments } from "@/hooks/query/appointments";
 import { useGetAllLocations } from "@/hooks/query/location";
-import { useUpdateAppointmentStatusMutation } from "@/hooks/mutation/appointments";
+import { useUpdateAppointmentStatusActionMutation } from "@/hooks/mutation/appointments";
+import { getApiErrorMessage } from "@/lib/api/client";
 import { AppPagination } from "./_components/AppPagination";
 import { BookAppointmentDialog } from "./_components/appointments/book-appointment-dialog";
 import { AppointmentDetailsDialog } from "./_components/appointments/appointment-details-dialog";
 import { RescheduleAppointmentDialog } from "./_components/appointments/reschedule-appointment-dialog";
 import { CancelAppointmentDialog } from "./_components/appointments/cancel-appointment-dialog";
+import { ConsultationSessionModal } from "./_components/appointments/consultation-session-modal";
+import { useStartEncounterMutation } from "@/hooks/mutation/encounters";
 import { AppointmentTable } from "./_components/appointments/appointment-table";
 import { AppointmentCard } from "./_components/appointments/appointment-card";
 import type { Appointment, AppointmentStatus } from "@/interface/appointment";
+
+const ACTIVE_CONSULTATION_STORAGE_KEY = "vitalcore_active_consultation_session";
 
 export function AppointmentsView() {
   // Modals
@@ -45,14 +50,42 @@ export function AppointmentsView() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [isConsultationOpen, setIsConsultationOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      const raw = localStorage.getItem(ACTIVE_CONSULTATION_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed?.appointmentId);
+      }
+    } catch {}
+    return false;
+  });
+  const [consultationApt, setConsultationApt] = useState<Appointment | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem(ACTIVE_CONSULTATION_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.appointment && parsed.appointment.status !== "COMPLETED") {
+          return parsed.appointment;
+        }
+      }
+    } catch {}
+    return null;
+  });
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
+
+  const startEncounterMutation = useStartEncounterMutation();
 
   // Paginated Appointments Hook
   const {
     data,
     isLoading,
     isFetching,
+    isError,
+    error,
     query,
     updateQuery,
     refetch,
@@ -67,9 +100,7 @@ export function AppointmentsView() {
   const totalPages = data?.data?.totalPages ?? calculatedTotalPages;
 
   // Mutation for quick status change
-  const updateStatusMutation = useUpdateAppointmentStatusMutation(
-    selectedAppointment?.id ?? ""
-  );
+  const updateStatusAction = useUpdateAppointmentStatusActionMutation();
 
   function handleViewDetails(apt: Appointment) {
     setSelectedAppointment(apt);
@@ -87,14 +118,67 @@ export function AppointmentsView() {
   }
 
   function handleUpdateStatus(apt: Appointment, status: AppointmentStatus) {
-    setSelectedAppointment(apt);
-    updateStatusMutation.mutate(status, {
-      onSuccess: () => {
-        if (isDetailsOpen && selectedAppointment?.id === apt.id) {
-          setSelectedAppointment({ ...apt, status });
+    if (status === "IN_PROGRESS") {
+      if (apt.status === "IN_PROGRESS") {
+        if (typeof window !== "undefined") {
+          localStorage.setItem(
+            ACTIVE_CONSULTATION_STORAGE_KEY,
+            JSON.stringify({
+              appointmentId: apt.id,
+              patientId: apt.patientId,
+              appointment: apt,
+              resumedAt: Date.now(),
+            })
+          );
         }
-      },
-    });
+        setConsultationApt(apt);
+        setIsConsultationOpen(true);
+        return;
+      }
+
+      startEncounterMutation.mutate(
+        {
+          appointmentId: apt.id,
+          patientId: apt.patientId,
+          locationId: apt.locationId,
+          departmentId: apt.departmentId || undefined,
+          clinicianId: apt.clinicianId || undefined,
+          type: "OUTPATIENT",
+          chiefComplaint: apt.reason || undefined,
+        },
+        {
+          onSuccess: () => {
+            const updatedApt = { ...apt, status: "IN_PROGRESS" as AppointmentStatus };
+            if (typeof window !== "undefined") {
+              localStorage.setItem(
+                ACTIVE_CONSULTATION_STORAGE_KEY,
+                JSON.stringify({
+                  appointmentId: apt.id,
+                  patientId: apt.patientId,
+                  appointment: updatedApt,
+                  startedAt: Date.now(),
+                })
+              );
+            }
+            setConsultationApt(updatedApt);
+            setIsConsultationOpen(true);
+            refetch();
+          },
+        }
+      );
+      return;
+    }
+
+    updateStatusAction.mutate(
+      { id: apt.id, status },
+      {
+        onSuccess: () => {
+          if (isDetailsOpen && selectedAppointment?.id === apt.id) {
+            setSelectedAppointment({ ...apt, status });
+          }
+        },
+      }
+    );
   }
 
   const currentStatusFilter = query.status || "ALL";
@@ -316,6 +400,31 @@ export function AppointmentsView() {
         </CardContent>
       </Card>
 
+      {/* Error State Banner */}
+      {isError && (
+        <Card className="border-destructive/40 bg-destructive/10 p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="size-5 text-destructive shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold text-sm text-destructive">
+                Failed to load appointments
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {getApiErrorMessage(error, "Unable to load appointments schedule. Please try refreshing.")}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              className="ml-auto text-xs h-8 border-destructive/30 hover:bg-destructive/20"
+            >
+              Retry
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Main Content Area: Responsive Table (Desktop) / Cards (Mobile) */}
       <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs overflow-hidden">
         {/* Desktop / Tablet Table View */}
@@ -425,6 +534,26 @@ export function AppointmentsView() {
         onOpenChange={setIsCancelOpen}
         appointment={selectedAppointment}
         onSuccess={() => refetch()}
+      />
+
+      <ConsultationSessionModal
+        isOpen={isConsultationOpen}
+        onClose={() => {
+          setIsConsultationOpen(false);
+          setConsultationApt(null);
+          if (typeof window !== "undefined") {
+            localStorage.removeItem(ACTIVE_CONSULTATION_STORAGE_KEY);
+          }
+        }}
+        appointment={consultationApt}
+        onSessionEnded={() => {
+          if (typeof window !== "undefined") {
+            localStorage.removeItem(ACTIVE_CONSULTATION_STORAGE_KEY);
+          }
+          setIsConsultationOpen(false);
+          setConsultationApt(null);
+          refetch();
+        }}
       />
     </div>
   );

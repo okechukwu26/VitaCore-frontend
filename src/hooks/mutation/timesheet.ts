@@ -52,3 +52,60 @@ export function useReviewTimesheetMutation() {
       toast.error(getApiErrorMessage(error, "Failed to review timesheet")),
   });
 }
+
+export function useCalculateContainerTotalsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (containerId: string) =>
+      TimesheetApi.calculateContainerTotals(containerId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["timesheet-containers"] });
+      toast.success("Period timesheet totals recalculated successfully.");
+    },
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, "Failed to calculate container totals"),
+      ),
+  });
+}
+
+export function useCreateManualTimesheetEntryMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: import("@/lib/api/timesheet").CreateManualEntryPayload) =>
+      TimesheetApi.createManualEntry(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["timesheet-containers"] });
+      toast.success(
+        "Manual timesheet entry recorded. Pending supervisor approval.",
+      );
+    },
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, "Failed to record manual timesheet entry"),
+      ),
+  });
+}
+
+export function useReviewTimesheetEntryMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      entryId,
+      decision,
+      notes,
+    }: {
+      entryId: string;
+      decision: "APPROVE" | "REJECT";
+      notes?: string;
+    }) => TimesheetApi.reviewEntry(entryId, decision, notes),
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["timesheet-containers"] });
+      toast.success(`Timesheet entry ${vars.decision.toLowerCase()}d.`);
+    },
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, "Failed to review timesheet entry"),
+      ),
+  });
+}

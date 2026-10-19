@@ -1,4 +1,4 @@
-import { ArrowRightLeft, LogOut, UserCheck, CheckCircle2 } from "lucide-react";
+import { ArrowRightLeft, LogOut, UserCheck, CheckCircle2, History } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,6 +10,7 @@ interface BedCardProps {
   onTransfer: (bed: Bed) => void;
   onCheckOut: (bed: Bed) => void;
   onSetAvailable: (bed: Bed) => void;
+  onOpenHistory?: (bed: Bed) => void;
 }
 
 export function BedCard({
@@ -18,6 +19,7 @@ export function BedCard({
   onTransfer,
   onCheckOut,
   onSetAvailable,
+  onOpenHistory,
 }: BedCardProps) {
   const isAvailable = bed.status === "AVAILABLE";
   const isOccupied = bed.status === "OCCUPIED";
@@ -48,20 +50,34 @@ export function BedCard({
             </p>
           </div>
 
-          <Badge
-            variant="outline"
-            className={`text-[9px] px-1.5 font-bold uppercase ${
-              isAvailable
-                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
-                : isOccupied
-                  ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
-                  : isMaintenance
-                    ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
-                    : "bg-purple-500/10 text-purple-600 border-purple-500/30"
-            }`}
-          >
-            {bed.status}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            {onOpenHistory && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="size-6 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                onClick={() => onOpenHistory(bed)}
+                title="View bed stay history"
+              >
+                <History className="size-3.5" />
+              </Button>
+            )}
+
+            <Badge
+              variant="outline"
+              className={`text-[9px] px-1.5 font-bold uppercase ${
+                isAvailable
+                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                  : isOccupied
+                    ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
+                    : isMaintenance
+                      ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                      : "bg-purple-500/10 text-purple-600 border-purple-500/30"
+              }`}
+            >
+              {bed.status}
+            </Badge>
+          </div>
         </div>
 
         <div className="rounded-lg bg-muted/40 p-2.5 text-xs min-h-[52px] flex flex-col justify-center">

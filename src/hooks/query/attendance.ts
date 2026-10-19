@@ -26,7 +26,6 @@ export function useActiveAttendanceQuery(
   return useQuery({
     queryKey: attendanceQueryKeys.active,
     queryFn: AttendanceApi.getActiveAttendance,
-    refetchInterval: 4_000,
     ...options,
   });
 }
@@ -41,7 +40,6 @@ export function useAttendancesQuery(
   return useQuery({
     queryKey: attendanceQueryKeys.list(filter),
     queryFn: () => AttendanceApi.listAttendances(filter),
-    refetchInterval: 8_000,
     ...options,
   });
 }
@@ -56,7 +54,6 @@ export function useMyAttendanceQuery(
   return useQuery({
     queryKey: attendanceQueryKeys.myAttendance(filter),
     queryFn: () => AttendanceApi.getMyAttendance(filter),
-    refetchInterval: 4_000,
     ...options,
   });
 }
@@ -72,6 +69,21 @@ export function useAttendanceDetailQuery(
     queryKey: attendanceQueryKeys.detail(id),
     queryFn: () => AttendanceApi.getAttendanceById(id),
     enabled: Boolean(id),
+    ...options,
+  });
+}
+
+export function useAttendanceSessionEventsQuery(
+  attendanceId?: string | null,
+  options?: Omit<
+    UseQueryOptions<import("@/lib/api/attendance").AttendanceEvent[], Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["attendance", "events", attendanceId] as const,
+    queryFn: () => AttendanceApi.getSessionEvents(attendanceId!),
+    enabled: Boolean(attendanceId),
     ...options,
   });
 }

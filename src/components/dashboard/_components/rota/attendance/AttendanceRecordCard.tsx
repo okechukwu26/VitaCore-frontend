@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { EodReportModal } from "../eod/EodReportModal";
+import { AttendanceEventTimeline } from "./AttendanceEventTimeline";
 import {
   calculateAttendanceLiveMetrics,
   diffMs,
@@ -519,6 +520,8 @@ export function AttendanceRecordCard({
                   onEdit={() => setIsEodModalOpen(true)}
                 />
               )}
+
+              <AttendanceEventTimeline attendanceId={r.id} />
 
               {r.notes && <Field title="Notes" value={r.notes} />}
             </div>
