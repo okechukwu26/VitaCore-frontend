@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AlertTriangle, Building2, Loader2, Mail, MapPin } from "lucide-react";
 
-import { detectUserLocation, UserLocation } from "@/lib/geo";
 import { signupSchema, type SignupFormValues } from "@/lib/validations/auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
@@ -23,31 +21,32 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useGetPlanByCurrency } from "@/hooks/query";
+import { useLocationQuery } from "@/hooks/query/loc";
 import {
   useLoginUserMutation,
   useSignupTenantMutation,
 } from "@/hooks/mutation";
 
 type SignupPhase =
-  | "detecting-location" // geo lookup in flight
+  | "detecting-location" // geo lookup in flight (skipped when cached)
   | "checking-plan" // location known, plan query in flight
-  | "unsupported" // location known, no plan for that currency (or geo failed)
-  | "ready"; // plan exists for this currency — form usable
+  | "unsupported" // no plan for that currency, or geo failed
+  | "ready"; // plan exists for this currency, form usable
 
 export function SignupForm() {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
 
-  const [phase, setPhase] = useState<SignupPhase>("detecting-location");
-  const [location, setLocation] = useState<UserLocation | null>(null);
+  // Cached for 24h, so returning visitors skip the lookup entirely.
+  const { data: location, isLoading: isLoadingLocation } = useLocationQuery();
 
-  const {
-    data: plan,
-    isPending: isPlanPending,
-    isFetched: isPlanFetched,
-  } = useGetPlanByCurrency(location?.currency ?? "", {
-    enabled: Boolean(location?.currency),
-  });
+  const currency =
+    location?.isSupported && location.currency ? location.currency : "";
+
+  const { data: plan, isFetched: isPlanFetched } = useGetPlanByCurrency(
+    currency,
+    { enabled: Boolean(currency) },
+  );
 
   const signupMutation = useSignupTenantMutation();
   const loginMutation = useLoginUserMutation();
@@ -63,48 +62,23 @@ export function SignupForm() {
     },
   });
 
-  // Step 1: detect location on mount.
-  useEffect(() => {
-    let cancelled = false;
+  // Derived from the queries, so there is no phase state or sync effect to
+  // get out of step with the data.
+  let phase: SignupPhase;
+  if (isLoadingLocation) {
+    phase = "detecting-location";
+  } else if (!currency) {
+    phase = "unsupported"; // geo failed, or country has no supported currency
+  } else if (!isPlanFetched) {
+    phase = "checking-plan";
+  } else {
+    phase = plan ? "ready" : "unsupported";
+  }
 
-    async function checkBrowserLocation() {
-      try {
-        const loc = await detectUserLocation();
-        if (cancelled) return;
-
-        if (!loc.isSupported || !loc.currency) {
-          setLocation(loc);
-          setPhase("unsupported");
-          return;
-        }
-
-        setLocation(loc);
-        setPhase("checking-plan");
-      } catch {
-        if (cancelled) return;
-        setLocation(null);
-        setPhase("unsupported");
-      }
-    }
-
-    checkBrowserLocation();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Step 2: once location is known, wait for the currency-scoped plan
-  // query to settle, then decide if registration is actually possible.
-  useEffect(() => {
-    if (phase !== "checking-plan") return;
-    if (isPlanPending || !isPlanFetched) return;
-
-    setPhase(plan ? "ready" : "unsupported");
-  }, [phase, plan, isPlanPending, isPlanFetched]);
-
-  const fieldsDisabled =
-    phase !== "ready" || signupMutation.isPending || loginMutation.isPending;
   const isSubmitting = signupMutation.isPending || loginMutation.isPending;
+  const isChecking =
+    phase === "detecting-location" || phase === "checking-plan";
+  const fieldsDisabled = phase !== "ready" || isSubmitting;
 
   async function onSubmit(values: SignupFormValues) {
     if (phase !== "ready" || !location) {
@@ -143,14 +117,15 @@ export function SignupForm() {
     );
   }
 
-  const regionBadge = useMemo(() => {
-    if (!location) return "Detecting your region…";
-    return `${location.countryName}${
-      location.currency
-        ? ` (${location.currencySymbol} ${location.currency})`
-        : " (No pricing)"
-    }`;
-  }, [location]);
+  const regionBadge = isLoadingLocation
+    ? "Detecting your region…"
+    : !location
+      ? "Unknown Region"
+      : `${location.countryName}${
+          location.currency
+            ? ` (${location.currencySymbol} ${location.currency})`
+            : " (No pricing)"
+        }`;
 
   const submitLabel = () => {
     if (isSubmitting) return "Creating workspace...";
@@ -177,8 +152,11 @@ export function SignupForm() {
         </CardDescription>
 
         <div className="mt-3 flex items-center justify-center text-xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs">
-            {phase === "detecting-location" || phase === "checking-plan" ? (
+          <div
+            className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs"
+            aria-live="polite"
+          >
+            {isChecking ? (
               <Loader2 className="size-3.5 animate-spin text-primary" />
             ) : (
               <MapPin className="size-3.5 text-primary" />
@@ -320,9 +298,9 @@ export function SignupForm() {
             className="w-full h-10 rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md hover:shadow-lg mt-2 gap-2"
             disabled={fieldsDisabled}
           >
-            {(phase === "detecting-location" ||
-              phase === "checking-plan" ||
-              isSubmitting) && <Loader2 className="size-4 animate-spin" />}
+            {(isChecking || isSubmitting) && (
+              <Loader2 className="size-4 animate-spin" />
+            )}
             {submitLabel()}
           </Button>
         </form>

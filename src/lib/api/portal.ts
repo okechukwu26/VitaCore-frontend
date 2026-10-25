@@ -17,36 +17,8 @@ export interface PatientPortalUser {
 
 export const PortalApi = {
   async getPortalUsers(): Promise<PatientPortalUser[]> {
-    try {
-      const res = await unwrapApiResponse<any>(
-        apiClient.get("/patient-accounts"),
-      );
-      return Array.isArray(res) ? res : res.data || [];
-    } catch {
-      return [
-        {
-          id: "PA-01",
-          patientId: "pat-1",
-          patientName: "Emeka Adeleke",
-          mrn: "MRN-2026-0842",
-          email: "emeka.adeleke@gmail.com",
-          phone: "+234 803 112 3344",
-          portalAccessStatus: "ACTIVE",
-          lastLogin: new Date(Date.now() - 3600000).toISOString(),
-          emailVerified: true,
-        },
-        {
-          id: "PA-02",
-          patientId: "pat-2",
-          patientName: "Chiamaka Eze",
-          mrn: "MRN-2026-0845",
-          email: "chiamaka.eze@yahoo.com",
-          phone: "+234 802 445 6677",
-          portalAccessStatus: "INVITED",
-          emailVerified: false,
-        },
-      ];
-    }
+    const res = await unwrapApiResponse<any>(apiClient.get("/patient-accounts"));
+    return Array.isArray(res) ? res : res.data || [];
   },
   async getPaginatedPortalUsers(
     query: PortalUserQuery,

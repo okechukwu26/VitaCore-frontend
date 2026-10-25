@@ -63,32 +63,9 @@ export function DoctorDashboardView() {
     plan: "",
   });
 
-  const pendingDiagnosticReviews = [
-    {
-      id: "diag-1",
-      patient: "Emeka Adeleke",
-      test: "Full Blood Count (FBC)",
-      flag: "High WBC (14.8 x 10^9/L)",
-      ordered: "1 hour ago",
-      status: "Ready for Review",
-    },
-    {
-      id: "diag-2",
-      patient: "Ibrahim Musa",
-      test: "Fasting Blood Glucose",
-      flag: "162 mg/dL",
-      ordered: "2 hours ago",
-      status: "Ready for Review",
-    },
-    {
-      id: "diag-3",
-      patient: "Folake Bakare",
-      test: "Chest X-Ray (AP/Lateral)",
-      flag: "No acute cardiopulmonary pathology",
-      ordered: "Yesterday",
-      status: "Report Signed",
-    },
-  ];
+  const pendingDiagnosticReviews: Array<{
+    id: string; patient: string; test: string; flag: string; ordered: string; status: string;
+  }> = [];
 
   function handleStartEncounter(patient: (typeof waitingQueue)[0]) {
     setActiveConsultation(patient);

@@ -351,7 +351,7 @@ export function BloodBankView() {
                     setCrossmatchForm({
                       ...crossmatchForm,
                       patientName: val,
-                      mrn: pat?.medicalRecordNo || "MRN-2026",
+                      mrn: pat?.medicalRecordNo ?? "",
                     });
                   }}
                 >

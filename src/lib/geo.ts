@@ -153,46 +153,19 @@ export async function detectUserLocation(): Promise<UserLocation> {
         };
       }
 
-      // Check timezone prefix
-      if (timezone.startsWith("Africa/")) {
-        return {
-          countryCode: "NG",
-          countryName: "Nigeria",
-          currency: "NGN",
-          currencySymbol: "₦",
-          isSupported: true,
-        };
-      }
-      if (timezone.startsWith("America/")) {
-        return {
-          countryCode: "US",
-          countryName: "United States",
-          currency: "USD",
-          currencySymbol: "$",
-          isSupported: true,
-        };
-      }
-      if (timezone.startsWith("Europe/")) {
-        return {
-          countryCode: "GB",
-          countryName: "United Kingdom",
-          currency: "GBP",
-          currencySymbol: "£",
-          isSupported: true,
-        };
-      }
     }
   } catch {
-    // Fallback to default
+    // Location detection is optional; do not infer a country or price.
   }
 
-  // Default fallback: Nigeria
+  // A pricing region could not be verified. Never present a default country
+  // or price as if it belonged to the visitor.
   return {
-    countryCode: "NG",
-    countryName: "Nigeria",
-    currency: "NGN",
-    currencySymbol: "₦",
-    isSupported: true,
+    countryCode: "UNKNOWN",
+    countryName: "Unknown Region",
+    currency: null,
+    currencySymbol: "",
+    isSupported: false,
   };
 }
 

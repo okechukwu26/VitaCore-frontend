@@ -53,17 +53,12 @@ export function ReceptionistDashboardView() {
   const collectPaymentMutation = useCollectPaymentMutation();
   const dispatchPatientMutation = useDispatchPatientMutation();
 
-  const [checkInList, setCheckInList] = useState([
-    { id: "ci-1", name: "Chinedu Okeke", mrn: "MRN-2026-0912", type: "General Consultation", apptTime: "09:30 AM", status: "WAITING_TRIAGE" },
-    { id: "ci-2", name: "Fatima Danjuma", mrn: "MRN-2026-0915", type: "Pediatric Follow-up", apptTime: "10:00 AM", status: "WAITING_TRIAGE" },
-    { id: "ci-3", name: "David Adeleke", mrn: "MRN-2026-0920", type: "Cardiology Review", apptTime: "10:15 AM", status: "WAITING_TRIAGE" },
-  ]);
-
-  const doctorsOnDuty = [
-    { name: "Dr. Amaka Okafor", room: "Room 04 (General Medicine)", queue: "4 Patients Waiting", status: "IN_CONSULTATION" },
-    { name: "Dr. Chidi Bello", room: "Room 02 (Pediatrics)", queue: "2 Patients Waiting", status: "AVAILABLE" },
-    { name: "Dr. Ngozi Eze", room: "Room 01 (Obstetrics)", queue: "3 Patients Waiting", status: "IN_CONSULTATION" },
-  ];
+  const [checkInList, setCheckInList] = useState<Array<{
+    id: string; name: string; mrn: string; type: string; apptTime: string; status: string;
+  }>>([]);
+  const doctorsOnDuty: Array<{
+    name: string; room: string; queue: string; status: string;
+  }> = [];
 
   const [selectedDocs, setSelectedDocs] = useState<Record<string, string>>({});
 
@@ -120,13 +115,13 @@ export function ReceptionistDashboardView() {
         </div>
       </div>
 
-      {/* 4 Front Desk Metrics */}
+      {/* Front-desk metrics are unavailable until a tenant-scoped analytics endpoint is provided. */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Patients Checked In Today", value: "28 Arrived", sub: "3 currently awaiting queue", icon: UserCheck, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400" },
-          { title: "New Patient Registrations", value: "6 Intake", sub: "Registered this shift", icon: UserPlus, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400" },
-          { title: "Today's POS & Cash Collections", value: `${currencySymbol}485,000`, sub: "18 Invoices cleared", icon: CreditCard, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400" },
-          { title: "Doctors on Duty", value: "3 Clinicians", sub: "All rooms active", icon: Stethoscope, color: "from-amber-500/20 to-orange-500/10 text-amber-600 dark:text-amber-400" },
+          { title: "Patients Checked In Today", value: "Unavailable", sub: "Live check-in metrics are not connected", icon: UserCheck, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400" },
+          { title: "New Patient Registrations", value: "Unavailable", sub: "Live registration metrics are not connected", icon: UserPlus, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400" },
+          { title: "Today's POS & Cash Collections", value: "Unavailable", sub: "Live collection metrics are not connected", icon: CreditCard, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400" },
+          { title: "Doctors on Duty", value: "Unavailable", sub: "Live clinician availability is not connected", icon: Stethoscope, color: "from-amber-500/20 to-orange-500/10 text-amber-600 dark:text-amber-400" },
         ].map((m) => {
           const Icon = m.icon;
           return (
@@ -191,7 +186,7 @@ export function ReceptionistDashboardView() {
                 <div className="flex items-center gap-2">
                   <div className="w-48">
                     <Select
-                      value={selectedDocs[p.id] || "Room 04 (Dr. Okafor)"}
+                      value={selectedDocs[p.id]}
                       onValueChange={(val) =>
                         setSelectedDocs((prev) => ({ ...prev, [p.id]: val }))
                       }
@@ -200,9 +195,7 @@ export function ReceptionistDashboardView() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="rounded-xl">
-                        <SelectItem value="Room 04 (Dr. Okafor)">Dr. Okafor (Room 04)</SelectItem>
-                        <SelectItem value="Room 02 (Dr. Bello)">Dr. Bello (Room 02)</SelectItem>
-                        <SelectItem value="Room 01 (Dr. Eze)">Dr. Eze (Room 01)</SelectItem>
+                        <SelectItem value="unavailable" disabled>No clinicians are available</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -210,11 +203,10 @@ export function ReceptionistDashboardView() {
                   <Button
                     size="sm"
                     className="h-8 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-xs shadow-xs"
+                    disabled={!selectedDocs[p.id]}
                     onClick={() => {
-                      handleDispatch(
-                        p.id,
-                        selectedDocs[p.id] || "Room 04 (Dr. Okafor)"
-                      );
+                      const doctorRoom = selectedDocs[p.id];
+                      if (doctorRoom) handleDispatch(p.id, doctorRoom);
                     }}
                   >
                     <span>Dispatch</span>

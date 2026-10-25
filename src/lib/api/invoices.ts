@@ -91,10 +91,16 @@ export const InvoicesApi = {
   },
 
   async recordPayment(input: RecordPaymentInput): Promise<any> {
-    return unwrapApiResponse<any>(apiClient.post(`/invoices/${input.invoiceId}/payment`, input));
+    return unwrapApiResponse<any>(
+      apiClient.post(`/invoices/${input.invoiceId}/record-payment`, {
+        amount: input.amount,
+      }),
+    );
   },
 
   async voidInvoice(id: string, reason?: string): Promise<Invoice> {
-    return unwrapApiResponse<Invoice>(apiClient.patch(`/invoices/${id}/void`, { voidReason: reason }));
+    return unwrapApiResponse<Invoice>(
+      apiClient.post(`/invoices/${id}/void`, { reason }),
+    );
   },
 };

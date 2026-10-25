@@ -15,10 +15,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Appointment, AppointmentStatus } from "@/interface/appointment";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface AppointmentTableProps {
   appointments: Appointment[];
   isLoading: boolean;
+  currentUserId?: string | null;
   onViewDetails: (appointment: Appointment) => void;
   onReschedule: (appointment: Appointment) => void;
   onCancel: (appointment: Appointment) => void;
@@ -28,11 +30,15 @@ interface AppointmentTableProps {
 export function AppointmentTable({
   appointments,
   isLoading,
+  currentUserId,
   onViewDetails,
   onReschedule,
   onCancel,
   onUpdateStatus,
 }: AppointmentTableProps) {
+  const { user } = useAuthStore();
+  const effectiveUserId = currentUserId ?? user?.id;
+
   const getStatusBadge = (status: AppointmentStatus) => {
     switch (status) {
       case "CONFIRMED":
@@ -91,9 +97,10 @@ export function AppointmentTable({
         </thead>
         <tbody className="divide-y divide-border/40">
           {appointments.map((apt) => {
-            const patientName = `${apt.patient?.firstName ?? ""} ${
-              apt.patient?.lastName ?? ""
-            }`.trim() || "Unknown Patient";
+            const patientName =
+              `${apt.patient?.firstName ?? ""} ${
+                apt.patient?.lastName ?? ""
+              }`.trim() || "Unknown Patient";
 
             const scheduledDate = new Date(apt.scheduledAt);
             const formattedDate = scheduledDate.toLocaleDateString(undefined, {
@@ -105,6 +112,15 @@ export function AppointmentTable({
               hour: "2-digit",
               minute: "2-digit",
             });
+
+            const isAssignedClinician = Boolean(
+              effectiveUserId &&
+                (apt.clinicianId === effectiveUserId ||
+                  apt.clinician?.id === effectiveUserId)
+            );
+            const clinicianName = apt.clinician
+              ? `${apt.clinician.firstName} ${apt.clinician.lastName}`
+              : "Assigned Clinician";
 
             return (
               <tr
@@ -179,11 +195,12 @@ export function AppointmentTable({
                       View
                     </Button>
 
+                    {/* Front Desk Check In */}
                     {apt.status === "CONFIRMED" && (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 px-2 text-[11px] gap-1 text-teal-600 hover:bg-teal-500/10 border-teal-500/30"
+                        className="h-7 px-2 text-[11px] gap-1 text-teal-600 hover:bg-teal-500/10 border-teal-500/30 font-medium"
                         onClick={() => onUpdateStatus(apt, "CHECKED_IN")}
                       >
                         <UserCheck className="size-3" />
@@ -191,41 +208,69 @@ export function AppointmentTable({
                       </Button>
                     )}
 
+                    {/* Start Session - Only assigned doctor or nurse */}
                     {apt.status === "CHECKED_IN" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 px-2 text-[11px] gap-1 text-amber-600 hover:bg-amber-500/10 border-amber-500/30"
-                        onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
-                      >
-                        <Activity className="size-3" />
-                        Start
-                      </Button>
-                    )}
-
-                    {apt.status === "IN_PROGRESS" && (
-                      <>
-                        <Button
-                          size="sm"
-                          className="h-7 px-2.5 text-[11px] gap-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-xs"
-                          onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
-                        >
-                          <Activity className="size-3 animate-pulse" />
-                          Resume
-                        </Button>
-
+                      isAssignedClinician ? (
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-[11px] gap-1 text-emerald-600 hover:bg-emerald-500/10 border-emerald-500/30"
-                          onClick={() => onUpdateStatus(apt, "COMPLETED")}
+                          className="h-7 px-2 text-[11px] gap-1 text-amber-600 hover:bg-amber-500/10 border-amber-500/30 font-semibold"
+                          onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
                         >
-                          <CheckCircle2 className="size-3" />
-                          Complete
+                          <Activity className="size-3" />
+                          Start
                         </Button>
-                      </>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled
+                          className="h-7 px-2 text-[11px] gap-1 opacity-50 cursor-not-allowed border-dashed"
+                          title={`Only the assigned clinician (${clinicianName}) can start this session`}
+                        >
+                          <Activity className="size-3" />
+                          Start
+                        </Button>
+                      )
                     )}
 
+                    {/* In Progress Session - Resume or Complete only by assigned doctor or nurse */}
+                    {apt.status === "IN_PROGRESS" && (
+                      isAssignedClinician ? (
+                        <>
+                          <Button
+                            size="sm"
+                            className="h-7 px-2.5 text-[11px] gap-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-xs"
+                            onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
+                            title="Resume Consultation Session"
+                          >
+                            <Activity className="size-3 animate-pulse" />
+                            Resume
+                          </Button>
+
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 px-2 text-[11px] gap-1 text-emerald-600 hover:bg-emerald-500/10 border-emerald-500/30 font-semibold"
+                            onClick={() => onUpdateStatus(apt, "COMPLETED")}
+                            title="Complete Consultation Session"
+                          >
+                            <CheckCircle2 className="size-3" />
+                            Complete
+                          </Button>
+                        </>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] text-amber-700 dark:text-amber-300 border-amber-500/30 bg-amber-500/10 font-medium"
+                          title={`Session in progress with ${clinicianName}. Only the assigned clinician can resume or complete.`}
+                        >
+                          In Session ({apt.clinician?.firstName || "Clinician"})
+                        </Badge>
+                      )
+                    )}
+
+                    {/* Front Desk Reschedule & Cancel */}
                     {apt.status !== "COMPLETED" &&
                       apt.status !== "CANCELLED" && (
                         <>

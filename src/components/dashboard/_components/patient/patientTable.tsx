@@ -1,6 +1,7 @@
 // _components/patient/patient-table.tsx
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
   Droplet,
@@ -41,6 +42,7 @@ import {
   statusBadgeVariant,
 } from "./util";
 import { PatientCardList } from "./patient-card";
+import { ImageSwiperDialog } from "@/components/ui/imageSwipperDialog";
 
 interface PatientTableProps {
   patients: PatientRecord[];
@@ -59,6 +61,8 @@ export function PatientTable({
   onChangeStatus,
   onDelete,
 }: PatientTableProps) {
+  const [viewingPhoto, setViewingPhoto] = useState<PatientRecord | null>(null);
+
   return (
     <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl overflow-hidden shadow-xs">
       <CardHeader className="pb-3">
@@ -114,9 +118,27 @@ export function PatientTable({
                           className={`flex items-center gap-3 ${isTransferredOut(patient) ? "" : "cursor-pointer"}`}
                           onClick={isTransferredOut(patient) ? undefined : () => onView?.(patient)}
                         >
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-[11px] font-bold text-white shadow-xs">
-                            {getInitials(patient)}
-                          </div>
+                          {patient.patientImage ? (
+                            <button
+                              type="button"
+                              className="size-9 shrink-0 overflow-hidden rounded-xl shadow-xs ring-offset-background transition hover:ring-2 hover:ring-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setViewingPhoto(patient);
+                              }}
+                              aria-label={`View ${getFullName(patient)}'s photo`}
+                            >
+                              <img
+                                src={patient.patientImage}
+                                alt={`${getFullName(patient)} profile`}
+                                className="size-full object-cover"
+                              />
+                            </button>
+                          ) : (
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-[11px] font-bold text-white shadow-xs">
+                              {getInitials(patient)}
+                            </div>
+                          )}
                           <div>
                             <p className="font-semibold text-foreground group-hover:text-sky-600 transition-colors">
                               {getFullName(patient)}
@@ -248,6 +270,20 @@ export function PatientTable({
           </>
         )}
       </CardContent>
+      {viewingPhoto?.patientImage && (
+        <ImageSwiperDialog
+          open
+          onOpenChange={(open) => !open && setViewingPhoto(null)}
+          images={[
+            {
+              id: viewingPhoto.id,
+              url: viewingPhoto.patientImage,
+              alt: `${getFullName(viewingPhoto)} profile`,
+            },
+          ]}
+          title={`${getFullName(viewingPhoto)} — Patient Photo`}
+        />
+      )}
     </Card>
   );
 }

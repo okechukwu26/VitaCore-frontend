@@ -6,6 +6,7 @@ import {
   ManualAdjustAttendancePayload,
 } from "@/lib/api/attendance";
 import { attendanceQueryKeys } from "@/hooks/query/attendance";
+import { eodQueryKeys } from "@/hooks/query/eod";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 export function useClockInForShiftMutation() {
@@ -14,6 +15,7 @@ export function useClockInForShiftMutation() {
     mutationFn: AttendanceApi.clockIn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: eodQueryKeys.all });
       toast.success("You are clocked in for duty.");
     },
     onError: (error) =>
@@ -27,6 +29,7 @@ export function useClockOutOfShiftMutation() {
     mutationFn: AttendanceApi.clockOut,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: eodQueryKeys.all });
       toast.success("Clocked out. Complete your end-of-day handover.");
     },
     onError: (error) =>
@@ -107,6 +110,7 @@ export function useReopenAttendanceMutation() {
       AttendanceApi.reopenAttendance(attendanceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: eodQueryKeys.all });
       toast.success("Attendance session reopened. Shift resumed.");
     },
     onError: (error) =>

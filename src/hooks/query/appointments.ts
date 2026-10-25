@@ -12,13 +12,15 @@ import type { PaginatedDataRes } from "@/interface/http";
 
 export const appointmentQueryKeys = {
   all: ["appointments"] as const,
-  list: (params?: Record<string, any>) => ["appointments", "list", params] as const,
+  list: (params?: Record<string, any>) =>
+    ["appointments", "list", params] as const,
   paginated: (query: AppointmentQuery) =>
     ["appointments", "paginated", query] as const,
   queue: (params?: Record<string, any>) =>
     ["appointments", "queue", params] as const,
   detail: (id: string) => ["appointments", "detail", id] as const,
-  changeRequests: (id: string) => ["appointments", "change-requests", id] as const,
+  changeRequests: (id: string) =>
+    ["appointments", "change-requests", id] as const,
 };
 
 export type AppointmentPaginatedQueryOptions = Omit<
@@ -68,11 +70,14 @@ export function useGetPaginatedAppointments(
   };
 }
 
-export function useAppointmentChangeRequestsQuery(id?: string) {
+export function useAppointmentChangeRequestsQuery(
+  id?: string,
+  isAssignedClinician?: boolean,
+) {
   return useQuery<AppointmentChangeRequest[], Error>({
     queryKey: appointmentQueryKeys.changeRequests(id ?? ""),
     queryFn: () => AppointmentsApi.getChangeRequests(id!),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && Boolean(isAssignedClinician),
   });
 }
 

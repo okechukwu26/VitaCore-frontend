@@ -6,16 +6,18 @@ import { toast } from "sonner";
 
 interface DashboardHeaderProps {
   facilityId: string;
+  onInviteStaff: () => void;
 }
 
-function DashboardHeaderImpl({ facilityId }: DashboardHeaderProps) {
+function DashboardHeaderImpl({
+  facilityId,
+  onInviteStaff,
+}: DashboardHeaderProps) {
   const handleExport = useCallback(() => {
     toast.success("Compliance Audit Log (HIPAA) exported as CSV");
   }, []);
 
-  const handleInviteStaff = useCallback(() => {
-    toast.info("Opening Staff Invite Modal...");
-  }, []);
+  const handleInviteStaff = useCallback(() => {}, []);
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -55,7 +57,7 @@ function DashboardHeaderImpl({ facilityId }: DashboardHeaderProps) {
         <Button
           size="sm"
           className="rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md text-xs"
-          onClick={handleInviteStaff}
+          onClick={onInviteStaff}
         >
           <UserPlus className="size-3.5 mr-1.5" />
           <span>Invite Staff</span>

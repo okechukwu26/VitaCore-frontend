@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Users } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 import { EditStaffDialog } from "./_components/staff/editStaffDialog";
@@ -13,6 +12,7 @@ import {
 import { StaffPagination } from "./_components/staff/staffPagination";
 import { StaffSummaryCards } from "./_components/staff/staffSummaryCards";
 import { StaffTable } from "./_components/staff/staffTable";
+import { StaffCard } from "./_components/staff/staffCard";
 import { ALL, StaffProfile } from "./_components/staff/types";
 
 import { useStaffProfilesQuery } from "@/hooks";
@@ -26,10 +26,9 @@ export function StaffDirectoryView() {
     isPlaceholderData,
     query,
     updateQuery,
-    resetQuery,
+    refetch,
   } = useStaffProfilesQuery();
 
-  const [isAddOpen, setIsAddOpen] = useState(false);
   const [editing, setEditing] = useState<StaffProfile | null>(null);
 
   // ⚠ Adjust to your PaginatedDataRes shape (assumed: { data: T[]; meta: { total, totalPages } })
@@ -113,11 +112,31 @@ export function StaffDirectoryView() {
                 : "transition-opacity"
             }
           >
-            <StaffTable
-              staff={staff}
-              isLoading={isLoading}
-              onEdit={setEditing}
-            />
+            {/* Mobile: cards */}
+            <div className="space-y-3 p-4 md:hidden">
+              {isLoading ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Loading staff directory...
+                </p>
+              ) : staff.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  No staff members found matching criteria.
+                </p>
+              ) : (
+                staff.map((s) => (
+                  <StaffCard key={s.id} staff={s} onEdit={setEditing} />
+                ))
+              )}
+            </div>
+
+            {/* md and up: table */}
+            <div className="hidden md:block">
+              <StaffTable
+                staff={staff}
+                isLoading={isLoading}
+                onEdit={setEditing}
+              />
+            </div>
           </div>
 
           <StaffPagination
@@ -137,6 +156,7 @@ export function StaffDirectoryView() {
           key={editing.id}
           staff={editing}
           onClose={() => setEditing(null)}
+          refetch={refetch}
         />
       )}
     </div>

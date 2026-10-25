@@ -17,7 +17,11 @@ import { DepartmentsGrid } from "./_components/dashboardAnalytics/DepartmentGrid
 import { BedOccupancyCard } from "./_components/dashboardAnalytics/BedoccupancyCard";
 import { AuditLogFeed } from "./_components/dashboardAnalytics/AuditLogFeed";
 
-export function AdminDashboardView() {
+interface AdminDashboardViewProps {
+  onInviteStaff: () => void;
+}
+
+export function AdminDashboardView({ onInviteStaff }: AdminDashboardViewProps) {
   const state = useAuthStore((state) => state);
 
   const { data, isLoading, isError, refetch } = useGetDashboardAnalytic();
@@ -43,7 +47,10 @@ export function AdminDashboardView() {
 
   return (
     <div className="space-y-8 pb-10">
-      <DashboardHeader facilityId={state.tenant?.slug ?? "vitalcore-main"} />
+      <DashboardHeader
+        facilityId={state.tenant?.slug ?? "vitalcore-main"}
+        onInviteStaff={onInviteStaff}
+      />
 
       <KeyMetricsGrid
         revenue={data.revenue}

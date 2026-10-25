@@ -86,14 +86,22 @@ export function PatientDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-border/70 shadow-2xl">
+      <DialogContent className="w-[96vw] !max-w-[96rem] max-h-[92vh] overflow-y-auto p-0 rounded-2xl border-border/70 shadow-2xl">
         {/* Modal Header Profile Banner */}
         <div className="relative bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 p-6 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-2xl font-bold text-white shadow-inner border border-white/30">
-                {getInitials(patient)}
-              </div>
+              {patient.patientImage ? (
+                <img
+                  src={patient.patientImage}
+                  alt={`${getFullName(patient)} profile`}
+                  className="size-16 shrink-0 rounded-2xl border border-white/30 object-cover shadow-inner"
+                />
+              ) : (
+                <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-2xl font-bold text-white shadow-inner border border-white/30">
+                  {getInitials(patient)}
+                </div>
+              )}
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-xl font-bold tracking-tight">
@@ -218,6 +226,14 @@ export function PatientDetailsDialog({
                       <span className="text-muted-foreground block text-[11px]">Nationality</span>
                       <span className="font-semibold text-foreground">{patient.nationality || "—"}</span>
                     </div>
+                    <div>
+                      <span className="text-muted-foreground block text-[11px]">Preferred Language</span>
+                      <span className="font-semibold text-foreground">{patient.language || "—"}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block text-[11px]">Religion</span>
+                      <span className="font-semibold text-foreground">{patient.religion || "—"}</span>
+                    </div>
                   </div>
                 </div>
 
@@ -260,11 +276,17 @@ export function PatientDetailsDialog({
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="size-3.5 text-muted-foreground shrink-0" />
-                      <span className="font-medium text-foreground">{getLocationLabel(patient)}</span>
+                      <span className="font-medium text-foreground">{patient.address || getLocationLabel(patient)}</span>
                     </div>
                     <div className="pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
                       <span>Assigned Center / Branch: </span>
                       <span className="font-semibold text-foreground">{patient.primaryLocation?.name || "Main Facility"}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/50 text-[11px]">
+                      <div><span className="text-muted-foreground block">City</span><span className="font-medium text-foreground">{patient.city || "—"}</span></div>
+                      <div><span className="text-muted-foreground block">State / Province</span><span className="font-medium text-foreground">{patient.stateProvince || "—"}</span></div>
+                      <div><span className="text-muted-foreground block">Country</span><span className="font-medium text-foreground">{patient.country || "—"}</span></div>
+                      <div><span className="text-muted-foreground block">Postal Code</span><span className="font-medium text-foreground">{patient.postalCode || "—"}</span></div>
                     </div>
                   </div>
                 </div>

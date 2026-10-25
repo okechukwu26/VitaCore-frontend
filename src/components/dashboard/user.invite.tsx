@@ -19,8 +19,12 @@ import { InviteUserDialog } from "./_components/user/InviteUsageDialog";
 import { useRolesQuery } from "@/hooks";
 import { BulkInviteDialog } from "./_components/user/BulkInviteDialog";
 
-const UsersPage = () => {
-  const [tab, setTab] = useState("users");
+interface UsersPageProps {
+  defaultTab?: "users" | "invites";
+}
+
+const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
+  const [tab, setTab] = useState<"users" | "invites">(defaultTab);
 
   const {
     data: memberData,
@@ -64,7 +68,10 @@ const UsersPage = () => {
             usage={seatUsage}
           />
 
-          <Tabs value={tab} onValueChange={setTab}>
+          <Tabs
+            value={tab}
+            onValueChange={(e) => setTab(e as "users" | "invites")}
+          >
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <TabsList className="rounded-xl bg-slate-100 p-1">
                 <TabsTrigger value="users" className="rounded-lg px-4">

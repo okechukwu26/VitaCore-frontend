@@ -64,20 +64,12 @@ export function NurseDashboardView() {
     triageCategory: "ROUTINE",
   });
 
-  const marSchedule = [
-    { id: "mar-1", patient: "Chukwudi Nnamdi (Bed A-02)", drug: "IV Ceftriaxone 1g", time: "10:00 AM", status: "DUE_NOW", route: "Intravenous" },
-    { id: "mar-2", patient: "Hauwa Garba (Bed A-05)", drug: "Oral Metformin 500mg", time: "10:30 AM", status: "SCHEDULED", route: "Oral" },
-    { id: "mar-3", patient: "Sunday Peters (Bed B-01)", drug: "SC Enoxaparin 40mg", time: "11:00 AM", status: "SCHEDULED", route: "Subcutaneous" },
-  ];
-
-  const wardBeds = [
-    { bed: "Bed A-01", ward: "General Male", patient: "Emeka Adeleke", dr: "Dr. Okafor", admission: "Day 2", status: "OCCUPIED" },
-    { bed: "Bed A-02", ward: "General Male", patient: "Chukwudi Nnamdi", dr: "Dr. Bello", admission: "Day 4", status: "OCCUPIED" },
-    { bed: "Bed A-03", ward: "General Male", patient: "—", dr: "—", admission: "—", status: "VACANT" },
-    { bed: "Bed B-01", ward: "General Female", patient: "Sunday Peters", dr: "Dr. Okafor", admission: "Day 1", status: "OCCUPIED" },
-    { bed: "Bed B-02", ward: "General Female", patient: "Amina Bello", dr: "Dr. Eze", admission: "Day 3", status: "OCCUPIED" },
-    { bed: "Bed B-03", ward: "General Female", patient: "—", dr: "—", admission: "—", status: "VACANT" },
-  ];
+  const marSchedule: Array<{
+    id: string; patient: string; drug: string; time: string; status: string; route: string;
+  }> = [];
+  const wardBeds: Array<{
+    bed: string; ward: string; patient: string; dr: string; admission: string; status: string;
+  }> = [];
 
   function handleSaveVitals() {
     if (!recordingVitalsFor) return;

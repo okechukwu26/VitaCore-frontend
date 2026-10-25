@@ -13,6 +13,7 @@ export const eodQueryKeys = {
   myReports: (filter?: EodReportFilterParams) =>
     ["eod", "my-reports", filter] as const,
   detail: (id: string) => ["eod", "detail", id] as const,
+  canSubmit: (date?: string) => ["eod", "can-submit", date] as const,
 };
 
 export function useEodReportsQuery(
@@ -66,8 +67,10 @@ export function useCanSubmitEodQuery(
   >,
 ) {
   return useQuery({
-    queryKey: ["eod", "can-submit", date] as const,
+    queryKey: eodQueryKeys.canSubmit(date),
     queryFn: () => EodApi.checkCanSubmit(date),
+    staleTime: 0,
+    refetchOnMount: "always",
     ...options,
   });
 }

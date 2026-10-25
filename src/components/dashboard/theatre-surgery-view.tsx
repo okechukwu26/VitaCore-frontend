@@ -293,7 +293,7 @@ export function TheatreSurgeryView() {
                     setBookForm({
                       ...bookForm,
                       patientName: val,
-                      mrn: pat?.medicalRecordNo || "MRN-2026",
+                      mrn: pat?.medicalRecordNo ?? "",
                     });
                   }}
                 >

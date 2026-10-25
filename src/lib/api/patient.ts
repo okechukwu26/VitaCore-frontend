@@ -94,6 +94,30 @@ export interface PatientRecord {
   deletedAt: string | null;
 }
 
+export interface CreatePatientInput {
+  firstName: string;
+  lastName: string;
+  otherNames?: string;
+  dateOfBirth?: string;
+  sex?: "MALE" | "FEMALE" | "INTERSEX" | "UNKNOWN";
+  gender?: "MALE" | "FEMALE" | "OTHER" | "UNKNOWN";
+  maritalStatus?: string;
+  bloodGroup?: string;
+  genotype?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  country?: string;
+  stateProvince?: string;
+  city?: string;
+  postalCode?: string;
+  nationality?: string;
+  language?: string;
+  religion?: string;
+  patientImage?: string;
+  primaryLocationId?: string;
+}
+
 export type PatientStatus =
   | "ACTIVE"
   | "INACTIVE"
@@ -243,7 +267,7 @@ export const PatientApi = {
     return data;
   },
 
-  async createPatient(input: Partial<PatientRecord>): Promise<IPatientCreateRecord> {
+  async createPatient(input: CreatePatientInput): Promise<IPatientCreateRecord> {
     return unwrapApiResponse<IPatientCreateRecord>(apiClient.post(`${PATH}`, input));
   },
 
@@ -272,10 +296,12 @@ export const PatientApi = {
   },
 
   async getPatientAppointments(
-    _patientId?: string,
+    patientId?: string,
   ): Promise<PatientAppointment[]> {
     const appointments = await unwrapApiResponse<any[]>(
-      apiClient.get("/patient-portal/appointments"),
+      apiClient.get(
+        patientId ? `${PATH}/${patientId}/appointments` : "/patient-portal/appointments",
+      ),
     );
     return appointments.map((appointment) => {
       const scheduledAt = new Date(appointment.scheduledAt);
@@ -335,10 +361,12 @@ export const PatientApi = {
   },
 
   async getPatientPrescriptions(
-    _patientId?: string,
+    patientId?: string,
   ): Promise<PatientPrescription[]> {
     const prescriptions = await unwrapApiResponse<any[]>(
-      apiClient.get("/patient-portal/prescriptions"),
+      apiClient.get(
+        patientId ? `${PATH}/${patientId}/prescriptions` : "/patient-portal/prescriptions",
+      ),
     );
     return prescriptions.flatMap((prescription) =>
       prescription.items.map((item: any) => ({
@@ -356,9 +384,11 @@ export const PatientApi = {
     );
   },
 
-  async getPatientLabResults(_patientId?: string): Promise<PatientLabReport[]> {
+  async getPatientLabResults(patientId?: string): Promise<PatientLabReport[]> {
     const orders = await unwrapApiResponse<any[]>(
-      apiClient.get("/patient-portal/lab-results"),
+      apiClient.get(
+        patientId ? `${PATH}/${patientId}/lab-results` : "/patient-portal/lab-results",
+      ),
     );
     return orders.flatMap((order) =>
       order.items.map((item: any) => ({

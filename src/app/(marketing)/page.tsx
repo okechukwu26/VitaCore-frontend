@@ -102,11 +102,11 @@ const clinicalFeatures = [
   },
 ];
 
-const platformMetrics = [
-  { value: "150+", label: "Hospitals & Clinics", sub: "Active healthcare organizations" },
-  { value: "1.2M+", label: "Encounters Managed", sub: "Secure, audit-ready clinical records" },
-  { value: "100%", label: "Tenant Isolation", sub: "Strict row-level cryptographic separation" },
-  { value: "99.99%", label: "Guaranteed Uptime", sub: "Enterprise grade reliability & SLA" },
+const platformCapabilities = [
+  { label: "Clinical workflow", sub: "Records, consultations, and patient care" },
+  { label: "Operations", sub: "Scheduling, staffing, and facility management" },
+  { label: "Security", sub: "Tenant-scoped access and audit history" },
+  { label: "Billing", sub: "Invoices, payments, and subscriptions" },
 ];
 
 export default function HomePage() {
@@ -208,7 +208,7 @@ export default function HomePage() {
             </ScrollReveal>
           </div>
 
-          {/* Interactive Platform Mockup Preview */}
+          {/* Product workflow preview — no live or sample patient data. */}
           <ScrollReveal animation="zoom-in" delay={350} className="mx-auto mt-16 max-w-5xl">
             <div className="relative rounded-2xl border border-border/60 bg-card/80 p-2 shadow-2xl backdrop-blur-xl sm:p-4 glow-cyan">
               <div className="flex items-center justify-between border-b border-border/40 pb-3 px-3">
@@ -217,49 +217,49 @@ export default function HomePage() {
                   <div className="size-3 rounded-full bg-amber-500/80" />
                   <div className="size-3 rounded-full bg-emerald-500/80" />
                   <span className="ml-2 text-xs font-medium text-muted-foreground">
-                    VitalCore Clinical Workspace • St. Nicholas Hospital (Lagos Branch)
+                    VitalCore Clinical Workspace
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                     <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Live Sync
+                    Workflow preview
                   </span>
                 </div>
               </div>
 
-              {/* Mock Dashboard Grid */}
+              {/* Product capabilities */}
               <div className="grid gap-3 pt-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-border/50 bg-background/70 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>Waiting Room Queue</span>
-                    <span className="font-semibold text-primary">12 Patients</span>
+                    <span>Patient flow</span>
+                    <span className="font-semibold text-primary">Queue management</span>
                   </div>
-                  <p className="text-xl font-bold text-foreground">Dr. Amaka Okafor</p>
+                  <p className="text-xl font-bold text-foreground">Appointments</p>
                   <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                    Next: Emeka Adeleke (MRN-2026-0042)
+                    Booking, check-in, and consultation workflows
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/50 bg-background/70 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>Pharmacy Dispense</span>
-                    <span className="font-semibold text-emerald-600">8 Orders Ready</span>
+                    <span>Pharmacy</span>
+                    <span className="font-semibold text-emerald-600">Inventory linked</span>
                   </div>
                   <p className="text-xl font-bold text-foreground">Rx Verification</p>
                   <p className="text-xs text-muted-foreground">
-                    Amoxicillin 500mg • Paracetamol IV
+                    Prescription and dispensing workflows
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/50 bg-background/70 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>Diagnostic Orders</span>
-                    <span className="font-semibold text-sky-600">4 Lab • 2 X-Ray</span>
+                    <span>Diagnostics</span>
+                    <span className="font-semibold text-sky-600">Order management</span>
                   </div>
                   <p className="text-xl font-bold text-foreground">Lab & Radiology</p>
                   <p className="text-xs text-muted-foreground">
-                    Full Blood Count (FBC) • Chest X-Ray
+                    Laboratory and radiology result workflows
                   </p>
                 </div>
               </div>
@@ -268,17 +268,14 @@ export default function HomePage() {
 
           {/* Stats Bar */}
           <div className="mx-auto mt-16 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {platformMetrics.map((stat, idx) => (
-              <ScrollReveal key={stat.label} animation="fade-up" delay={idx * 100}>
+            {platformCapabilities.map((capability, idx) => (
+              <ScrollReveal key={capability.label} animation="fade-up" delay={idx * 100}>
                 <div className="glass-card rounded-2xl border border-border/60 bg-card/70 p-6 text-center backdrop-blur-md">
-                  <p className="text-3xl font-extrabold tracking-tight text-primary">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">
-                    {stat.label}
+                  <p className="text-lg font-extrabold tracking-tight text-primary">
+                    {capability.label}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {stat.sub}
+                    {capability.sub}
                   </p>
                 </div>
               </ScrollReveal>

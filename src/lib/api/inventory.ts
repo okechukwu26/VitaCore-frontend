@@ -23,17 +23,8 @@ export interface StockAdjustmentInput {
 
 export const InventoryApi = {
   async getInventoryItems(params?: { category?: string; status?: string }): Promise<InventoryItem[]> {
-    try {
-      const res = await unwrapApiResponse<any>(apiClient.get("/inventory", { params }));
-      return Array.isArray(res) ? res : res.data || [];
-    } catch {
-      return [
-        { id: "INV-01", sku: "MED-PAR-500", name: "Paracetamol 500mg Tablets (Pack of 100)", category: "PHARMACEUTICALS", unit: "PACK", quantityOnHand: 450, reorderLevel: 50, unitCost: 1200, unitPrice: 1800, status: "IN_STOCK" },
-        { id: "INV-02", sku: "CON-SYR-5ML", name: "Disposable Syringes 5ml (Box of 100)", category: "CONSUMABLES", unit: "BOX", quantityOnHand: 18, reorderLevel: 25, unitCost: 3500, unitPrice: 5000, status: "LOW_STOCK" },
-        { id: "INV-03", sku: "MED-AMX-500", name: "Amoxicillin 500mg Capsules", category: "PHARMACEUTICALS", unit: "PACK", quantityOnHand: 120, reorderLevel: 30, unitCost: 2200, unitPrice: 3200, status: "IN_STOCK" },
-        { id: "INV-04", sku: "SUR-GLV-LAT", name: "Sterile Latex Surgical Gloves (Size 7.5)", category: "SURGICAL", unit: "BOX", quantityOnHand: 0, reorderLevel: 15, unitCost: 6000, unitPrice: 8500, status: "OUT_OF_STOCK" },
-      ];
-    }
+    const res = await unwrapApiResponse<any>(apiClient.get("/inventory", { params }));
+    return Array.isArray(res) ? res : res.data || [];
   },
 
   async createInventoryItem(input: Partial<InventoryItem>): Promise<InventoryItem> {

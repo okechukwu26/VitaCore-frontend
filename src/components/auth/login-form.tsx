@@ -138,7 +138,6 @@ export function LoginForm() {
       },
       {
         onSuccess: (session) => {
-          console.log({ user, session });
           if (!session?.user?.hasChangePassword) {
             router.push("/change-password");
             return;

@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { UserPlus, X } from "lucide-react";
+import { useState } from "react";
+import { ImagePlus, LoaderCircle, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useCreatePatientMutation } from "@/hooks/mutation/patient";
 import { useGetAllLocations } from "@/hooks";
+import { uploadImage } from "@/lib/api/upload";
 
 import {
   BLOOD_GROUPS,
@@ -43,15 +44,7 @@ export function RegisterPatientDialog({
 }: RegisterPatientDialogProps) {
   const createPatientMutation = useCreatePatientMutation();
   const { data: locations } = useGetAllLocations();
-
-  // Pre-select the first location whenever the dialog opens with none selected
-  // (also covers the reset-after-submit case).
-  useEffect(() => {
-    if (open && !newPatient.primaryLocationId && locations?.length) {
-      set("primaryLocationId", locations[0].id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, locations, newPatient.primaryLocationId]);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   if (!open) return null;
 
@@ -66,19 +59,33 @@ export function RegisterPatientDialog({
     const required: [string | undefined, string][] = [
       [newPatient.firstName, "first name"],
       [newPatient.lastName, "last name"],
-      [newPatient.otherNames, "other names"],
-      [newPatient.gender, "gender"],
-      [newPatient.phone, "phone number"],
-      [newPatient.email, "email address"],
-      [newPatient.dateOfBirth, "date of birth"],
-      [newPatient.bloodGroup, "blood group"],
-      [newPatient.genotype, "genotype"],
-      [newPatient.address, "residential address"],
-      [newPatient.primaryLocationId, "location"],
     ];
 
     const missing = required.find(([value]) => !value?.trim());
     return missing ? `Please enter ${missing[1]}` : null;
+  }
+
+  async function handleImageUpload(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be 5MB or smaller");
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const { url } = await uploadImage(file);
+      set("patientImage", url);
+      toast.success("Patient photo uploaded");
+    } catch {
+      toast.error("Unable to upload patient photo");
+    } finally {
+      setIsUploadingImage(false);
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -91,10 +98,9 @@ export function RegisterPatientDialog({
     }
 
     createPatientMutation.mutate(
-      {
-        ...newPatient,
-        gender: newPatient.gender as "MALE" | "FEMALE" | "OTHER",
-      },
+      Object.fromEntries(
+        Object.entries(newPatient).filter(([, value]) => value !== ""),
+      ) as typeof newPatient,
       {
         onSuccess: () => {
           onOpenChange(false);
@@ -106,7 +112,7 @@ export function RegisterPatientDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <Card className="w-full max-w-xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <Card className="w-full max-w-4xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[92vh] flex flex-col">
         <CardHeader className="border-b border-border/60 flex flex-row items-center justify-between pb-4">
           <div>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -115,7 +121,8 @@ export function RegisterPatientDialog({
             </CardTitle>
             <CardDescription className="text-xs">
               Create an official Medical Record Number (MRN) for a new patient.
-              All fields are required.
+              Fields marked * are required. All other information is optional
+              and can be completed later.
             </CardDescription>
           </div>
           <Button
@@ -162,11 +169,10 @@ export function RegisterPatientDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="otherNames" className="text-xs font-semibold">
-                Other Names *
+                Other Names
               </Label>
               <Input
                 id="otherNames"
-                required
                 placeholder="Middle name / alias"
                 value={newPatient.otherNames}
                 onChange={(e) => set("otherNames", e.target.value)}
@@ -174,11 +180,31 @@ export function RegisterPatientDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="gender" className="text-xs font-semibold">
-                Gender *
+              <Label htmlFor="sex" className="text-xs font-semibold">
+                Sex
               </Label>
               <Select
-                required
+                value={newPatient.sex}
+                onValueChange={(value) =>
+                  set("sex", value as NewPatientForm["sex"])
+                }
+              >
+                <SelectTrigger id="sex" className="h-9 rounded-xl text-xs">
+                  <SelectValue placeholder="Select sex" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="UNKNOWN">Unknown / not disclosed</SelectItem>
+                  <SelectItem value="FEMALE">Female</SelectItem>
+                  <SelectItem value="MALE">Male</SelectItem>
+                  <SelectItem value="INTERSEX">Intersex</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="gender" className="text-xs font-semibold">
+                Gender
+              </Label>
+              <Select
                 value={newPatient.gender}
                 onValueChange={(val) =>
                   set("gender", val as NewPatientForm["gender"])
@@ -191,6 +217,7 @@ export function RegisterPatientDialog({
                   <SelectItem value="FEMALE">Female</SelectItem>
                   <SelectItem value="MALE">Male</SelectItem>
                   <SelectItem value="OTHER">Other</SelectItem>
+                  <SelectItem value="UNKNOWN">Unknown / not disclosed</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -199,11 +226,10 @@ export function RegisterPatientDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="phone" className="text-xs font-semibold">
-                Phone Number *
+                Phone Number
               </Label>
               <Input
                 id="phone"
-                required
                 placeholder="e.g. +234 801 234 5678"
                 value={newPatient.phone}
                 onChange={(e) => set("phone", e.target.value)}
@@ -212,12 +238,11 @@ export function RegisterPatientDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-semibold">
-                Email Address *
+                Email Address
               </Label>
               <Input
                 id="email"
                 type="email"
-                required
                 placeholder="patient@example.com"
                 value={newPatient.email}
                 onChange={(e) => set("email", e.target.value)}
@@ -229,12 +254,11 @@ export function RegisterPatientDialog({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="dob" className="text-xs font-semibold">
-                Date of Birth *
+                Date of Birth
               </Label>
               <Input
                 id="dob"
                 type="date"
-                required
                 value={newPatient.dateOfBirth}
                 onChange={(e) => set("dateOfBirth", e.target.value)}
                 className="h-9 rounded-xl text-xs"
@@ -242,10 +266,9 @@ export function RegisterPatientDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="bloodGroup" className="text-xs font-semibold">
-                Blood Group *
+                Blood Group
               </Label>
               <Select
-                required
                 value={newPatient.bloodGroup}
                 onValueChange={(val) => set("bloodGroup", val)}
               >
@@ -266,10 +289,9 @@ export function RegisterPatientDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="genotype" className="text-xs font-semibold">
-                Genotype *
+                Genotype
               </Label>
               <Select
-                required
                 value={newPatient.genotype}
                 onValueChange={(val) => set("genotype", val)}
               >
@@ -289,11 +311,10 @@ export function RegisterPatientDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="address" className="text-xs font-semibold">
-              Residential Address *
+              Residential Address
             </Label>
             <Input
               id="address"
-              required
               placeholder="Street, City, State"
               value={newPatient.address}
               onChange={(e) => set("address", e.target.value)}
@@ -301,15 +322,86 @@ export function RegisterPatientDialog({
             />
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="maritalStatus" className="text-xs font-semibold">Marital Status</Label>
+              <Input id="maritalStatus" placeholder="e.g. Single" value={newPatient.maritalStatus} onChange={(e) => set("maritalStatus", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="nationality" className="text-xs font-semibold">Nationality</Label>
+              <Input id="nationality" placeholder="e.g. Nigerian" value={newPatient.nationality} onChange={(e) => set("nationality", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="language" className="text-xs font-semibold">Preferred Language</Label>
+              <Input id="language" placeholder="e.g. English" value={newPatient.language} onChange={(e) => set("language", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="religion" className="text-xs font-semibold">Religion</Label>
+              <Input id="religion" placeholder="Optional" value={newPatient.religion} onChange={(e) => set("religion", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="city" className="text-xs font-semibold">City</Label>
+              <Input id="city" value={newPatient.city} onChange={(e) => set("city", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="stateProvince" className="text-xs font-semibold">State / Province</Label>
+              <Input id="stateProvince" value={newPatient.stateProvince} onChange={(e) => set("stateProvince", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="country" className="text-xs font-semibold">Country</Label>
+              <Input id="country" value={newPatient.country} onChange={(e) => set("country", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="postalCode" className="text-xs font-semibold">Postal Code</Label>
+              <Input id="postalCode" value={newPatient.postalCode} onChange={(e) => set("postalCode", e.target.value)} className="h-9 rounded-xl text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="patientImage" className="text-xs font-semibold">
+                Patient Photo
+              </Label>
+              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
+                {isUploadingImage ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <ImagePlus className="size-3.5" />
+                )}
+                {newPatient.patientImage ? "Replace photo" : "Upload photo"}
+                <input
+                  id="patientImage"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={isUploadingImage}
+                  onChange={(event) => handleImageUpload(event.target.files?.[0])}
+                />
+              </label>
+              {newPatient.patientImage && (
+                <img
+                  src={newPatient.patientImage}
+                  alt="Selected patient"
+                  className="mt-2 size-16 rounded-xl border border-border object-cover"
+                />
+              )}
+            </div>
+          </div>
+
           <div className="space-y-1.5">
             <Label
               htmlFor="primaryLocationId"
               className="text-xs font-semibold"
             >
-              Location *
+              Primary Location
             </Label>
             <Select
-              required
               value={newPatient.primaryLocationId}
               onValueChange={(val) => set("primaryLocationId", val)}
             >

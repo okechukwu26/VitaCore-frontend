@@ -16,6 +16,7 @@ import {
   Mail,
   Activity,
   Hash,
+  AlertCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,36 +30,61 @@ import {
 import type { Appointment, AppointmentStatus } from "@/interface/appointment";
 import { useAppointmentChangeRequestsQuery } from "@/hooks/query/appointments";
 import { useRespondToAppointmentChangeRequestMutation } from "@/hooks/mutation/appointments";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface AppointmentDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   appointment: Appointment | null;
+  currentUserId?: string | null;
   onReschedule?: (appointment: Appointment) => void;
   onCancel?: (appointment: Appointment) => void;
-  onUpdateStatus?: (appointment: Appointment, status: AppointmentStatus) => void;
+  onUpdateStatus?: (
+    appointment: Appointment,
+    status: AppointmentStatus,
+  ) => void;
 }
 
 export function AppointmentDetailsDialog({
   open,
   onOpenChange,
   appointment,
+  currentUserId,
   onReschedule,
   onCancel,
   onUpdateStatus,
 }: AppointmentDetailsDialogProps) {
+  const { user } = useAuthStore();
+  const effectiveUserId = currentUserId ?? user?.id;
+
+  const isAssignedClinician = Boolean(
+    effectiveUserId &&
+    appointment &&
+    (appointment.clinicianId === effectiveUserId ||
+      appointment.clinician?.id === effectiveUserId),
+  );
+  const clinicianName = appointment?.clinician
+    ? `${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+    : "Assigned Clinician";
+
   const { data: changeRequests = [] } = useAppointmentChangeRequestsQuery(
     open ? appointment?.id : undefined,
+    isAssignedClinician,
   );
   const respondToChangeRequest = useRespondToAppointmentChangeRequestMutation();
   if (!appointment) return null;
 
   const pendingPatientRequest = changeRequests.find(
-    (request) => request.status === "PENDING" && request.proposedBy === "PATIENT",
+    (request) =>
+      request.status === "PENDING" && request.proposedBy === "PATIENT",
   );
 
-  const patientName = `${appointment.patient?.firstName ?? ""} ${appointment.patient?.lastName ?? ""}`.trim() || "Unknown Patient";
-  const initials = `${appointment.patient?.firstName?.[0] ?? ""}${appointment.patient?.lastName?.[0] ?? ""}`.toUpperCase() || "PT";
+  const patientName =
+    `${appointment.patient?.firstName ?? ""} ${appointment.patient?.lastName ?? ""}`.trim() ||
+    "Unknown Patient";
+  const initials =
+    `${appointment.patient?.firstName?.[0] ?? ""}${appointment.patient?.lastName?.[0] ?? ""}`.toUpperCase() ||
+    "PT";
 
   const scheduledDate = new Date(appointment.scheduledAt);
   const formattedDate = scheduledDate.toLocaleDateString(undefined, {
@@ -112,7 +138,7 @@ export function AppointmentDetailsDialog({
             <Badge
               variant="outline"
               className={`font-semibold uppercase tracking-wider text-[11px] px-2.5 py-0.5 rounded-lg ${getStatusBadge(
-                appointment.status
+                appointment.status,
               )}`}
             >
               {appointment.status}
@@ -187,7 +213,9 @@ export function AppointmentDetailsDialog({
               </span>
               <p className="font-semibold text-foreground truncate">
                 {appointment.clinician
-                  ? appointment.clinician.firstName.toLowerCase().startsWith("dr")
+                  ? appointment.clinician.firstName
+                      .toLowerCase()
+                      .startsWith("dr")
                     ? `${appointment.clinician.firstName} ${appointment.clinician.lastName}`
                     : `Dr. ${appointment.clinician.firstName} ${appointment.clinician.lastName}`
                   : "Unassigned (Walk-in / Pool)"}
@@ -245,21 +273,26 @@ export function AppointmentDetailsDialog({
                 Patient requested a new time
               </span>
               <p className="text-xs font-semibold text-foreground">
-                {new Date(pendingPatientRequest.proposedAt).toLocaleString()} ({pendingPatientRequest.durationMinutes} mins)
+                {new Date(pendingPatientRequest.proposedAt).toLocaleString()} (
+                {pendingPatientRequest.durationMinutes} mins)
               </p>
               {pendingPatientRequest.message && (
-                <p className="text-xs text-muted-foreground">{pendingPatientRequest.message}</p>
+                <p className="text-xs text-muted-foreground">
+                  {pendingPatientRequest.message}
+                </p>
               )}
               <div className="flex gap-2">
                 <Button
                   size="sm"
                   className="h-7 text-[11px]"
                   disabled={respondToChangeRequest.isPending}
-                  onClick={() => respondToChangeRequest.mutate({
-                    appointmentId: appointment.id,
-                    requestId: pendingPatientRequest.id,
-                    accept: true,
-                  })}
+                  onClick={() =>
+                    respondToChangeRequest.mutate({
+                      appointmentId: appointment.id,
+                      requestId: pendingPatientRequest.id,
+                      accept: true,
+                    })
+                  }
                 >
                   Accept proposed time
                 </Button>
@@ -268,11 +301,13 @@ export function AppointmentDetailsDialog({
                   variant="outline"
                   className="h-7 text-[11px]"
                   disabled={respondToChangeRequest.isPending}
-                  onClick={() => respondToChangeRequest.mutate({
-                    appointmentId: appointment.id,
-                    requestId: pendingPatientRequest.id,
-                    accept: false,
-                  })}
+                  onClick={() =>
+                    respondToChangeRequest.mutate({
+                      appointmentId: appointment.id,
+                      requestId: pendingPatientRequest.id,
+                      accept: false,
+                    })
+                  }
                 >
                   Decline
                 </Button>
@@ -284,6 +319,7 @@ export function AppointmentDetailsDialog({
         {/* Action Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border/40">
           <div className="flex items-center gap-2">
+            {/* Front Desk Check In */}
             {appointment.status === "CONFIRMED" && onUpdateStatus && (
               <Button
                 size="sm"
@@ -295,72 +331,96 @@ export function AppointmentDetailsDialog({
               </Button>
             )}
 
-            {appointment.status === "CHECKED_IN" && onUpdateStatus && (
-              <Button
-                size="sm"
-                className="h-8 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1 font-semibold"
-                onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
-              >
-                <Activity className="size-3.5" />
-                Start Encounter
-              </Button>
-            )}
-
-            {appointment.status === "IN_PROGRESS" && onUpdateStatus && (
-              <>
+            {/* Start Session - Only assigned doctor or nurse */}
+            {appointment.status === "CHECKED_IN" &&
+              onUpdateStatus &&
+              (isAssignedClinician ? (
                 <Button
                   size="sm"
-                  className="h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onUpdateStatus(appointment, "IN_PROGRESS");
-                  }}
+                  className="h-8 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1 font-semibold"
+                  onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
                 >
-                  <Activity className="size-3.5 animate-pulse" />
-                  Resume Session
+                  <Activity className="size-3.5" />
+                  Start Encounter
                 </Button>
-                <Button
-                  size="sm"
-                  className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 font-semibold"
-                  onClick={() => onUpdateStatus(appointment, "COMPLETED")}
-                >
-                  <CheckCircle2 className="size-3.5" />
-                  Complete Visit
-                </Button>
-              </>
-            )}
-          </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-lg border border-border/40">
+                  <AlertCircle className="size-3.5 text-amber-500 shrink-0" />
+                  <span>
+                    Awaiting assigned clinician ({clinicianName}) to start
+                    session
+                  </span>
+                </div>
+              ))}
 
-          <div className="flex items-center gap-2">
-            {appointment.status !== "COMPLETED" &&
-              appointment.status !== "CANCELLED" && (
+            {/* In Progress Session - Resume or Complete only by assigned doctor or nurse */}
+            {appointment.status === "IN_PROGRESS" &&
+              onUpdateStatus &&
+              (isAssignedClinician ? (
                 <>
-                  {onReschedule && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-xl text-xs gap-1"
-                      onClick={() => onReschedule(appointment)}
-                    >
-                      <RotateCcw className="size-3.5" />
-                      Reschedule
-                    </Button>
-                  )}
-
-                  {onCancel && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-xl text-xs gap-1 border-rose-500/30 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
-                      onClick={() => onCancel(appointment)}
-                    >
-                      <XCircle className="size-3.5" />
-                      Cancel
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    className="h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onUpdateStatus(appointment, "IN_PROGRESS");
+                    }}
+                  >
+                    <Activity className="size-3.5 animate-pulse" />
+                    Resume Session
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1 font-semibold"
+                    onClick={() => onUpdateStatus(appointment, "COMPLETED")}
+                  >
+                    <CheckCircle2 className="size-3.5" />
+                    Complete Visit
+                  </Button>
                 </>
-              )}
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20">
+                  <Activity className="size-3.5 text-amber-600 shrink-0 animate-pulse" />
+                  <span>
+                    Consultation in progress with {clinicianName} (Only assigned
+                    clinician can mutate or complete visit)
+                  </span>
+                </div>
+              ))}
           </div>
+
+          {isAssignedClinician && (
+            <div className="flex items-center gap-2">
+              {appointment.status !== "COMPLETED" &&
+                appointment.status !== "CANCELLED" && (
+                  <>
+                    {onReschedule && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 rounded-xl text-xs gap-1"
+                        onClick={() => onReschedule(appointment)}
+                      >
+                        <RotateCcw className="size-3.5" />
+                        Reschedule
+                      </Button>
+                    )}
+
+                    {onCancel && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 rounded-xl text-xs gap-1 border-rose-500/30 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
+                        onClick={() => onCancel(appointment)}
+                      >
+                        <XCircle className="size-3.5" />
+                        Cancel
+                      </Button>
+                    )}
+                  </>
+                )}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

@@ -44,6 +44,9 @@ import Users from "@/components/dashboard/user.invite";
 
 export default function StaffDashboardPage() {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [usersDefaultTab, setUsersDefaultTab] = useState<"users" | "invites">(
+    "users",
+  );
   const [activeTab, setActiveTab] = useState<SidebarTabKey>(() => {
     if (typeof window === "undefined") return "overview";
     try {
@@ -65,6 +68,11 @@ export default function StaffDashboardPage() {
     if (typeof window !== "undefined") {
       localStorage.setItem("vitalcore_active_tab", tab);
     }
+  };
+
+  const handleInviteStaff = () => {
+    setUsersDefaultTab("invites");
+    handleSelectTab("users");
   };
 
   function renderActiveView() {
@@ -156,7 +164,7 @@ export default function StaffDashboardPage() {
       case "roles":
         return <RoleManagementView />;
       case "users":
-        return <Users />;
+        return <Users defaultTab={usersDefaultTab} />;
       case "audit-log":
         return <AuditLogView />;
       case "settings":
@@ -165,7 +173,7 @@ export default function StaffDashboardPage() {
       // Main Overview
       case "overview":
       default:
-        return <AdminDashboardView />;
+        return <AdminDashboardView onInviteStaff={handleInviteStaff} />;
     }
   }
 

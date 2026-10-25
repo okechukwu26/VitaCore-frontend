@@ -17,9 +17,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Appointment, AppointmentStatus } from "@/interface/appointment";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface AppointmentCardProps {
   appointment: Appointment;
+  currentUserId?: string | null;
   onViewDetails: (appointment: Appointment) => void;
   onReschedule: (appointment: Appointment) => void;
   onCancel: (appointment: Appointment) => void;
@@ -28,17 +30,31 @@ interface AppointmentCardProps {
 
 export function AppointmentCard({
   appointment,
+  currentUserId,
   onViewDetails,
   onReschedule,
   onCancel,
   onUpdateStatus,
 }: AppointmentCardProps) {
-  const patientName = `${appointment.patient?.firstName ?? ""} ${
-    appointment.patient?.lastName ?? ""
-  }`.trim() || "Unknown Patient";
-  const initials = `${appointment.patient?.firstName?.[0] ?? ""}${
-    appointment.patient?.lastName?.[0] ?? ""
-  }`.toUpperCase() || "PT";
+  const { user } = useAuthStore();
+  const effectiveUserId = currentUserId ?? user?.id;
+
+  const isAssignedClinician = Boolean(
+    effectiveUserId &&
+    (appointment.clinicianId === effectiveUserId ||
+      appointment.clinician?.id === effectiveUserId),
+  );
+  const clinicianName = appointment.clinician
+    ? `${appointment.clinician.firstName} ${appointment.clinician.lastName}`
+    : "Assigned Clinician";
+  const patientName =
+    `${appointment.patient?.firstName ?? ""} ${
+      appointment.patient?.lastName ?? ""
+    }`.trim() || "Unknown Patient";
+  const initials =
+    `${appointment.patient?.firstName?.[0] ?? ""}${
+      appointment.patient?.lastName?.[0] ?? ""
+    }`.toUpperCase() || "PT";
 
   const scheduledDate = new Date(appointment.scheduledAt);
   const formattedDate = scheduledDate.toLocaleDateString(undefined, {
@@ -92,7 +108,7 @@ export function AppointmentCard({
           <Badge
             variant="outline"
             className={`font-semibold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded-lg shrink-0 ${getStatusBadge(
-              appointment.status
+              appointment.status,
             )}`}
           >
             {appointment.status}
@@ -150,10 +166,11 @@ export function AppointmentCard({
           </Button>
 
           <div className="flex items-center gap-1.5 ml-auto">
+            {/* Front Desk Check In */}
             {appointment.status === "CONFIRMED" && (
               <Button
                 size="sm"
-                className="h-8 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs gap-1"
+                className="h-8 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs gap-1 font-medium"
                 onClick={() => onUpdateStatus(appointment, "CHECKED_IN")}
               >
                 <UserCheck className="size-3" />
@@ -161,39 +178,65 @@ export function AppointmentCard({
               </Button>
             )}
 
-            {appointment.status === "CHECKED_IN" && (
-              <Button
-                size="sm"
-                className="h-8 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1"
-                onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
-              >
-                <Activity className="size-3" />
-                Start
-              </Button>
-            )}
-
-            {appointment.status === "IN_PROGRESS" && (
-              <>
+            {/* Start Session - Only assigned doctor or nurse */}
+            {appointment.status === "CHECKED_IN" &&
+              (isAssignedClinician ? (
                 <Button
                   size="sm"
-                  className="h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
+                  className="h-8 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs gap-1 font-semibold"
                   onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
                 >
-                  <Activity className="size-3 animate-pulse" />
-                  Resume
+                  <Activity className="size-3" />
+                  Start
                 </Button>
+              ) : (
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 rounded-lg border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 text-xs gap-1"
-                  onClick={() => onUpdateStatus(appointment, "COMPLETED")}
+                  disabled
+                  className="h-8 rounded-lg text-xs gap-1 opacity-50 cursor-not-allowed border-dashed"
+                  title={`Only the assigned clinician (${clinicianName}) can start this session`}
                 >
-                  <CheckCircle2 className="size-3" />
-                  Complete
+                  <Activity className="size-3" />
+                  Start
                 </Button>
-              </>
-            )}
+              ))}
 
+            {/* In Progress Session - Resume or Complete only by assigned doctor or nurse */}
+            {appointment.status === "IN_PROGRESS" &&
+              (isAssignedClinician ? (
+                <>
+                  <Button
+                    size="sm"
+                    className="h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs gap-1 font-semibold"
+                    onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
+                    title="Resume Session"
+                  >
+                    <Activity className="size-3 animate-pulse" />
+                    Resume
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 rounded-lg border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 text-xs gap-1 font-semibold"
+                    onClick={() => onUpdateStatus(appointment, "COMPLETED")}
+                    title="Complete Session"
+                  >
+                    <CheckCircle2 className="size-3" />
+                    Complete
+                  </Button>
+                </>
+              ) : (
+                <Badge
+                  variant="outline"
+                  className="text-xs text-amber-700 dark:text-amber-300 border-amber-500/30 bg-amber-500/10 font-medium py-1 px-2"
+                  title={`Session in progress with ${clinicianName}. Only the assigned clinician can resume or complete.`}
+                >
+                  In Session ({appointment.clinician?.firstName || "Clinician"})
+                </Badge>
+              ))}
+
+            {/* Front Desk Reschedule & Cancel */}
             {appointment.status !== "COMPLETED" &&
               appointment.status !== "CANCELLED" && (
                 <>

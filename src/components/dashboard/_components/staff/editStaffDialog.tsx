@@ -35,11 +35,12 @@ const orNull = (v: string) => (v.trim() === "" ? null : v.trim());
 export function EditStaffDialog({
   staff,
   onClose,
+  refetch,
 }: {
   staff: StaffProfile;
   onClose: () => void;
+  refetch: () => void;
 }) {
-  console.log(staff);
   const updateMutation = useUpdateStaffProfileMutation(staff.id);
 
   const [form, setForm] = useState({
@@ -64,13 +65,20 @@ export function EditStaffDialog({
         specialty: orNull(form.specialty),
         licenseNumber: orNull(form.licenseNumber),
         employmentType:
-          form.employmentType === NONE ? null : (form.employmentType as EmploymentType),
+          form.employmentType === NONE
+            ? null
+            : (form.employmentType as EmploymentType),
         hireDate: form.hireDate || null,
         locationId: form.locationId === NONE ? null : form.locationId,
         departmentId: form.departmentId === NONE ? null : form.departmentId,
         isActive: form.isActive,
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: () => {
+          onClose();
+          refetch();
+        },
+      },
     );
   }
 

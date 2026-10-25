@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IPatientCreateRecord, PatientApi, type PatientRecord, type PatientStatus } from "@/lib/api/patient";
+import { IPatientCreateRecord, PatientApi, type CreatePatientInput, type PatientRecord, type PatientStatus } from "@/lib/api/patient";
 import { patientQueryKeys } from "@/hooks/query/patient";
 import { getApiErrorMessage } from "@/lib/api/client";
 
@@ -14,7 +14,7 @@ export const patientMutationKeys = {
 };
 
 export function useCreatePatientMutation(
-  options?: UseMutationOptions<IPatientCreateRecord, Error, Partial<PatientRecord>>
+  options?: UseMutationOptions<IPatientCreateRecord, Error, CreatePatientInput>
 ) {
   const queryClient = useQueryClient();
 

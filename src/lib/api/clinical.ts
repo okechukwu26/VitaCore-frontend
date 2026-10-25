@@ -23,6 +23,7 @@ export interface TriageQueueItem {
 }
 
 export interface RecordVitalsInput {
+  encounterId?: string;
   patientId?: string;
   mrn?: string;
   systolic: string;
@@ -47,7 +48,7 @@ export interface SignEncounterInput {
 export const ClinicalApi = {
   async getDoctorQueue(tenantId?: string): Promise<DoctorQueueItem[]> {
     const res = await unwrapApiResponse<any>(
-      apiClient.get("/encounters", { params: { status: "OPEN", tenantId } })
+      apiClient.get("/encounters", { params: { tenantId } }),
     );
     const list = Array.isArray(res) ? res : res?.result || res?.data || [];
     return list.map((item: any) => {
@@ -60,37 +61,71 @@ export const ClinicalApi = {
         id: item.id || item.patientId,
         patientId: item.patientId || item.patient?.id,
         appointmentId: item.appointmentId || item.appointment?.id,
-        name: `${item.patient?.firstName ?? ""} ${item.patient?.lastName ?? ""}`.trim() || item.name || "Patient",
+        name:
+          `${item.patient?.firstName ?? ""} ${item.patient?.lastName ?? ""}`.trim() ||
+          item.name ||
+          "Patient",
         mrn: item.patient?.medicalRecordNo || item.mrn || "N/A",
-        age: item.patient?.dateOfBirth ? `${new Date().getFullYear() - new Date(item.patient.dateOfBirth).getFullYear()} yrs` : "Adult",
+        age: item.patient?.dateOfBirth
+          ? `${new Date().getFullYear() - new Date(item.patient.dateOfBirth).getFullYear()} yrs`
+          : "Adult",
         gender: item.patient?.gender || "Unknown",
         triage: (item.type === "EMERGENCY" ? "EMERGENCY" : "ROUTINE") as any,
         vitals: vitalsText,
         complaint: item.chiefComplaint || item.reason || "General Consult",
-        waitingTime: item.startedAt ? new Date(item.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Live",
+        waitingTime: item.startedAt
+          ? new Date(item.startedAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "Live",
       };
     });
   },
 
   async getNurseTriageQueue(tenantId?: string): Promise<TriageQueueItem[]> {
     const res = await unwrapApiResponse<any>(
-      apiClient.get("/appointments/location/queue", { params: { tenantId } })
+      apiClient.get("/appointments/location/queue", { params: { tenantId } }),
     );
     const list = Array.isArray(res) ? res : res?.result || res?.waiting || [];
     return list.map((item: any) => ({
-      name: `${item.patient?.firstName ?? ""} ${item.patient?.lastName ?? ""}`.trim() || "Patient",
+      name:
+        `${item.patient?.firstName ?? ""} ${item.patient?.lastName ?? ""}`.trim() ||
+        "Patient",
       mrn: item.patient?.medicalRecordNo || "N/A",
-      age: item.patient?.dateOfBirth ? `${new Date().getFullYear() - new Date(item.patient.dateOfBirth).getFullYear()} yrs` : "Adult",
-      arrival: item.checkInAt ? new Date(item.checkInAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Today",
+      age: item.patient?.dateOfBirth
+        ? `${new Date().getFullYear() - new Date(item.patient.dateOfBirth).getFullYear()} yrs`
+        : "Adult",
+      arrival: item.checkInAt
+        ? new Date(item.checkInAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Today",
       reason: item.reason || "Triage",
     }));
   },
 
-  async recordVitals(input: RecordVitalsInput): Promise<{ success: boolean; message?: string }> {
-    return unwrapApiResponse(apiClient.post("/vital-sign", input));
+  async recordVitals(
+    input: RecordVitalsInput,
+  ): Promise<{ success: boolean; message?: string }> {
+    const { encounterId, heartRate, respiratoryRate, spO2, ...rest } = input;
+    if (!encounterId) {
+      throw new Error("An active encounter is required to record vital signs");
+    }
+    return unwrapApiResponse(
+      apiClient.post(`/encounters/${encounterId}/vitals`, {
+        ...rest,
+        pulse: heartRate,
+        respiration: respiratoryRate,
+        spo2: spO2,
+      }),
+    );
   },
 
-  async signEncounter(input: SignEncounterInput): Promise<{ success: boolean; message?: string }> {
+  async signEncounter(
+    input: SignEncounterInput,
+  ): Promise<{ success: boolean; message?: string }> {
     if (input.encounterId) {
       await unwrapApiResponse(
         apiClient.patch(`/encounters/${input.encounterId}/notes`, {
@@ -98,16 +133,19 @@ export const ClinicalApi = {
           plan: input.plan,
           history: input.subjective,
           examinationNotes: input.objective,
-        })
+        }),
       );
       return unwrapApiResponse(
-        apiClient.patch(`/encounters/${input.encounterId}/close`)
+        apiClient.patch(`/encounters/${input.encounterId}/close`),
       );
     }
     return unwrapApiResponse(apiClient.post("/encounters", input));
   },
 
-  async dispatchPatient(input: { patientId: string; consultingRoom: string }): Promise<{ success: boolean }> {
+  async dispatchPatient(input: {
+    patientId: string;
+    consultingRoom: string;
+  }): Promise<{ success: boolean }> {
     return unwrapApiResponse(apiClient.post("/encounters/dispatch", input));
   },
 };

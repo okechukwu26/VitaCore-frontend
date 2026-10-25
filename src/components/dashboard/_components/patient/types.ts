@@ -19,13 +19,23 @@ export interface NewPatientForm {
   firstName: string;
   lastName: string;
   otherNames: string;
-  email: string;
-  phone: string;
-  gender: string;
   dateOfBirth: string;
+  sex: "MALE" | "FEMALE" | "INTERSEX" | "UNKNOWN";
+  gender: "MALE" | "FEMALE" | "OTHER" | "UNKNOWN";
+  maritalStatus: string;
   bloodGroup: string;
   genotype: string;
+  email: string;
+  phone: string;
   address: string;
+  country: string;
+  stateProvince: string;
+  city: string;
+  postalCode: string;
+  nationality: string;
+  language: string;
+  religion: string;
+  patientImage: string;
   primaryLocationId: string;
 }
 
@@ -33,13 +43,23 @@ export const initialNewPatientForm: NewPatientForm = {
   firstName: "",
   lastName: "",
   otherNames: "",
+  dateOfBirth: "",
+  sex: "UNKNOWN",
+  gender: "UNKNOWN",
+  maritalStatus: "",
+  bloodGroup: "",
+  genotype: "",
   email: "",
   phone: "",
-  gender: "FEMALE",
-  dateOfBirth: "",
-  bloodGroup: "O+",
-  genotype: "AA",
   address: "",
+  country: "",
+  stateProvince: "",
+  city: "",
+  postalCode: "",
+  nationality: "",
+  language: "",
+  religion: "",
+  patientImage: "",
   primaryLocationId: "",
 };
 

@@ -198,11 +198,17 @@ export function ShiftAttendanceView() {
     Boolean(activeAttendance?.breakStartedAt);
 
   // Latest completed attendance
-  const currentAttendance =
-    completedAttendance ||
-    todayAttendance.find(
-      (item) => Boolean(item.clockOutTime),
+  const currentAttendance = useMemo(() => {
+    if (completedAttendance) {
+      const liveMatch = todayAttendance.find(
+        (item) => item.id === completedAttendance.id,
+      );
+      return liveMatch || completedAttendance;
+    }
+    return (
+      todayAttendance.find((item) => Boolean(item.clockOutTime)) || null
     );
+  }, [completedAttendance, todayAttendance]);
 
   // Accidental clockout detection:
   // User recently clocked out today, but the shift end time has not passed yet,
@@ -242,6 +248,8 @@ export function ShiftAttendanceView() {
   async function handleClockIn() {
     if (!targetShift || !shiftWindow?.canClockIn) return;
 
+    setCompletedAttendance(null);
+
     if (
       accidentalClockoutCandidate &&
       accidentalClockoutCandidate.shiftId === targetShift.id
@@ -261,6 +269,7 @@ export function ShiftAttendanceView() {
       attendanceId: activeAttendance.id,
     });
     setCompletedAttendance(result);
+    setSection("clock-out");
     setShowClockOutModal(false);
   }
 
@@ -976,6 +985,9 @@ export function ShiftAttendanceView() {
           clockInTime={selectedEodAttendance.clockInTime}
           clockOutTime={selectedEodAttendance.clockOutTime}
           existingReport={selectedEodAttendance.eodReport}
+          onSuccess={() => {
+            setCompletedAttendance(null);
+          }}
         />
       )}
 

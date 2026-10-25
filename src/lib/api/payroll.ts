@@ -24,20 +24,7 @@ export interface PayrollSummary {
 
 export const PayrollApi = {
   async getSummary(): Promise<PayrollSummary> {
-    try {
-      return await unwrapApiResponse<PayrollSummary>(apiClient.get("/payroll/summary"));
-    } catch {
-      return {
-        currentCycle: "September 2026",
-        totalStaff: 0,
-        totalGrossPay: 0,
-        totalDeductions: 0,
-        totalNetPay: 0,
-        currency: "NGN",
-        status: "DRAFT",
-        staffEntries: [],
-      };
-    }
+    return unwrapApiResponse<PayrollSummary>(apiClient.get("/payroll/summary"));
   },
 
   async runPayroll(input: { cycleMonth: string; cycleYear: string }): Promise<any> {

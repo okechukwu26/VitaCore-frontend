@@ -36,7 +36,7 @@ export function useDispensePrescriptionMutation(
 }
 
 export function useRestockMedicationMutation(
-  options?: UseMutationOptions<{ success: boolean }, Error, { drugName: string; quantity: number; unitCost?: number }>
+  options?: UseMutationOptions<{ success: boolean }, Error, { inventoryItemId: string; quantity: number; reason?: string }>
 ) {
   const queryClient = useQueryClient();
 
@@ -46,7 +46,7 @@ export function useRestockMedicationMutation(
     ...options,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["pharmacy", "stock"] });
-      toast.success(`Inventory restocked: ${variables.quantity} units of ${variables.drugName}`);
+      toast.success(`Inventory item restocked: ${variables.quantity} units added`);
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }

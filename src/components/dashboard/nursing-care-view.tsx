@@ -50,7 +50,7 @@ export function NursingCareView() {
     nursingDiagnosis: "",
     goals: "",
     interventions: "",
-    assignedNurse: "Nurse Blessing Okon",
+    assignedNurse: "",
   });
   const [administerNotes, setAdministerNotes] = useState("");
 
@@ -63,16 +63,16 @@ export function NursingCareView() {
 
   function handleCreatePlan(e: React.FormEvent) {
     e.preventDefault();
-    if (!planForm.patientName || !planForm.nursingDiagnosis || !planForm.goals) {
-      toast.error("Please fill patient name, diagnosis, and goals");
+    if (!planForm.patientName || !planForm.mrn || !planForm.ward || !planForm.nursingDiagnosis || !planForm.goals) {
+      toast.error("Please fill patient, MRN, ward, diagnosis, and goals");
       return;
     }
 
     createPlanMutation.mutate(
       {
         patientName: planForm.patientName,
-        mrn: planForm.mrn || "MRN-2026",
-        ward: planForm.ward || "General Inpatient Ward",
+        mrn: planForm.mrn,
+        ward: planForm.ward,
         nursingDiagnosis: planForm.nursingDiagnosis,
         goals: planForm.goals,
         interventions: planForm.interventions.split("\n").filter(Boolean),
@@ -88,7 +88,7 @@ export function NursingCareView() {
             nursingDiagnosis: "",
             goals: "",
             interventions: "",
-            assignedNurse: "Nurse Blessing Okon",
+            assignedNurse: "",
           });
         },
       }
