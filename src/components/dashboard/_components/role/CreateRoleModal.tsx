@@ -85,9 +85,9 @@ export function CreateRoleModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <Card className="w-full max-w-xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        <CardHeader className="border-b border-border/60 flex flex-row items-center justify-between pb-4 shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+      <Card className="w-full max-w-xl border-border bg-card shadow-lg rounded-lg overflow-hidden max-h-[90vh] flex flex-col">
+        <CardHeader className="border-b border-border flex flex-row items-center justify-between pb-4 shrink-0">
           <div>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" />
@@ -128,7 +128,7 @@ export function CreateRoleModal({
                     code: name.toUpperCase().replace(/\s+/g, "_"),
                   });
                 }}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -143,7 +143,7 @@ export function CreateRoleModal({
                 onChange={(e) =>
                   setNewRole({ ...newRole, code: e.target.value.toUpperCase() })
                 }
-                className="h-9 rounded-xl text-xs font-mono"
+                className="h-9 rounded-lg text-xs font-mono"
               />
             </div>
           </div>
@@ -158,14 +158,14 @@ export function CreateRoleModal({
               onChange={(e) =>
                 setNewRole({ ...newRole, description: e.target.value })
               }
-              className="h-9 rounded-xl text-xs"
+              className="h-9 rounded-lg text-xs"
             />
           </div>
           <div className="space-y-2 pt-2">
             <Label className="text-xs font-bold">
               Assign Permissions ({newRole.selectedPermissions.length} selected)
             </Label>
-            <div className="border border-border/60 rounded-xl p-3 max-h-48 overflow-y-auto space-y-3 bg-background/50">
+            <div className="border border-border rounded-lg p-3 max-h-48 overflow-y-auto space-y-3 bg-background">
               {isLoadingPerms ? (
                 <p className="text-xs text-muted-foreground text-center py-4">
                   Loading permissions...
@@ -177,7 +177,7 @@ export function CreateRoleModal({
               ) : (
                 Object.entries(allPermissionsByModule).map(([mod, perms]) => (
                   <div key={mod} className="space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {mod}
                     </p>
                     {perms.map((p) => {
@@ -198,7 +198,7 @@ export function CreateRoleModal({
                           <span className="font-semibold text-foreground">
                             {p.name}
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">
                             ({p.code ?? `${p.resource}:${p.action}`})
                           </span>
                         </label>
@@ -209,13 +209,13 @@ export function CreateRoleModal({
               )}
             </div>
           </div>
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-border/60">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={onClose}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -223,7 +223,7 @@ export function CreateRoleModal({
               type="submit"
               size="sm"
               disabled={isPending}
-              className="rounded-xl bg-gradient-to-r from-primary to-sky-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {isPending ? "Creating..." : "Save Role"}
             </Button>

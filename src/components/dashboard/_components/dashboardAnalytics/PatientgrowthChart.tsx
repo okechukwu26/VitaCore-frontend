@@ -24,7 +24,7 @@ interface PatientGrowthChartProps {
 
 function PatientGrowthChartImpl({ growthTrend }: PatientGrowthChartProps) {
   return (
-    <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+    <Card className="border-border bg-card/70">
       <CardHeader>
         <CardTitle className="text-sm font-bold">Patient Growth</CardTitle>
         <CardDescription className="text-xs">

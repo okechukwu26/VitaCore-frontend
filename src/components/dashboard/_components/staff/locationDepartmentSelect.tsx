@@ -27,8 +27,6 @@ export function LocationDepartmentSelect({
     hasLocation ? locationId : "",
   );
 
-  console.log(locations);
-
   return (
     <div className="grid grid-cols-2 gap-3">
       <div className="space-y-1.5">

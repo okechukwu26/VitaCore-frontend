@@ -60,10 +60,10 @@ function groupByCategory(
 }
 
 const actionStyles: Record<string, string> = {
-  read: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  create: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  update: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  delete: "bg-red-50 text-red-700 ring-red-600/20",
+  read: "bg-info-subtle text-info ring-sky-600/20",
+  create: "bg-success-subtle text-success ring-emerald-600/20",
+  update: "bg-warning-subtle text-warning ring-amber-600/20",
+  delete: "bg-destructive-subtle text-destructive ring-red-600/20",
 };
 
 interface EditRoleDialogProps {
@@ -157,10 +157,10 @@ export function EditRoleDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-lg overflow-hidden rounded-2xl p-0">
+      <DialogContent className="max-w-lg overflow-hidden rounded-lg p-0">
         <DialogHeader className="border-b bg-muted/20 px-6 py-5">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -243,7 +243,7 @@ export function EditRoleDialog({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-red-600 hover:text-red-700"
+                          className="h-7 w-7 text-destructive hover:text-destructive"
                           title="Remove role"
                           onClick={() => handleRemove(mr.role.id)}
                           disabled={removeRole.isPending}
@@ -316,7 +316,7 @@ export function EditRoleDialog({
               {flattenedPermissions.length === 1 ? "" : "s"} across all assigned
               roles.
             </p>
-            <div className="space-y-4 rounded-xl border bg-card p-4">
+            <div className="space-y-4 rounded-lg border bg-card p-4">
               {Object.entries(groupedPermissions).map(([group, perms]) => (
                 <div key={group}>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -328,7 +328,7 @@ export function EditRoleDialog({
                         key={perm.id}
                         title={perm.description}
                         className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset",
+                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
                           actionStyles[perm.action] ??
                             "bg-slate-50 text-slate-600 ring-slate-500/20",
                         )}

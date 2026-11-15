@@ -47,10 +47,10 @@ function getPasswordStrength(password: string): {
   if (/[0-9]/.test(password)) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
 
-  if (score <= 1) return { label: "Weak", className: "bg-rose-500", score };
+  if (score <= 1) return { label: "Weak", className: "bg-destructive-subtle", score };
   if (score === 2 || score === 3)
-    return { label: "Moderate", className: "bg-amber-500", score };
-  return { label: "Strong", className: "bg-emerald-500", score };
+    return { label: "Moderate", className: "bg-warning-subtle", score };
+  return { label: "Strong", className: "bg-success-subtle", score };
 }
 
 const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
@@ -156,9 +156,9 @@ const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-4">
-      <Card className="w-full max-w-md glass-card border-border/60 bg-card/60">
+      <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="space-y-1">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary mb-2">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-accent text-primary mb-2">
             <KeyRound className="size-5" />
           </div>
           <CardTitle className="text-xl font-bold">
@@ -240,7 +240,7 @@ const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
                       />
                     ))}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Strength:{" "}
                     <span className="font-medium">{strength.label}</span>
                   </p>
@@ -248,10 +248,10 @@ const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
               )}
 
               {errors.newPassword && (
-                <p className="text-xs text-rose-500">{errors.newPassword}</p>
+                <p className="text-xs text-destructive">{errors.newPassword}</p>
               )}
               {errors.sameAsOld && (
-                <p className="text-xs text-rose-500">{errors.sameAsOld}</p>
+                <p className="text-xs text-destructive">{errors.sameAsOld}</p>
               )}
             </div>
 
@@ -280,12 +280,12 @@ const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-xs text-rose-500">
+                <p className="text-xs text-destructive">
                   {errors.confirmPassword}
                 </p>
               )}
               {form.confirmPassword && !errors.confirmPassword && (
-                <p className="text-xs text-emerald-600 flex items-center gap-1">
+                <p className="text-xs text-success flex items-center gap-1">
                   <ShieldCheck className="size-3" />
                   Passwords match
                 </p>

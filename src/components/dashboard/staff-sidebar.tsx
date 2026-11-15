@@ -34,12 +34,13 @@ import {
   Truck,
   UserCog,
   Users,
+  Wallet,
   Wrench,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth-store";
 
 export type SidebarTabKey =
   | "overview"
@@ -89,8 +90,8 @@ export interface NavItemConfig {
   label: string;
   icon: any;
   requiredPermissions: string[];
+  /** Must come from real data (e.g. a count query). Never hardcode. */
   badge?: string;
-  badgeColor?: string;
 }
 
 export interface NavCategoryConfig {
@@ -142,16 +143,13 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
     items: [
       {
         key: "appointments",
-        label: "General Appointments",
+        label: "General appointments",
         icon: CalendarCheck,
         requiredPermissions: ["appointment:read"],
-        badge: "4",
-        badgeColor:
-          "bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-500/30",
       },
       {
         key: "my-appointments",
-        label: "My Appointments",
+        label: "My appointments",
         icon: Stethoscope,
         requiredPermissions: ["appointment:read"],
       },
@@ -160,9 +158,6 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         label: "Queue management",
         icon: Ambulance,
         requiredPermissions: ["queue:read"],
-        badge: "3",
-        badgeColor:
-          "bg-teal-500/20 text-teal-700 dark:text-teal-300 border-teal-500/30",
       },
     ],
   },
@@ -271,20 +266,11 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         label: "Billing & receipts",
         icon: CreditCard,
         requiredPermissions: ["finance:invoice:read"],
-        badge: "3",
-        badgeColor:
-          "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-      },
-      {
-        key: "insurance-hmo",
-        label: "Insurance & HMO claims",
-        icon: FileText,
-        requiredPermissions: ["insurance:read", "hmo:read"],
       },
       {
         key: "payroll",
         label: "Payroll",
-        icon: CreditCard,
+        icon: Wallet,
         requiredPermissions: ["payroll:read"],
       },
     ],
@@ -301,13 +287,13 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
       },
       {
         key: "my-calendar",
-        label: "My Calendar",
+        label: "My calendar",
         icon: Calendar,
         requiredPermissions: ["attendance:read", "shift:read"],
       },
       {
         key: "facility-calendar",
-        label: "Facility Calendar",
+        label: "Facility calendar",
         icon: CalendarDays,
         requiredPermissions: ["rota:read", "shift:read"],
       },
@@ -325,7 +311,7 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
       },
       {
         key: "rota-shifts",
-        label: "Rota & shift",
+        label: "Rota & shifts",
         icon: CalendarCheck,
         requiredPermissions: ["rota:read", "shift:read"],
       },
@@ -413,6 +399,8 @@ interface StaffSidebarProps {
   className?: string;
 }
 
+const COLLAPSED_KEY = "vitalcore_sidebar_collapsed_categories";
+
 export function StaffSidebar({
   activeTab,
   onSelectTab,
@@ -420,7 +408,20 @@ export function StaffSidebar({
   onToggleCollapse,
   className,
 }: StaffSidebarProps) {
-  const visibleCategories = NAVIGATION_CATEGORIES;
+  const { hasAnyPermission, isOwner, member } = useAuthStore();
+  const isAdmin = isOwner() || member?.type === "OWNER";
+
+  const visibleCategories = isAdmin
+    ? NAVIGATION_CATEGORIES
+    : NAVIGATION_CATEGORIES.map((cat) => ({
+      ...cat,
+      items: cat.items.filter(
+        (item) =>
+          !item.requiredPermissions ||
+          item.requiredPermissions.length === 0 ||
+          hasAnyPermission(item.requiredPermissions),
+      ),
+    })).filter((cat) => cat.items.length > 0);
 
   // Track collapsed state per category
   const [collapsedCategories, setCollapsedCategories] = useState<
@@ -428,11 +429,9 @@ export function StaffSidebar({
   >(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem(
-          "vitalcore_sidebar_collapsed_categories",
-        );
+        const saved = localStorage.getItem(COLLAPSED_KEY);
         if (saved) return JSON.parse(saved);
-      } catch {}
+      } catch { }
     }
     return {};
   });
@@ -447,11 +446,8 @@ export function StaffSidebar({
       setCollapsedCategories((prev) => {
         const next = { ...prev, [parentCategory]: false };
         try {
-          localStorage.setItem(
-            "vitalcore_sidebar_collapsed_categories",
-            JSON.stringify(next),
-          );
-        } catch {}
+          localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+        } catch { }
         return next;
       });
     }
@@ -461,11 +457,8 @@ export function StaffSidebar({
     setCollapsedCategories((prev) => {
       const next = { ...prev, [category]: !prev[category] };
       try {
-        localStorage.setItem(
-          "vitalcore_sidebar_collapsed_categories",
-          JSON.stringify(next),
-        );
-      } catch {}
+        localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+      } catch { }
       return next;
     });
   };
@@ -480,75 +473,65 @@ export function StaffSidebar({
     });
     setCollapsedCategories(next);
     try {
-      localStorage.setItem(
-        "vitalcore_sidebar_collapsed_categories",
-        JSON.stringify(next),
-      );
-    } catch {}
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+    } catch { }
   };
 
   const expandAll = () => {
     setCollapsedCategories({});
     try {
-      localStorage.removeItem("vitalcore_sidebar_collapsed_categories");
-    } catch {}
+      localStorage.removeItem(COLLAPSED_KEY);
+    } catch { }
   };
 
   return (
     <aside
       className={cn(
-        // Mobile: always icon-only, fixed width, regardless of isCollapsed —
-        // that state only applies at lg+ where there's room to expand.
-        "flex h-full w-16 shrink-0 flex-col border-r border-border/60 bg-card/60 backdrop-blur-xl transition-all duration-300 ease-in-out",
+        // Below lg: always icon-only. The collapsed state only applies at lg+.
+        "flex h-full w-16 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200",
         isCollapsed ? "lg:w-16" : "lg:w-64",
         className,
       )}
     >
-      {/* Header — fixed, never scrolls */}
-      <div className="p-3">
-        <div
-          className={cn(
-            "flex items-center gap-2.5 rounded-xl border border-border/40 bg-muted/30 px-2 py-1.5 justify-center",
-            !isCollapsed && "lg:justify-start",
-          )}
-        >
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <HeartPulse className="size-4" />
-          </div>
-          <div
-            className={cn("hidden overflow-hidden", !isCollapsed && "lg:block")}
-          >
-            <p className="truncate text-[11px] font-bold text-foreground">
-              Clinical workspace
-            </p>
-            <p className="truncate text-[10px] text-muted-foreground">
-              All modules
-            </p>
-          </div>
+      {/* Header — fixed */}
+      <div
+        className={cn(
+          "flex h-14 items-center justify-center gap-3 border-b px-3",
+          !isCollapsed && "lg:justify-start",
+        )}
+      >
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <HeartPulse className="size-4" aria-hidden="true" />
+        </div>
+        <div className={cn("hidden min-w-0", !isCollapsed && "lg:block")}>
+          <p className="truncate text-sm font-semibold leading-tight">
+            VitalCore
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            Clinical workspace
+          </p>
         </div>
       </div>
 
-      {/* Quick Collapse / Expand All controls when sidebar is open */}
+      {/* Expand / collapse all sections */}
       {!isCollapsed && (
-        <div className="hidden lg:flex items-center justify-between px-3 pt-1 pb-2 text-[10px] text-muted-foreground/60 border-b border-border/30 mx-2 mb-1">
-          <span className="font-semibold uppercase tracking-wider text-[9px]">
-            Sections
-          </span>
-          <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="mx-3 hidden items-center justify-between py-2 text-xs text-muted-foreground lg:flex">
+          <span>Sections</span>
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={expandAll}
-              className="text-muted-foreground hover:text-primary transition-colors cursor-pointer px-1 py-0.5 rounded hover:bg-muted/40"
-              title="Expand all sections"
+              className="rounded-sm px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Expand all
             </button>
-            <span className="opacity-40">|</span>
+            <span aria-hidden="true" className="opacity-40">
+              ·
+            </span>
             <button
               type="button"
               onClick={collapseAll}
-              className="text-muted-foreground hover:text-primary transition-colors cursor-pointer px-1 py-0.5 rounded hover:bg-muted/40"
-              title="Collapse other sections"
+              className="rounded-sm px-1.5 py-0.5 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Collapse
             </button>
@@ -556,53 +539,46 @@ export function StaffSidebar({
         </div>
       )}
 
-      {/* Nav — the only scrollable region, so header/footer stay pinned */}
-      <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+      {/* Nav — the only scrollable region */}
+      <nav
+        aria-label="Workspace"
+        className="flex-1 space-y-3 overflow-y-auto px-3 py-3"
+      >
         {visibleCategories.map((cat) => {
-          const CategoryIcon = cat.icon;
           const isCatCollapsed = Boolean(collapsedCategories[cat.category]);
-          const containsActive = cat.items.some((item) => item.key === activeTab);
+          const containsActive = cat.items.some(
+            (item) => item.key === activeTab,
+          );
 
           return (
-            <div key={cat.category} className="space-y-1">
-              {/* Category Header: button when expanded, hidden on mobile/collapsed */}
+            <div key={cat.category} className="space-y-0.5">
+              {/* Group label (lg+ and expanded only) */}
               <button
                 type="button"
                 onClick={() => toggleCategory(cat.category)}
+                aria-expanded={!isCatCollapsed}
                 className={cn(
-                  "group flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[10px] font-extrabold uppercase tracking-wider transition-colors",
+                  "w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   containsActive
-                    ? "text-primary/95 bg-primary/5"
-                    : "text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground",
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                   isCollapsed ? "hidden" : "hidden lg:flex",
                 )}
-                title={
-                  isCatCollapsed
-                    ? `Expand ${cat.category}`
-                    : `Collapse ${cat.category}`
-                }
               >
-                <div className="flex items-center gap-1.5 truncate">
-                  {CategoryIcon && (
-                    <CategoryIcon className="size-3 text-muted-foreground/70 group-hover:text-primary transition-colors" />
-                  )}
-                  <span className="truncate">{cat.category}</span>
-                  <span className="text-[9px] font-medium text-muted-foreground/50 lowercase">
-                    ({cat.items.length})
-                  </span>
-                </div>
+                <span className="truncate">{cat.category}</span>
                 <ChevronDown
+                  aria-hidden="true"
                   className={cn(
-                    "size-3 text-muted-foreground/60 group-hover:text-foreground transition-transform duration-200",
+                    "size-3.5 shrink-0 transition-transform duration-200",
                     isCatCollapsed ? "-rotate-90" : "rotate-0",
                   )}
                 />
               </button>
 
-              {/* Submenu items list */}
+              {/* Items */}
               <div
                 className={cn(
-                  "space-y-1 transition-all duration-200",
+                  "space-y-0.5",
                   !isCollapsed && isCatCollapsed ? "lg:hidden" : "block",
                 )}
               >
@@ -616,44 +592,32 @@ export function StaffSidebar({
                       onClick={() => onSelectTab(item.key)}
                       type="button"
                       title={item.label}
+                      aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "group relative flex w-full items-center justify-center gap-3 rounded-xl px-0 py-2.5 text-xs font-semibold transition-all",
+                        "flex h-10 w-full items-center justify-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         !isCollapsed && "lg:justify-start lg:px-3",
                         isActive
-                          ? "bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20"
-                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                          ? "bg-accent font-medium text-primary"
+                          : "text-sidebar-foreground hover:bg-muted",
                       )}
                     >
-                      <Icon
-                        className={cn(
-                          "size-4 shrink-0 transition-transform group-hover:scale-110",
-                          isActive
-                            ? "text-white"
-                            : "text-muted-foreground group-hover:text-primary",
-                        )}
-                      />
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
 
-                      <div
+                      <span
                         className={cn(
-                          "hidden flex-1 items-center justify-between overflow-hidden",
+                          "hidden min-w-0 flex-1 items-center justify-between gap-2",
                           !isCollapsed && "lg:flex",
                         )}
                       >
                         <span className="truncate">{item.label}</span>
                         {item.badge && !isActive && (
-                          <Badge
-                            variant="outline"
-                            className={cn(
-                              "px-1.5 py-0 text-[9px] font-bold",
-                              item.badgeColor,
-                            )}
-                          >
+                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                             {item.badge}
-                          </Badge>
+                          </span>
                         )}
-                      </div>
+                      </span>
 
-                      <span className="sr-only">{item.label}</span>
+                      <span className="sr-only lg:hidden">{item.label}</span>
                     </button>
                   );
                 })}
@@ -663,14 +627,14 @@ export function StaffSidebar({
         })}
       </nav>
 
-      {/* Footer — fixed, hidden on mobile since collapse doesn't apply there */}
-      <div className="hidden border-t border-border/60 p-3 lg:block">
+      {/* Footer — fixed; collapse control only exists at lg+ */}
+      <div className="hidden border-t p-3 lg:block">
         <Button
           variant="ghost"
-          size="sm"
           onClick={onToggleCollapse}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           className={cn(
-            "flex w-full items-center gap-2 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground",
+            "h-9 w-full text-sm text-muted-foreground hover:text-foreground",
             isCollapsed ? "justify-center px-0" : "justify-between px-3",
           )}
         >

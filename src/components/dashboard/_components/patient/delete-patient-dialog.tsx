@@ -40,9 +40,9 @@ export function DeletePatientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl">
+      <DialogContent className="max-w-md rounded-lg">
         <DialogHeader>
-          <div className="flex size-11 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 mb-2">
+          <div className="flex size-11 items-center justify-center rounded-lg bg-destructive-subtle text-destructive mb-2">
             <Trash2 className="size-5" />
           </div>
           <DialogTitle className="text-lg font-bold text-foreground">
@@ -57,20 +57,20 @@ export function DeletePatientDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-3.5 rounded-xl border border-rose-500/20 bg-rose-500/5 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+        <div className="p-3.5 rounded-lg border border-destructive bg-destructive-subtle text-xs text-destructive dark:text-destructive flex items-start gap-2.5">
           <AlertTriangle className="size-4 shrink-0 mt-0.5" />
           <span>
             Clinical history, vitals, prescriptions, and historical transfers linked to this MRN will be permanently archived.
           </span>
         </div>
 
-        <DialogFooter className="pt-3 border-t border-border/60">
+        <DialogFooter className="pt-3 border-t border-border">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl"
+            className="rounded-lg"
           >
             Cancel
           </Button>
@@ -80,7 +80,7 @@ export function DeletePatientDialog({
             size="sm"
             disabled={deleteMutation.isPending}
             onClick={handleDelete}
-            className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold"
+            className="rounded-lg bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold"
           >
             {deleteMutation.isPending ? "Deleting..." : "Confirm Delete"}
           </Button>

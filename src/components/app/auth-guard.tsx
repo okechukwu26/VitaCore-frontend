@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRolesQuery } from "@/hooks";
 import { useAttendanceSSE } from "@/hooks/useAttendanceSSE";
+import { useGetCurrentSubscription } from "@/hooks/query/subscription";
+import { isTrialExpired } from "@/lib/subscription-utils";
 
 type AuthGuardProps = {
   children: React.ReactNode;
@@ -44,6 +46,7 @@ export function AuthGuard({
   const accessToken = useAuthStore((state) => state.accessToken);
   const account = useAuthStore((state) => state.account);
   const patient = useAuthStore((state) => state.patient);
+  const tenant = useAuthStore((state) => state.tenant);
   const hasAnyPermission = useAuthStore((state) => state.hasAnyPermission);
   const isOwner = useAuthStore((state) => state.isOwner);
 
@@ -53,6 +56,24 @@ export function AuthGuard({
     !requiredAnyPermission ||
     isOwner() ||
     hasAnyPermission(requiredAnyPermission);
+
+  const updateTenantSubscription = useAuthStore(
+    (state) => state.updateTenantSubscription,
+  );
+
+  const { data: currentSub } = useGetCurrentSubscription({
+    enabled: Boolean(mounted && authenticated && !isPatientSession),
+  });
+
+  useEffect(() => {
+    if (currentSub) {
+      updateTenantSubscription(currentSub);
+    }
+  }, [currentSub, updateTenantSubscription]);
+
+  const activeSub =
+    currentSub !== undefined ? currentSub : tenant?.currentSubscription;
+  const trialHasExpired = !isPatientSession && isTrialExpired(activeSub);
 
   useEffect(() => {
     setMounted(true);
@@ -72,6 +93,11 @@ export function AuthGuard({
       return;
     }
 
+    if (trialHasExpired) {
+      router.replace("/trial-expired");
+      return;
+    }
+
     if (!authorized) {
       router.replace(unauthorizedRedirectTo);
     }
@@ -79,10 +105,32 @@ export function AuthGuard({
     mounted,
     authenticated,
     isPatientSession,
+    trialHasExpired,
     authorized,
     unauthorizedRedirectTo,
     router,
   ]);
+
+  if (
+    !mounted ||
+    !authenticated ||
+    isPatientSession ||
+    trialHasExpired ||
+    !authorized
+  ) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        <div className="flex flex-col items-center gap-3">
+          <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="text-xs">
+            {trialHasExpired
+              ? "Checking workspace subscription..."
+              : "Loading your clinical workspace..."}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!mounted || !authenticated || isPatientSession || !authorized) {
     return (
@@ -99,12 +147,12 @@ export function AuthGuard({
 }
 
 const ROLE_APPEARANCES = [
-  "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30",
-  "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30",
-  "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/30",
-  "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
-  "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-  "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
+  "bg-info-subtle text-info dark:text-info border-info",
+  "bg-accent text-primary dark:text-primary border-primary",
+  "bg-info-subtle text-info dark:text-info border-violet-500/30",
+  "bg-warning-subtle text-warning dark:text-warning border-warning",
+  "bg-success-subtle text-success dark:text-success border-success",
+  "bg-destructive-subtle text-destructive dark:text-destructive border-destructive",
 ];
 
 function appearanceForLabel(label: string): string {
@@ -133,6 +181,40 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   useAttendanceSSE();
 
+  const { data: liveSub } = useGetCurrentSubscription();
+  console.log(liveSub);
+  const trialEndsAt =
+    liveSub?.trialEndsAt || tenant?.currentSubscription?.trialEndsAt;
+
+  useEffect(() => {
+    if (liveSub?.status === "ACTIVE") {
+      return;
+    }
+    if (!trialEndsAt) return;
+
+    const expiryTime = new Date(trialEndsAt).getTime();
+    if (isNaN(expiryTime)) return;
+
+    const remaining = expiryTime - Date.now();
+    if (remaining <= 0) {
+      toast.warning(
+        "Your facility free trial has ended. Redirecting to payment...",
+      );
+      router.replace("/trial-expired");
+      return;
+    }
+
+    if (remaining < 24 * 60 * 60 * 1000) {
+      const timer = setTimeout(() => {
+        toast.warning(
+          "Your facility free trial has concluded. Redirecting to payment...",
+        );
+        router.replace("/trial-expired");
+      }, remaining);
+      return () => clearTimeout(timer);
+    }
+  }, [trialEndsAt, router]);
+
   function handleSignOut() {
     clearSession();
     toast.success("Signed out successfully");
@@ -141,26 +223,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="border-b border-border/60 bg-card/80 backdrop-blur-xl sticky top-0 z-40">
+      <header className="border-b border-border bg-card/80 sticky top-0 z-40">
         <div className="flex h-14 sm:h-16 w-full items-center justify-between px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/"
-              className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-gradient-to-tr from-sky-600 via-teal-500 to-emerald-400 text-white shadow-md shadow-sky-500/20"
+              className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg sm:rounded-lg bg-primary text-white"
             >
               <Activity className="size-4 sm:size-5" />
             </Link>
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="truncate font-extrabold text-foreground text-xs sm:text-sm md:text-base">
+                <span className="truncate font-semibold text-foreground text-xs sm:text-sm md:text-base">
                   {tenant?.name ?? "VitalCore Facility"}
                 </span>
                 <Badge
                   variant="outline"
-                  className={`hidden xs:inline-flex shrink-0 text-[9px] sm:text-[10px] font-bold py-0 px-1.5 ${
+                  className={`hidden xs:inline-flex shrink-0 text-xs sm:text-xs font-bold py-0 px-1.5 ${
                     isOwner
-                      ? "bg-primary/10 text-primary border-primary/30"
+                      ? "bg-accent text-primary border-primary"
                       : "bg-muted text-muted-foreground border-border"
                   }`}
                 >
@@ -170,7 +252,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   {isOwner ? "Owner" : displayLabel}
                 </Badge>
               </div>
-              <p className="truncate text-[10px] sm:text-[11px] text-muted-foreground font-medium -mt-0.5">
+              <p className="truncate text-xs sm:text-xs text-muted-foreground font-medium -mt-0.5">
                 {displayName} • Staff Workspace
               </p>
             </div>
@@ -190,7 +272,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               variant="ghost"
               onClick={handleSignOut}
               aria-label="Sign out"
-              className="size-8 sm:size-auto sm:px-3 rounded-lg sm:rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 font-semibold sm:text-xs"
+              className="size-8 sm:size-auto sm:px-3 rounded-lg sm:rounded-lg text-destructive hover:text-destructive hover:bg-destructive-subtle font-semibold sm:text-xs"
             >
               <LogOut className="size-4 sm:size-3.5 sm:mr-1" />
               <span className="hidden sm:inline">Sign out</span>

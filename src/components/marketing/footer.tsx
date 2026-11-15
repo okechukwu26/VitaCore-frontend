@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/50 bg-gradient-to-b from-background via-muted/20 to-muted/50">
+    <footer className="border-t border-border/50 bg-primary">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {/* Main Footer Grid */}
         <div className="grid gap-10 lg:grid-cols-5">
@@ -16,20 +16,20 @@ export function Footer() {
               className="flex items-center gap-2.5 font-bold tracking-tight"
               aria-label={`${siteConfig.name} home`}
             >
-              <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-tr from-sky-600 to-teal-500 text-white shadow-sm">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-white shadow-sm">
                 <Activity className="size-4" aria-hidden="true" />
               </div>
-              <span className="text-xl font-extrabold text-foreground">{siteConfig.name}</span>
+              <span className="text-xl font-semibold text-foreground">{siteConfig.name}</span>
             </Link>
             <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
               The modern, cloud-native healthcare operations platform. Unifying Electronic Medical Records (EMR), scheduling, clinical triage, diagnostics, pharmacy, and billing in one secure multi-tenant architecture.
             </p>
 
             {/* Live Telemetry Status Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-success bg-success-subtle px-3 py-1 text-xs font-medium text-success dark:text-success">
               <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-subtle opacity-75"></span>
+                <span className="relative inline-flex size-2 rounded-full bg-success-subtle"></span>
               </span>
               <span>All Systems Operational (99.99% Uptime)</span>
             </div>
@@ -115,19 +115,19 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-emerald-500 shrink-0" />
+                <ShieldCheck className="size-4 text-success shrink-0" />
                 <span>Tenant-Isolated Database</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="size-4 text-success shrink-0" />
                 <span>HIPAA Aligned Standards</span>
               </li>
               <li className="flex items-center gap-2">
-                <Lock className="size-4 text-emerald-500 shrink-0" />
+                <Lock className="size-4 text-success shrink-0" />
                 <span>256-bit AES Encryption</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="size-4 text-success shrink-0" />
                 <span>Automated Audit Logs</span>
               </li>
             </ul>
@@ -135,7 +135,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 sm:flex-row text-xs text-muted-foreground">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row text-xs text-muted-foreground">
           <p>
             &copy; {new Date().getFullYear()} {siteConfig.name}, Inc. All rights reserved.
           </p>

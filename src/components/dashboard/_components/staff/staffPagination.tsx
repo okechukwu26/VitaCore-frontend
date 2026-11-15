@@ -48,7 +48,7 @@ export function StaffPagination({
   const to = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-border/60 px-4 py-3 text-xs sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:flex-row">
       <div className="flex items-center gap-3 text-muted-foreground">
         <span>
           Showing{" "}

@@ -37,6 +37,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useHmoProvidersQuery, useHmoClaimsQuery } from "@/hooks/query/operations";
 import { usePatientsQuery } from "@/hooks/query/patient";
+import { useDebouncedValue } from "@/hooks/query/useDebounceSearch";
+import { AppPagination } from "@/components/dashboard/_components/AppPagination";
 import {
   useSubmitClaimMutation,
   useUpdateClaimStatusMutation,
@@ -47,9 +49,14 @@ export function InsuranceHmoView() {
   const [activeTab, setActiveTab] = useState<"claims" | "providers">("claims");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [claimsPage, setClaimsPage] = useState(1);
+  const [providersPage, setProvidersPage] = useState(1);
+  const pageSize = 10;
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [selectedClaim, setSelectedClaim] = useState<InsuranceClaim | null>(null);
+
+  const debouncedSearch = useDebouncedValue(searchQuery, 350);
 
   const [claimForm, setClaimForm] = useState({
     providerName: "Hygeia HMO",
@@ -65,23 +72,23 @@ export function InsuranceHmoView() {
     amountApproved: 250,
   });
 
-  const { data: providers = [], isLoading: loadingProviders } = useHmoProvidersQuery();
-  const { data: claims = [], isLoading: loadingClaims } = useHmoClaimsQuery();
+  const { data: providers = [], isLoading: loadingProviders } = useHmoProvidersQuery({
+    search: activeTab === "providers" && debouncedSearch ? debouncedSearch : undefined,
+  });
+  const { data: claims = [], isLoading: loadingClaims } = useHmoClaimsQuery({
+    search: activeTab === "claims" && debouncedSearch ? debouncedSearch : undefined,
+    status: statusFilter !== "ALL" ? statusFilter : undefined,
+  });
   const { data: patients = [] } = usePatientsQuery();
+
+  const totalClaimsCount = claims.length;
+  const paginatedClaims = claims.slice((claimsPage - 1) * pageSize, claimsPage * pageSize);
+
+  const totalProvidersCount = providers.length;
+  const paginatedProviders = providers.slice((providersPage - 1) * pageSize, providersPage * pageSize);
 
   const submitMutation = useSubmitClaimMutation();
   const updateStatusMutation = useUpdateClaimStatusMutation(selectedClaim?.id ?? "");
-
-  const filteredClaims = claims.filter((c) => {
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      c.claimNumber.toLowerCase().includes(q) ||
-      c.patientName.toLowerCase().includes(q) ||
-      c.providerName.toLowerCase().includes(q) ||
-      c.policyNumber.toLowerCase().includes(q);
-    const matchesStatus = statusFilter === "ALL" || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   const totalClaimed = claims.reduce((acc, c) => acc + (c.amountClaimed || 0), 0);
   const totalApproved = claims
@@ -161,7 +168,7 @@ export function InsuranceHmoView() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Total Claims</span>
@@ -174,37 +181,37 @@ export function InsuranceHmoView() {
           </CardContent>
         </Card>
 
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-xs">
+        <Card className="border-warning bg-warning-subtle shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400">
+            <CardDescription className="flex items-center justify-between text-xs text-warning dark:text-warning">
               <span>Pending Review</span>
-              <Clock className="h-4 w-4 text-amber-600" />
+              <Clock className="h-4 w-4 text-warning" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <CardTitle className="text-2xl font-bold text-warning dark:text-warning">
               {pendingCount}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-amber-600/80">Awaiting HMO adjudication</div>
+            <div className="text-xs text-warning/80">Awaiting HMO adjudication</div>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-xs">
+        <Card className="border-success bg-success-subtle shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="flex items-center justify-between text-xs text-success dark:text-success">
               <span>Approved & Settled</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <CardTitle className="text-2xl font-bold text-success dark:text-success">
               ${totalApproved.toLocaleString()}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-emerald-600/80">Reimbursement secured</div>
+            <div className="text-xs text-success/80">Reimbursement secured</div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Active HMOs</span>
@@ -243,7 +250,7 @@ export function InsuranceHmoView() {
       </div>
 
       {activeTab === "claims" ? (
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-3">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
@@ -251,12 +258,21 @@ export function InsuranceHmoView() {
                 <Input
                   placeholder="Search claim #, patient, policy..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setClaimsPage(1);
+                  }}
                   className="pl-9 h-9"
                 />
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <Select
+                  value={statusFilter}
+                  onValueChange={(val) => {
+                    setStatusFilter(val);
+                    setClaimsPage(1);
+                  }}
+                >
                   <SelectTrigger className="h-9 w-full sm:w-44">
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
@@ -294,14 +310,14 @@ export function InsuranceHmoView() {
                         Loading insurance claims...
                       </td>
                     </tr>
-                  ) : filteredClaims.length === 0 ? (
+                  ) : paginatedClaims.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                         No HMO claims found.
                       </td>
                     </tr>
                   ) : (
-                    filteredClaims.map((claim) => (
+                    paginatedClaims.map((claim) => (
                       <tr key={claim.id} className="hover:bg-muted/30 transition-colors">
                         <td className="px-4 py-3 font-mono font-medium text-foreground">
                           {claim.claimNumber}
@@ -324,7 +340,7 @@ export function InsuranceHmoView() {
                         </td>
                         <td className="px-4 py-3 text-right font-semibold">
                           {claim.amountApproved ? (
-                            <span className="text-emerald-600 dark:text-emerald-400">
+                            <span className="text-success dark:text-success">
                               ${claim.amountApproved.toFixed(2)}
                             </span>
                           ) : (
@@ -333,15 +349,15 @@ export function InsuranceHmoView() {
                         </td>
                         <td className="px-4 py-3 text-center">
                           {claim.status === "APPROVED" ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                            <Badge className="bg-success-subtle text-success dark:text-success border-success">
                               Approved
                             </Badge>
                           ) : claim.status === "SETTLED" ? (
-                            <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+                            <Badge className="bg-info-subtle text-info dark:text-info border-info">
                               Settled
                             </Badge>
                           ) : claim.status === "PENDING" ? (
-                            <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                            <Badge className="bg-warning-subtle text-warning dark:text-warning border-warning">
                               Pending
                             </Badge>
                           ) : (
@@ -371,16 +387,46 @@ export function InsuranceHmoView() {
                 </tbody>
               </table>
             </div>
+            {totalClaimsCount > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+                <span>
+                  Showing {Math.min((claimsPage - 1) * pageSize + 1, totalClaimsCount)} to{" "}
+                  {Math.min(claimsPage * pageSize, totalClaimsCount)} of {totalClaimsCount} claims
+                </span>
+                <AppPagination
+                  page={claimsPage}
+                  limit={pageSize}
+                  total={totalClaimsCount}
+                  onPageChange={setClaimsPage}
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
       ) : (
         /* Providers Tab */
-        <Card className="border-border/60 shadow-xs">
-          <CardHeader>
-            <CardTitle className="text-lg">Accredited Health Maintenance Organizations</CardTitle>
-            <CardDescription>
-              Registered third-party health insurance payers, tariff tiers, and enrolled patient counts.
-            </CardDescription>
+        <Card className="border-border shadow-xs">
+          <CardHeader className="pb-3">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-lg">Accredited Health Maintenance Organizations</CardTitle>
+                <CardDescription>
+                  Registered third-party health insurance payers, tariff tiers, and enrolled patient counts.
+                </CardDescription>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search provider name or code..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setProvidersPage(1);
+                  }}
+                  className="pl-9 h-9"
+                />
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -402,14 +448,14 @@ export function InsuranceHmoView() {
                         Loading HMO providers...
                       </td>
                     </tr>
-                  ) : providers.length === 0 ? (
+                  ) : paginatedProviders.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
                         No HMO providers found.
                       </td>
                     </tr>
                   ) : (
-                    providers.map((hmo) => (
+                    paginatedProviders.map((hmo) => (
                       <tr key={hmo.id} className="hover:bg-muted/30 transition-colors">
                         <td className="px-4 py-3 font-mono font-medium text-foreground">
                           {hmo.code}
@@ -423,7 +469,7 @@ export function InsuranceHmoView() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                          <Badge className="bg-success-subtle text-success dark:text-success border-success">
                             {hmo.status || "ACTIVE"}
                           </Badge>
                         </td>
@@ -433,6 +479,20 @@ export function InsuranceHmoView() {
                 </tbody>
               </table>
             </div>
+            {totalProvidersCount > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+                <span>
+                  Showing {Math.min((providersPage - 1) * pageSize + 1, totalProvidersCount)} to{" "}
+                  {Math.min(providersPage * pageSize, totalProvidersCount)} of {totalProvidersCount} providers
+                </span>
+                <AppPagination
+                  page={providersPage}
+                  limit={pageSize}
+                  total={totalProvidersCount}
+                  onPageChange={setProvidersPage}
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

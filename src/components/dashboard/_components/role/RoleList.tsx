@@ -38,7 +38,7 @@ export function RoleList({
   );
 
   return (
-    <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl flex flex-col lg:h-[640px]">
+    <Card className="border-border bg-card rounded-lg flex flex-col lg:h-[640px]">
       <CardHeader className="pb-3 shrink-0">
         <CardTitle className="text-sm font-bold flex items-center justify-between">
           <span>Facility Roles</span>
@@ -55,7 +55,7 @@ export function RoleList({
             placeholder="Search roles..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 rounded-lg bg-background/60 text-xs"
+            className="pl-8 h-8 rounded-lg bg-background text-xs"
           />
         </div>
       </CardHeader>
@@ -63,7 +63,7 @@ export function RoleList({
         {isLoading ? (
           <div className="space-y-2">
             {[1, 2, 3, 4].map((n) => (
-              <Skeleton key={n} className="h-12 rounded-xl" />
+              <Skeleton key={n} className="h-12 rounded-lg" />
             ))}
           </div>
         ) : (
@@ -73,10 +73,10 @@ export function RoleList({
               <div
                 key={r.id}
                 onClick={() => onSelect(r.id)}
-                className={`w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+                className={`w-full text-left p-3 rounded-lg border transition-all flex items-center justify-between cursor-pointer ${
                   isSelected
-                    ? "border-primary bg-primary/10 shadow-sm"
-                    : "border-border/60 hover:bg-muted/40"
+                    ? "border-primary bg-accent shadow-sm"
+                    : "border-border hover:bg-muted/40"
                 }`}
               >
                 <div>
@@ -87,13 +87,13 @@ export function RoleList({
                     {r.isSystem && (
                       <Badge
                         variant="outline"
-                        className="text-[9px] py-0 border-muted-foreground/30"
+                        className="text-xs py-0 border-muted-foreground/30"
                       >
                         System
                       </Badge>
                     )}
                   </div>
-                  <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">
                     {r.code}
                   </p>
                 </div>

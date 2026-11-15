@@ -40,7 +40,7 @@ export function ExtraShiftView() {
   }
 
   return (
-    <Card className="border-border/60 shadow-xs">
+    <Card className="border-border shadow-xs">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base"><CalendarPlus className="h-5 w-5 text-primary" /> Extra shifts</CardTitle>

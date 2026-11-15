@@ -16,13 +16,13 @@ import { fmtClock, fmtDay, timeRange, type SelectedItem } from "./calendar-utils
 
 const HEADER = {
     SHIFT: { Icon: Clock, iconClass: "text-primary", title: "Shift Schedule Details" },
-    LEAVE: { Icon: CalendarOff, iconClass: "text-amber-500", title: "Leave Application Details" },
-    EVENT: { Icon: CalendarDays, iconClass: "text-purple-500", title: "Calendar Event" },
+    LEAVE: { Icon: CalendarOff, iconClass: "text-warning", title: "Leave Application Details" },
+    EVENT: { Icon: CalendarDays, iconClass: "text-info", title: "Calendar Event" },
 } as const;
 
 function SummaryBox({ title, status, children }: { title: string; status?: string; children: ReactNode }) {
     return (
-        <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3.5">
+        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3.5">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{title}</span>
                 {status && <Badge variant="outline">{status}</Badge>}
@@ -72,8 +72,8 @@ function LeaveDetails({ leave: l }: { leave: CalendarLeaveItem }) {
             </SummaryBox>
 
             {l.reason && (
-                <div className="space-y-1 rounded-xl bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-foreground">
+                <div className="space-y-1 rounded-lg bg-muted/40 p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
                         Reason
                     </p>
                     <p className="text-muted-foreground">{l.reason}</p>
@@ -81,7 +81,7 @@ function LeaveDetails({ leave: l }: { leave: CalendarLeaveItem }) {
             )}
 
             {l.reviewNote && (
-                <div className="space-y-1 rounded-xl border border-primary/30 bg-primary/5 p-3">
+                <div className="space-y-1 rounded-lg border border-primary bg-accent p-3">
                     <p className="flex items-center gap-1 font-semibold text-primary">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Supervisor Feedback

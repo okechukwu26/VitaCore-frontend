@@ -24,22 +24,22 @@ function StatCard({
 }) {
   const toneClasses = {
     default: {
-      card: "border-border/60",
+      card: "border-border",
       text: "",
       icon: "text-muted-foreground",
       hint: "text-muted-foreground",
     },
     success: {
-      card: "border-emerald-500/20 bg-emerald-500/5",
-      text: "text-emerald-600 dark:text-emerald-400",
-      icon: "text-emerald-600",
-      hint: "text-emerald-600/80",
+      card: "border-success bg-success-subtle",
+      text: "text-success dark:text-success",
+      icon: "text-success",
+      hint: "text-success/80",
     },
     warning: {
-      card: "border-amber-500/20 bg-amber-500/5",
-      text: "text-amber-600 dark:text-amber-400",
-      icon: "text-amber-600",
-      hint: "text-amber-600/80",
+      card: "border-warning bg-warning-subtle",
+      text: "text-warning dark:text-warning",
+      icon: "text-warning",
+      hint: "text-warning/80",
     },
   }[tone];
 

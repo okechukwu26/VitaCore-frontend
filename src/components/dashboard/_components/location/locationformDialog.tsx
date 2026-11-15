@@ -637,7 +637,7 @@ export function LocationFormDialog({
                     <X className="h-3 w-3" />
                   </button>
                   {image.isPrimary && (
-                    <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-medium text-amber-950">
+                    <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-warning-subtle px-1.5 py-0.5 text-xs font-medium text-warning">
                       <Star className="h-2.5 w-2.5" fill="currentColor" />
                       Primary
                     </span>
@@ -668,9 +668,9 @@ export function LocationFormDialog({
                       type="button"
                       onClick={() => setPrimaryIndex(index)}
                       className={cn(
-                        "absolute bottom-1 left-1 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium transition-colors",
+                        "absolute bottom-1 left-1 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium transition-colors",
                         primaryIndex === index
-                          ? "bg-amber-400 text-amber-950"
+                          ? "bg-warning-subtle text-warning"
                           : "bg-black/50 text-white",
                       )}
                     >
@@ -691,14 +691,14 @@ export function LocationFormDialog({
                   className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
                 >
                   <ImagePlus className="h-5 w-5" />
-                  <span className="text-[11px]">Add photo</span>
+                  <span className="text-xs">Add photo</span>
                 </button>
               )}
             </div>
           </div>
 
           {error && (
-            <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>
+            <p className="text-xs text-destructive dark:text-destructive">{error}</p>
           )}
         </div>
 

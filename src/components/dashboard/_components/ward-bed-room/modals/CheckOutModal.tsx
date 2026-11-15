@@ -35,7 +35,7 @@ export function CheckOutModal({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-rose-600">
+            <DialogTitle className="flex items-center gap-2 text-destructive">
               <LogOut className="size-5" />
               Check Out Patient from Bed {bed?.code}
             </DialogTitle>

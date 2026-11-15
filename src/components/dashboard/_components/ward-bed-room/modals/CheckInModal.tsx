@@ -61,7 +61,7 @@ export function CheckInModal({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-emerald-600">
+            <DialogTitle className="flex items-center gap-2 text-success">
               <UserCheck className="size-5" />
               Check In Patient to Bed {bed?.code}
             </DialogTitle>
@@ -78,11 +78,17 @@ export function CheckInModal({
                   <SelectValue placeholder="Select patient" />
                 </SelectTrigger>
                 <SelectContent>
-                  {patients.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.firstName} {p.lastName} ({p.medicalRecordNo})
+                  {patients.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      No registered patients found
                     </SelectItem>
-                  ))}
+                  ) : (
+                    patients.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.firstName} {p.lastName} ({p.medicalRecordNo})
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>

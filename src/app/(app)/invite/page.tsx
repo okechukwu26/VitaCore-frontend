@@ -118,7 +118,7 @@ const InviteConfirmation = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-black/5 bg-white p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-lg border border-black/5 bg-white p-8 shadow-sm">
         {/* Verifying */}
         {view === "verifying" && (
           <div className="flex flex-col items-center py-8 text-center">
@@ -159,7 +159,7 @@ const InviteConfirmation = () => {
         {view === "review" && data && (
           <div>
             <div className="mb-6 flex flex-col items-center text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent">
                 <MailCheck className="h-6 w-6 text-primary" />
               </div>
               <p className="font-semibold text-slate-900">
@@ -170,7 +170,7 @@ const InviteConfirmation = () => {
               </p>
             </div>
 
-            <div className="space-y-3 rounded-xl border bg-slate-50/60 p-4">
+            <div className="space-y-3 rounded-lg border bg-slate-50/60 p-4">
               <div className="flex items-center gap-3">
                 <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
                 <div className="min-w-0">
@@ -244,7 +244,7 @@ const InviteConfirmation = () => {
             </button>
 
             <div className="mb-6 flex flex-col items-center text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent">
                 <Lock className="h-6 w-6 text-primary" />
               </div>
               <p className="font-semibold text-slate-900">

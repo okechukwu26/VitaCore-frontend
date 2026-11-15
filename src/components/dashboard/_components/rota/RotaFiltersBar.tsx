@@ -33,7 +33,7 @@ const SHIFT_OPTIONS = [
   { value: "ON_CALL", label: "On-Call Duty" },
 ];
 
-const triggerClass = "w-full min-w-0 rounded-xl bg-card";
+const triggerClass = "w-full min-w-0 rounded-lg bg-card";
 const iconClass = "mr-2 h-4 w-4 shrink-0 text-muted-foreground";
 
 export function RotaFiltersBar({
@@ -81,7 +81,7 @@ export function RotaFiltersBar({
             placeholder="Search staff, ward, notes, shift name..."
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            className="w-full min-w-0 rounded-xl bg-card pl-9"
+            className="w-full min-w-0 rounded-lg bg-card pl-9"
           />
         </div>
 

@@ -26,7 +26,7 @@ function WeekCard({
         <button
             type="button"
             onClick={onClick}
-            className={`w-full space-y-1 rounded-xl border p-2.5 text-left text-xs shadow-xs transition-all hover:border-primary/50 ${tint ?? ""}`}
+            className={`w-full space-y-1 rounded-lg border p-2.5 text-left text-xs shadow-xs transition-all hover:border-primary ${tint ?? ""}`}
             style={{ borderLeftWidth: 4, borderLeftColor: color }}
         >
             {children}
@@ -46,7 +46,7 @@ export function WeekView({ cursor, itemsByDate, mine, todayKey, onSelect }: Prop
     const days = useMemo(() => getWeekDays(cursor), [cursor]);
 
     return (
-        <Card className="overflow-hidden border-border/70 shadow-xs">
+        <Card className="overflow-hidden border-border shadow-xs">
             <div className="overflow-x-auto">
                 <div className="grid min-w-[840px] grid-cols-7 divide-x divide-border/60">
                     {days.map(({ date, dateStr }) => {
@@ -59,7 +59,7 @@ export function WeekView({ cursor, itemsByDate, mine, todayKey, onSelect }: Prop
                                     className={`mb-2 border-b pb-2 text-center ${isToday ? "font-bold text-primary" : "text-muted-foreground"
                                         }`}
                                 >
-                                    <p className="text-[11px] uppercase tracking-wider">
+                                    <p className="text-xs uppercase tracking-wider">
                                         {WEEKDAY_NAMES[date.getUTCDay()]}
                                     </p>
                                     <p
@@ -83,12 +83,12 @@ export function WeekView({ cursor, itemsByDate, mine, todayKey, onSelect }: Prop
                                                 {staffPrefix(mine, s.staffName, " · ")}
                                                 {s.title}
                                             </p>
-                                            <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                            <p className="flex items-center gap-1 text-xs text-muted-foreground">
                                                 <Clock className="h-3 w-3" />
                                                 {timeRange(s.startsAt, s.endsAt)}
                                             </p>
                                             {s.departmentName && (
-                                                <p className="truncate text-[10px] text-muted-foreground">
+                                                <p className="truncate text-xs text-muted-foreground">
                                                     {s.departmentName}
                                                 </p>
                                             )}
@@ -99,14 +99,14 @@ export function WeekView({ cursor, itemsByDate, mine, todayKey, onSelect }: Prop
                                         <WeekCard
                                             key={l.id}
                                             color={l.color || "#F59E0B"}
-                                            tint="bg-amber-500/5"
+                                            tint="bg-warning-subtle"
                                             onClick={() => onSelect({ type: "LEAVE", item: l })}
                                         >
                                             <p className="truncate font-bold text-foreground">
                                                 {staffPrefix(mine, l.staffName, " · ")}
                                                 {l.title}
                                             </p>
-                                            <p className="text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                                            <p className="text-xs font-semibold text-warning dark:text-warning">
                                                 {l.daysCount} days · {l.status}
                                             </p>
                                         </WeekCard>
@@ -116,7 +116,7 @@ export function WeekView({ cursor, itemsByDate, mine, todayKey, onSelect }: Prop
                                         <WeekCard
                                             key={e.id}
                                             color="#8B5CF6"
-                                            tint="bg-purple-500/5"
+                                            tint="bg-info-subtle"
                                             onClick={() => onSelect({ type: "EVENT", item: e })}
                                         >
                                             <p className="truncate font-bold text-foreground">{e.title}</p>

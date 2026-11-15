@@ -51,15 +51,15 @@ export function CancelAppointmentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl p-6">
+      <DialogContent className="max-w-md rounded-lg p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-rose-600">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600">
+            <div className="flex items-center gap-2 text-destructive">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-destructive-subtle text-destructive">
                 <XCircle className="size-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-bold text-rose-600">
+                <DialogTitle className="text-lg font-bold text-destructive">
                   Cancel Appointment
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
@@ -79,7 +79,7 @@ export function CancelAppointmentDialog({
             </Label>
             <Textarea
               placeholder="e.g. Patient called to cancel, Physician unavailable, Rescheduled to another date..."
-              className="rounded-xl bg-background/70 text-xs min-h-[80px]"
+              className="rounded-lg bg-background/70 text-xs min-h-[80px]"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               disabled={cancelMutation.isPending}
@@ -92,7 +92,7 @@ export function CancelAppointmentDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={cancelMutation.isPending}
             >
               Keep Appointment
@@ -101,7 +101,7 @@ export function CancelAppointmentDialog({
               type="submit"
               variant="destructive"
               disabled={cancelMutation.isPending}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               {cancelMutation.isPending ? (
                 <>

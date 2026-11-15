@@ -92,6 +92,13 @@ export function AdmissionsView() {
   });
 
   const activeAdmissionsCount = admissions.filter((a) => a.status === "ADMITTED").length;
+  const totalBedsCount = stats?.totalBeds ?? (availableBeds.length + activeAdmissionsCount);
+  const realOccupancyRate =
+    stats?.occupancyRate !== undefined
+      ? stats.occupancyRate
+      : totalBedsCount > 0
+      ? Math.round((activeAdmissionsCount / totalBedsCount) * 100)
+      : 0;
 
   function handleAdmit(e: React.FormEvent) {
     e.preventDefault();
@@ -175,7 +182,7 @@ export function AdmissionsView() {
 
         <Button
           onClick={() => setIsAdmitOpen(true)}
-          className="gap-2 bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20 hover:opacity-90"
+          className="gap-2 bg-primary text-white hover:opacity-90"
         >
           <Plus className="size-4" />
           Admit Patient
@@ -184,49 +191,49 @@ export function AdmissionsView() {
 
       {/* Summary KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+        <Card className="border-border bg-card">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current Inpatients</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{activeAdmissionsCount}</p>
+              <p className="text-2xl font-semibold text-foreground mt-1">{activeAdmissionsCount}</p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info dark:text-info">
               <UserCheck className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+        <Card className="border-border bg-card">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Available Beds</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{stats?.availableBeds ?? availableBeds.length}</p>
+              <p className="text-2xl font-semibold text-foreground mt-1">{stats?.availableBeds ?? availableBeds.length}</p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-success-subtle text-success dark:text-success">
               <BedDouble className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+        <Card className="border-border bg-card">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Bed Occupancy Rate</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{stats?.occupancyRate ?? 56}%</p>
+              <p className="text-2xl font-semibold text-foreground mt-1">{realOccupancyRate}%</p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-warning-subtle text-warning dark:text-warning">
               <Building2 className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+        <Card className="border-border bg-card">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Admissions</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{admissions.length}</p>
+              <p className="text-2xl font-semibold text-foreground mt-1">{admissions.length}</p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info dark:text-info">
               <ClipboardList className="size-5" />
             </div>
           </CardContent>
@@ -234,7 +241,7 @@ export function AdmissionsView() {
       </div>
 
       {/* Filter & Search Bar */}
-      <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+      <Card className="border-border bg-card">
         <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -242,14 +249,14 @@ export function AdmissionsView() {
               placeholder="Search by patient name, MRN, or diagnosis..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-background/50"
+              className="pl-9 bg-background"
             />
           </div>
 
           <div className="flex items-center gap-2">
             <Filter className="size-4 text-muted-foreground" />
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[160px] bg-background/50">
+              <SelectTrigger className="w-[160px] bg-background">
                 <SelectValue placeholder="Filter status" />
               </SelectTrigger>
               <SelectContent>
@@ -265,7 +272,7 @@ export function AdmissionsView() {
       </Card>
 
       {/* Inpatients Table */}
-      <Card className="glass-card border-border/60 bg-card/60 backdrop-blur-md">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold text-foreground">Admission Records</CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
@@ -275,7 +282,7 @@ export function AdmissionsView() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">Patient</th>
                   <th className="px-4 py-3">MRN</th>
@@ -317,7 +324,7 @@ export function AdmissionsView() {
                             {adm.bed?.code || "Bed Unassigned"}
                           </span>
                           {adm.bed?.room?.ward?.name && (
-                            <span className="block text-[10px] text-muted-foreground">
+                            <span className="block text-xs text-muted-foreground">
                               {adm.bed.room.ward.name}
                             </span>
                           )}
@@ -333,9 +340,9 @@ export function AdmissionsView() {
                             variant="outline"
                             className={
                               adm.status === "ADMITTED"
-                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                                ? "bg-success-subtle text-success border-success"
                                 : adm.status === "DISCHARGED"
-                                ? "bg-sky-500/10 text-sky-600 border-sky-500/30"
+                                ? "bg-info-subtle text-info border-info"
                                 : "bg-muted text-muted-foreground"
                             }
                           >
@@ -348,7 +355,7 @@ export function AdmissionsView() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 px-2 text-[11px] gap-1"
+                                className="h-7 px-2 text-xs gap-1"
                                 onClick={() => {
                                   setSelectedAdmission(adm);
                                   setIsTransferOpen(true);
@@ -360,7 +367,7 @@ export function AdmissionsView() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 px-2 text-[11px] gap-1 border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
+                                className="h-7 px-2 text-xs gap-1 border-destructive text-destructive hover:bg-destructive-subtle"
                                 onClick={() => {
                                   setSelectedAdmission(adm);
                                   setIsDischargeOpen(true);
@@ -407,11 +414,17 @@ export function AdmissionsView() {
                     <SelectValue placeholder="Choose a registered patient" />
                   </SelectTrigger>
                   <SelectContent>
-                    {patients.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.firstName} {p.lastName} ({p.medicalRecordNo})
+                    {patients.length === 0 ? (
+                      <SelectItem value="none" disabled>
+                        No registered patients found
                       </SelectItem>
-                    ))}
+                    ) : (
+                      patients.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.firstName} {p.lastName} ({p.medicalRecordNo})
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -479,7 +492,7 @@ export function AdmissionsView() {
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleDischarge}>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-rose-600">
+              <DialogTitle className="flex items-center gap-2 text-destructive">
                 <LogOut className="size-5" />
                 Discharge Patient
               </DialogTitle>

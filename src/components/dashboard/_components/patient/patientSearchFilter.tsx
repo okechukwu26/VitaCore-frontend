@@ -26,7 +26,7 @@ export function PatientSearchFilters({
   onFilterGenderChange,
 }: PatientSearchFiltersProps) {
   return (
-    <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl shadow-xs">
+    <Card className="border-border bg-card rounded-lg shadow-xs">
       <CardContent className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
@@ -35,7 +35,7 @@ export function PatientSearchFilters({
               placeholder="Search by patient name, MRN (e.g. MRN-2026-0842), or phone..."
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
-              className="pl-9 h-10 rounded-xl bg-background/60 text-xs sm:text-sm"
+              className="pl-9 h-10 rounded-lg bg-background text-xs sm:text-sm"
             />
           </div>
           <div className="w-full sm:w-44">
@@ -45,10 +45,10 @@ export function PatientSearchFilters({
                 onFilterGenderChange(val as GenderFilter)
               }
             >
-              <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs font-semibold">
+              <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs font-semibold">
                 <SelectValue placeholder="All Genders" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
+              <SelectContent className="rounded-lg">
                 <SelectItem value="ALL">All Genders</SelectItem>
                 <SelectItem value="FEMALE">Female</SelectItem>
                 <SelectItem value="MALE">Male</SelectItem>

@@ -131,7 +131,7 @@ export function InviteUserDialog({
         >
           <Button
             disabled={disabled}
-            className="h-10 gap-2 rounded-xl px-4 shadow-sm"
+            className="h-10 gap-2 rounded-lg px-4 shadow-sm"
           >
             <UserPlus className="h-4 w-4" />
             Invite user
@@ -143,7 +143,7 @@ export function InviteUserDialog({
           <Button
             type="button"
             disabled
-            className="h-10 gap-2 rounded-xl px-4 shadow-sm"
+            className="h-10 gap-2 rounded-lg px-4 shadow-sm"
           >
             <UserPlus className="h-4 w-4" />
             Invite user
@@ -153,7 +153,7 @@ export function InviteUserDialog({
         <DialogTrigger asChild>
           <Button
             type="button"
-            className="h-10 gap-2 rounded-xl px-4 shadow-sm"
+            className="h-10 gap-2 rounded-lg px-4 shadow-sm"
           >
             <UserPlus className="h-4 w-4" />
             Invite user
@@ -161,10 +161,10 @@ export function InviteUserDialog({
         </DialogTrigger>
       )}
 
-      <DialogContent className="w-[95vw]  overflow-hidden rounded-2xl p-0 sm:w-full">
+      <DialogContent className="w-[95vw]  overflow-hidden rounded-lg p-0 sm:w-full">
         <DialogHeader className="border-b bg-muted/20 px-6 py-5">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <UserPlus className="h-5 w-5" />
             </div>
 
@@ -198,7 +198,7 @@ export function InviteUserDialog({
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-card p-4">
+                <div className="rounded-lg border bg-card p-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -295,7 +295,7 @@ export function InviteUserDialog({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
                     name="roleId"
@@ -385,7 +385,7 @@ export function InviteUserDialog({
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-card p-4">
+                <div className="rounded-lg border bg-card p-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
                       control={form.control}

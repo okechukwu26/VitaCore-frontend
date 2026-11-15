@@ -97,11 +97,11 @@ export function EditTransferDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Edit3 className="size-5 text-sky-500" />
+              <Edit3 className="size-5 text-info" />
               Edit Transfer Record
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -117,7 +117,7 @@ export function EditTransferDialog({
                 onChange={(e) =>
                   setForm({ ...form, destinationFacility: e.target.value })
                 }
-                className="rounded-xl h-9 text-xs"
+                className="rounded-lg h-9 text-xs"
                 required
               />
             </div>
@@ -131,10 +131,10 @@ export function EditTransferDialog({
                     setForm({ ...form, transportMode: val as TransportMode })
                   }
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="ALS_AMBULANCE">Advanced Life Support (ALS)</SelectItem>
                     <SelectItem value="BLS_AMBULANCE">Basic Life Support (BLS)</SelectItem>
                     <SelectItem value="CRITICAL_AIR">Air Medical Evacuation</SelectItem>
@@ -152,10 +152,10 @@ export function EditTransferDialog({
                     setForm({ ...form, urgency: val as TransferUrgency })
                   }
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="LOW">Routine / Low</SelectItem>
                     <SelectItem value="MEDIUM">Moderate Priority</SelectItem>
                     <SelectItem value="HIGH">High Priority</SelectItem>
@@ -172,7 +172,7 @@ export function EditTransferDialog({
                 onChange={(e) =>
                   setForm({ ...form, transferReason: e.target.value })
                 }
-                className="rounded-xl h-9 text-xs"
+                className="rounded-lg h-9 text-xs"
                 required
               />
             </div>
@@ -185,7 +185,7 @@ export function EditTransferDialog({
                   setForm({ ...form, clinicalSummary: e.target.value })
                 }
                 rows={3}
-                className="rounded-xl text-xs"
+                className="rounded-lg text-xs"
               />
             </div>
 
@@ -197,7 +197,7 @@ export function EditTransferDialog({
                   onChange={(e) =>
                     setForm({ ...form, receivingDoctor: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -207,19 +207,19 @@ export function EditTransferDialog({
                   onChange={(e) =>
                     setForm({ ...form, accompanyingNurse: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               </div>
             </div>
           </div>
 
-          <DialogFooter className="pt-3 border-t border-border/60">
+          <DialogFooter className="pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -227,7 +227,7 @@ export function EditTransferDialog({
               type="submit"
               size="sm"
               disabled={updateMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {updateMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>

@@ -76,7 +76,7 @@ export function RequestLeaveDialog({ onClose }: { onClose: () => void }) {
                 <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                     <div className="space-y-1.5">
                         <Label className="text-xs font-semibold">
-                            Leave Category <span className="text-red-500">*</span>
+                            Leave Category <span className="text-destructive">*</span>
                         </Label>
                         <Select
                             value={form.leaveType}
@@ -100,7 +100,7 @@ export function RequestLeaveDialog({ onClose }: { onClose: () => void }) {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">
-                                Start Date <span className="text-red-500">*</span>
+                                Start Date <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 type="date"
@@ -111,7 +111,7 @@ export function RequestLeaveDialog({ onClose }: { onClose: () => void }) {
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">
-                                End Date <span className="text-red-500">*</span>
+                                End Date <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 type="date"

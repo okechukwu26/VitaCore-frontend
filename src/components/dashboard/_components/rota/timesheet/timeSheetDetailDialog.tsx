@@ -22,15 +22,15 @@ function AttendanceRow({ att }: { att: Attendance }) {
                 <p className="font-medium text-foreground">
                     {fmtDate(att.shiftDate)} · {att.shiftTemplateName || att.shiftType || "Shift"}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                     {fmtTime(att.clockInTime)} – {fmtTime(att.clockOutTime)}
                 </p>
             </div>
             <div className="text-right">
-                <p className="font-semibold text-emerald-600">
+                <p className="font-semibold text-success">
                     {formatSecondsDuration(att.totalSeconds)}
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                     Break: {formatSecondsDuration(att.totalBreakSeconds)}
                 </p>
             </div>
@@ -60,7 +60,7 @@ export function TimesheetDetailsDialog({
                 </DialogHeader>
 
                 <div className="space-y-4 py-2 text-xs">
-                    <div className="grid grid-cols-2 gap-2 rounded-xl border bg-muted/20 p-3 sm:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 rounded-lg border bg-muted/20 p-3 sm:grid-cols-4">
                         <SummaryStat label="Status" value={STATUS_CONFIG[ts.status]?.label} />
                         <SummaryStat
                             label="Total Worked"

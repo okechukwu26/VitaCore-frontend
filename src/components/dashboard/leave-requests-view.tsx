@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarOff, Plus, ShieldCheck, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   useLeaveRequestsQuery,
   useMyLeaveRequestsQuery,
@@ -18,6 +17,11 @@ import { ReviewLeaveDialog } from "./_components/rota/leave/reviewLeaveDialog";
 import { StaffLeaveTable } from "./_components/rota/leave/staffLeaveTable";
 import type { LeaveTab } from "./_components/rota/leave/leave-utils";
 import { useLeaveFilters } from "./_components/rota/leave/useLeaveFilters";
+
+const TAB_LIST =
+  "h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0";
+const TAB_TRIGGER =
+  "-mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 text-sm font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent";
 
 export function LeaveRequestsView({
   defaultTab = "mine",
@@ -39,48 +43,46 @@ export function LeaveRequestsView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-            <CalendarOff className="h-6 w-6 text-primary" />
-            <span>Leave Requests & Absence Management</span>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Leave requests
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Submit leave applications, track clearance progress, and manage
-            departmental staffing cover.
+            Apply for leave, track approval status, and review requests from
+            your staff.
           </p>
         </div>
         <Button
           onClick={() => setRequesting(true)}
-          className="gap-2 font-semibold shadow-xs"
+          className="h-10 w-full sm:h-9 sm:w-auto"
         >
-          <Plus className="h-4 w-4" />
-          <span>Apply for Leave</span>
+          <Plus className="size-4" aria-hidden="true" />
+          Apply for leave
         </Button>
-      </div>
+      </header>
 
       <Tabs
         value={tab}
         onValueChange={(v) => setTab(v as LeaveTab)}
-        className="space-y-4"
+        className="flex w-full min-w-0 flex-col gap-4"
       >
-        <TabsList className="bg-muted/60 p-1">
-          <TabsTrigger value="mine" className="gap-2">
-            <User className="h-4 w-4" />
-            <span>My Leave Requests</span>
+        <TabsList className={TAB_LIST}>
+          <TabsTrigger value="mine" className={`${TAB_TRIGGER} gap-2`}>
+            My requests
             {myLeaves.length > 0 && (
-              <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px]">
+              <span className="rounded-md bg-muted px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
                 {myLeaves.length}
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="manage" className="gap-2">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Staff Leave Approvals</span>
+          <TabsTrigger value="manage" className={`${TAB_TRIGGER} gap-2`}>
+            Staff approvals
             {pendingCount > 0 && (
-              <Badge className="ml-1 bg-amber-500 px-1.5 py-0 text-[10px] text-white">
+              <span className="rounded-md bg-warning-subtle px-1.5 text-xs font-medium tabular-nums text-warning">
                 {pendingCount} pending
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
         </TabsList>
@@ -91,7 +93,7 @@ export function LeaveRequestsView({
           onChange={f.setFilter}
         />
 
-        <TabsContent value="mine" className="space-y-4">
+        <TabsContent value="mine" className="w-full min-w-0 flex-none">
           <MyLeaveList
             leaves={myLeaves}
             loading={my.isLoading}
@@ -100,7 +102,7 @@ export function LeaveRequestsView({
           />
         </TabsContent>
 
-        <TabsContent value="manage" className="space-y-4">
+        <TabsContent value="manage" className="w-full min-w-0 flex-none">
           <StaffLeaveTable
             leaves={allLeaves}
             loading={all.isLoading}

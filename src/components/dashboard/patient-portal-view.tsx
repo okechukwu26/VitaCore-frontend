@@ -66,10 +66,10 @@ import { DeletePortalAccountDialog } from "./_components/portal/delete-portal-ac
 import { PortalCardList } from "./_components/portal/portal-card";
 
 const STATUS_BADGE_CLASSES: Record<PatientAccountStatus, string> = {
-  ACTIVE: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
-  PENDING: "bg-amber-500/10 text-amber-600 border-amber-500/30",
-  LOCKED: "bg-orange-500/10 text-orange-600 border-orange-500/30",
-  SUSPENDED: "bg-rose-500/10 text-rose-600 border-rose-500/30",
+  ACTIVE: "bg-success-subtle text-success border-success",
+  PENDING: "bg-warning-subtle text-warning border-warning",
+  LOCKED: "bg-warning-subtle text-warning border-orange-500/30",
+  SUSPENDED: "bg-destructive-subtle text-destructive border-destructive",
   DISABLED: "bg-slate-500/10 text-slate-600 border-slate-500/30",
 };
 
@@ -151,7 +151,7 @@ export function PatientPortalView() {
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
-              className="border-primary/40 bg-primary/10 text-primary font-semibold"
+              className="border-primary bg-accent text-primary font-semibold"
             >
               <Radio className="size-3.5 mr-1" />
               Patient Self-Service Access
@@ -160,7 +160,7 @@ export function PatientPortalView() {
               Total Enrolled: {total} Accounts
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
             Patient Portal Access
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -170,7 +170,7 @@ export function PatientPortalView() {
 
         <Button
           onClick={() => setIsInviteOpen(true)}
-          className="gap-2 bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20 rounded-xl font-semibold"
+          className="gap-2 bg-primary text-white rounded-lg font-semibold"
         >
           <Mail className="size-4" />
           Invite Patient to Portal
@@ -178,7 +178,7 @@ export function PatientPortalView() {
       </div>
 
       {/* Filter Bar & Status Pills */}
-      <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl shadow-xs">
+      <Card className="border-border bg-card rounded-lg shadow-xs">
         <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
@@ -187,14 +187,14 @@ export function PatientPortalView() {
                 placeholder="Search by patient name, email, or MRN..."
                 value={query.search || ""}
                 onChange={(e) => updateQuery({ search: e.target.value, page: 1 })}
-                className="pl-9 h-10 rounded-xl bg-background/60 text-xs sm:text-sm"
+                className="pl-9 h-10 rounded-lg bg-background text-xs sm:text-sm"
               />
             </div>
           </div>
 
           {/* Status Pills */}
           <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
-            <span className="text-[11px] font-bold text-muted-foreground mr-1 uppercase tracking-wider">
+            <span className="text-xs font-bold text-muted-foreground mr-1 uppercase tracking-wider">
               Status:
             </span>
             {(
@@ -223,7 +223,7 @@ export function PatientPortalView() {
       </Card>
 
       {/* Accounts List & Table */}
-      <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl overflow-hidden shadow-xs">
+      <Card className="border-border bg-card rounded-lg overflow-hidden shadow-xs">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold flex items-center justify-between">
             <span>Enrolled Portal Accounts</span>
@@ -254,7 +254,7 @@ export function PatientPortalView() {
               {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-y border-border/60 bg-muted/40 text-muted-foreground uppercase font-bold text-[10px] tracking-wider">
+                  <thead className="border-y border-border bg-muted/40 text-muted-foreground uppercase font-bold text-xs tracking-wider">
                     <tr>
                       <th className="px-5 py-3">Patient</th>
                       <th className="px-4 py-3">Portal Email</th>
@@ -278,7 +278,7 @@ export function PatientPortalView() {
                             <p className="font-semibold text-foreground group-hover:text-primary transition-colors">
                               {account.patient.firstName} {account.patient.lastName}
                             </p>
-                            <p className="text-[10px] font-mono text-muted-foreground">
+                            <p className="text-xs font-mono text-muted-foreground">
                               {account.patient.medicalRecordNo}
                             </p>
                           </div>
@@ -303,7 +303,7 @@ export function PatientPortalView() {
                               className="h-7 text-xs px-2 gap-1"
                               onClick={() => setSelectedAccountForView(account)}
                             >
-                              <Eye className="size-3.5 text-sky-500" />
+                              <Eye className="size-3.5 text-info" />
                               <span className="hidden lg:inline">View</span>
                             </Button>
                             <DropdownMenu>
@@ -318,18 +318,18 @@ export function PatientPortalView() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent
                                 align="end"
-                                className="w-48 rounded-xl shadow-lg"
+                                className="w-48 rounded-lg shadow-lg"
                               >
                                 <DropdownMenuItem
                                   className="text-xs cursor-pointer gap-2"
                                   onClick={() => setSelectedAccountForView(account)}
                                 >
-                                  <Eye className="size-3.5 text-sky-500" />
+                                  <Eye className="size-3.5 text-info" />
                                   View Account Details
                                 </DropdownMenuItem>
                                 {account.status === "PENDING" && (
                                   <DropdownMenuItem
-                                    className="text-xs cursor-pointer gap-2 text-sky-600 font-semibold"
+                                    className="text-xs cursor-pointer gap-2 text-info font-semibold"
                                     disabled={resendInviteMutation.isPending}
                                     onClick={() =>
                                       resendInviteMutation.mutate(account.id)
@@ -341,7 +341,7 @@ export function PatientPortalView() {
                                 )}
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  className="text-xs cursor-pointer gap-2 text-rose-600 focus:text-rose-600"
+                                  className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
                                   onClick={() =>
                                     setSelectedAccountForDelete(account)
                                   }
@@ -372,7 +372,7 @@ export function PatientPortalView() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border/60 p-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border p-4">
               <p className="text-xs text-muted-foreground">
                 Showing Page <span className="font-semibold text-foreground">{query.page}</span> of{" "}
                 <span className="font-semibold text-foreground">{calculatedTotalPages}</span> ·{" "}
@@ -382,7 +382,7 @@ export function PatientPortalView() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 px-3 text-xs gap-1 rounded-xl"
+                  className="h-8 px-3 text-xs gap-1 rounded-lg"
                   disabled={query.page <= 1}
                   onClick={() => updateQuery({ page: query.page - 1 })}
                 >
@@ -405,7 +405,7 @@ export function PatientPortalView() {
                           key={pageNum}
                           size="sm"
                           variant={query.page === pageNum ? "default" : "outline"}
-                          className={`size-8 p-0 text-xs rounded-xl ${query.page === pageNum
+                          className={`size-8 p-0 text-xs rounded-lg ${query.page === pageNum
                             ? "bg-primary text-white font-bold"
                             : "text-muted-foreground"
                             }`}
@@ -420,7 +420,7 @@ export function PatientPortalView() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 px-3 text-xs gap-1 rounded-xl"
+                  className="h-8 px-3 text-xs gap-1 rounded-lg"
                   disabled={query.page >= calculatedTotalPages}
                   onClick={() => updateQuery({ page: query.page + 1 })}
                 >
@@ -435,7 +435,7 @@ export function PatientPortalView() {
 
       {/* Invite Modal */}
       <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <form onSubmit={handleInvite}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-lg font-bold">
@@ -459,10 +459,10 @@ export function PatientPortalView() {
                     });
                   }}
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue placeholder="Choose patient" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     {patients
                       .filter((item) => !item.patientAccount)
                       .map((p) => (
@@ -483,17 +483,17 @@ export function PatientPortalView() {
                   onChange={(e) =>
                     setInviteForm({ ...inviteForm, email: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               </div>
             </div>
-            <DialogFooter className="pt-3 border-t border-border/60">
+            <DialogFooter className="pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setIsInviteOpen(false)}
-                className="rounded-xl"
+                className="rounded-lg"
               >
                 Cancel
               </Button>
@@ -501,7 +501,7 @@ export function PatientPortalView() {
                 type="submit"
                 size="sm"
                 disabled={inviteMutation.isPending}
-                className="rounded-xl bg-gradient-to-r from-primary to-sky-600 text-white font-semibold"
+                className="rounded-lg bg-primary text-white font-semibold"
               >
                 {inviteMutation.isPending ? "Sending..." : "Send Invitation"}
               </Button>

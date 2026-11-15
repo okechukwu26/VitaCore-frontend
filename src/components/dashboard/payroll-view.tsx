@@ -12,6 +12,10 @@ import {
   TrendingUp,
   FileSpreadsheet,
   Building,
+  Printer,
+  FileText,
+  Building2,
+  Calendar,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -36,11 +40,20 @@ import {
 } from "@/components/ui/select";
 import { usePayrollSummaryQuery } from "@/hooks/query/operations";
 import { useRunPayrollMutation } from "@/hooks/mutation/operations";
+import type { PayrollEntry } from "@/lib/api/payroll";
+
+function formatCurrency(amount: number | undefined | null, currency: string = "NGN"): string {
+  const num = typeof amount === "number" && !isNaN(amount) ? amount : 0;
+  const symbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : currency === "GBP" ? "£" : "₦";
+  return `${symbol}${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 
 export function PayrollView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isRunModalOpen, setIsRunModalOpen] = useState(false);
-  const [cycleMonth, setCycleMonth] = useState("September");
+  const [isPayslipModalOpen, setIsPayslipModalOpen] = useState(false);
+  const [selectedEntry, setSelectedEntry] = useState<PayrollEntry | null>(null);
+  const [cycleMonth, setCycleMonth] = useState("November");
   const [cycleYear, setCycleYear] = useState("2026");
 
   const { data: payroll, isLoading } = usePayrollSummaryQuery();
@@ -48,7 +61,8 @@ export function PayrollView() {
 
   const entries = payroll?.staffEntries || [];
   const filteredEntries = entries.filter((e) => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
     return e.staffName.toLowerCase().includes(q) || e.role.toLowerCase().includes(q);
   });
 
@@ -59,10 +73,17 @@ export function PayrollView() {
       {
         onSuccess: () => {
           setIsRunModalOpen(false);
+          toast.success(`Payroll cycle for ${cycleMonth} ${cycleYear} processed successfully`);
         },
       }
     );
   }
+
+  function handlePrintPayslip() {
+    window.print();
+  }
+
+  const curr = payroll?.currency || "NGN";
 
   return (
     <div className="space-y-6">
@@ -74,11 +95,11 @@ export function PayrollView() {
             Staff Payroll Management
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Compute salaries, statutory pension deductions, tax withholdings, allowances, and disburse staff compensation.
+            Compute staff salaries, statutory pension deductions, PAYE tax withholdings, and manage compensation disbursements.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={() => setIsRunModalOpen(true)} className="gap-2">
+          <Button onClick={() => setIsRunModalOpen(true)} className="gap-2 shrink-0">
             <Play className="h-4 w-4" />
             Run Payroll Cycle
           </Button>
@@ -87,85 +108,89 @@ export function PayrollView() {
 
       {/* Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Active Cycle</span>
-              <Building className="h-4 w-4 text-muted-foreground" />
+              <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-xl font-bold">{payroll?.currentCycle ?? "September 2026"}</CardTitle>
+            <CardTitle className="text-xl font-bold">
+              {payroll?.currentCycle ?? "November 2026"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-                {payroll?.status ?? "PROCESSED"}
+              <Badge className="bg-success-subtle text-success dark:text-success border-success">
+                {payroll?.status ?? "ACTIVE"}
               </Badge>
-              <span className="text-xs text-muted-foreground">{payroll?.totalStaff ?? 4} Staff on roster</span>
+              <span className="text-xs text-muted-foreground">
+                {payroll?.totalStaff ?? 0} Staff on roster
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Total Gross Pay</span>
               <TrendingUp className="h-4 w-4 text-primary" />
             </CardDescription>
             <CardTitle className="text-2xl font-bold">
-              ${(payroll?.totalGrossPay ?? 14500000).toLocaleString()}
+              {formatCurrency(payroll?.totalGrossPay, curr)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-muted-foreground">Basic + hazard & shift allowances</div>
+            <div className="text-xs text-muted-foreground">Basic salaries + duty allowances</div>
           </CardContent>
         </Card>
 
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-xs">
+        <Card className="border-warning bg-warning-subtle shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400">
-              <span>Tax & Deductions</span>
-              <TrendingDown className="h-4 w-4 text-amber-600" />
+            <CardDescription className="flex items-center justify-between text-xs text-warning dark:text-warning">
+              <span>Tax & Pension Deductions</span>
+              <TrendingDown className="h-4 w-4 text-warning" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              ${(payroll?.totalDeductions ?? 1850000).toLocaleString()}
+            <CardTitle className="text-2xl font-bold text-warning dark:text-warning">
+              {formatCurrency(payroll?.totalDeductions, curr)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-amber-600/80">PAYE tax + statutory pension</div>
+            <div className="text-xs text-warning/80">PAYE tax + statutory pensions</div>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-xs">
+        <Card className="border-success bg-success-subtle shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="flex items-center justify-between text-xs text-success dark:text-success">
               <span>Net Disbursement</span>
-              <DollarSign className="h-4 w-4 text-emerald-600" />
+              <DollarSign className="h-4 w-4 text-success" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-              ${(payroll?.totalNetPay ?? 12650000).toLocaleString()}
+            <CardTitle className="text-2xl font-bold text-success dark:text-success">
+              {formatCurrency(payroll?.totalNetPay, curr)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-emerald-600/80">Disbursed to staff bank accounts</div>
+            <div className="text-xs text-success/80">Net amount for staff accounts</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Staff Payroll Entries Table */}
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="relative w-full sm:w-80">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search staff name, role..."
+                placeholder="Search staff name or role..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 h-9"
               />
             </div>
             <div className="text-xs text-muted-foreground">
-              Currency: <span className="font-semibold text-foreground">{payroll?.currency ?? "NGN"}</span>
+              Billing Currency: <span className="font-semibold text-foreground">{curr}</span>
             </div>
           </div>
         </CardHeader>
@@ -180,21 +205,22 @@ export function PayrollView() {
                   <th className="px-4 py-3 text-right">Basic Salary</th>
                   <th className="px-4 py-3 text-right">Allowances</th>
                   <th className="px-4 py-3 text-right">Deductions</th>
-                  <th className="px-4 py-3 text-right font-bold text-foreground">Net Pay</th>
-                  <th className="px-4 py-3 text-right">Status</th>
+                  <th className="px-4 py-3 text-right font-bold text-foreground">Net Take-Home</th>
+                  <th className="px-4 py-3 text-center">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                       Loading staff payroll schedule...
                     </td>
                   </tr>
                 ) : filteredEntries.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
-                      No payroll records found.
+                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
+                      No payroll records found for this cycle. Active staff members will appear here when invited or registered.
                     </td>
                   </tr>
                 ) : (
@@ -207,21 +233,35 @@ export function PayrollView() {
                         {entry.role}
                       </td>
                       <td className="px-4 py-3 text-right font-medium text-foreground">
-                        ${entry.basicSalary.toLocaleString()}
+                        {formatCurrency(entry.basicSalary, curr)}
                       </td>
-                      <td className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400">
-                        +${entry.allowances.toLocaleString()}
+                      <td className="px-4 py-3 text-right text-success dark:text-success font-medium">
+                        +{formatCurrency(entry.allowances, curr)}
                       </td>
-                      <td className="px-4 py-3 text-right text-amber-600 dark:text-amber-400">
-                        -${entry.taxPensionDeductions.toLocaleString()}
+                      <td className="px-4 py-3 text-right text-warning dark:text-warning font-medium">
+                        -{formatCurrency(entry.taxPensionDeductions, curr)}
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-foreground">
-                        ${entry.netSalary.toLocaleString()}
+                        {formatCurrency(entry.netSalary, curr)}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                      <td className="px-4 py-3 text-center">
+                        <Badge className="bg-success-subtle text-success dark:text-success border-success">
                           {entry.status}
                         </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs gap-1 border-primary text-primary hover:bg-accent"
+                          onClick={() => {
+                            setSelectedEntry(entry);
+                            setIsPayslipModalOpen(true);
+                          }}
+                        >
+                          <FileText className="h-3 w-3" />
+                          Payslip
+                        </Button>
                       </td>
                     </tr>
                   ))
@@ -238,13 +278,13 @@ export function PayrollView() {
           <DialogHeader>
             <DialogTitle>Execute Payroll Cycle</DialogTitle>
             <DialogDescription>
-              Calculate salary components, tax witholdings, and post salary disbursement entries.
+              Compute salary structures, statutory tax withholdings, and disburse staff compensation.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRunPayroll} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="month">Billing Month</Label>
+                <Label htmlFor="month">Cycle Month</Label>
                 <Select value={cycleMonth} onValueChange={setCycleMonth}>
                   <SelectTrigger id="month">
                     <SelectValue />
@@ -277,9 +317,9 @@ export function PayrollView() {
             </div>
 
             <div className="bg-muted/40 p-3 rounded-md text-xs text-muted-foreground space-y-1">
-              <div className="font-semibold text-foreground">Disbursement Confirmation</div>
+              <div className="font-semibold text-foreground">Disbursement Summary</div>
               <p>
-                Executing this cycle will compute tax at statutory rates and generate bank transfer payment schedules for all {payroll?.totalStaff ?? 4} staff members.
+                Executing this cycle will compute PAYE taxes and pension deductions at statutory rates and generate bank transfer vouchers for all {payroll?.totalStaff ?? 0} active staff members.
               </p>
             </div>
 
@@ -289,10 +329,120 @@ export function PayrollView() {
               </Button>
               <Button type="submit" disabled={runMutation.isPending} className="gap-2">
                 <Play className="h-4 w-4" />
-                {runMutation.isPending ? "Executing..." : "Process Cycle"}
+                {runMutation.isPending ? "Executing Cycle..." : "Process & Disburse"}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Staff Payslip Breakdown Modal */}
+      <Dialog open={isPayslipModalOpen} onOpenChange={setIsPayslipModalOpen}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-primary" />
+              Staff Salary Payslip
+            </DialogTitle>
+            <DialogDescription>
+              Official remuneration breakdown for the current pay cycle.
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedEntry && (
+            <div className="border border-border rounded-lg p-5 bg-card text-card-foreground space-y-5 print:border-none print:p-0">
+              <div className="flex justify-between items-start border-b pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-primary" />
+                    <span className="font-bold text-base text-foreground">VitalCore Medical Centre</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">Staff Compensation Directorate</p>
+                </div>
+                <div className="text-right">
+                  <Badge className="bg-success-subtle text-success dark:text-success border-success text-xs">
+                    {selectedEntry.status}
+                  </Badge>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Cycle: {payroll?.currentCycle || `${cycleMonth} ${cycleYear}`}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-muted/30 p-3 rounded-md text-xs space-y-1">
+                <div>
+                  <span className="text-muted-foreground">Employee Name: </span>
+                  <span className="font-semibold text-foreground">{selectedEntry.staffName}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Designation / Role: </span>
+                  <span className="font-medium text-foreground">{selectedEntry.role}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Employee Reference: </span>
+                  <span className="font-mono text-foreground">{selectedEntry.id}</span>
+                </div>
+              </div>
+
+              {/* Earnings Breakdown */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Earnings Breakdown
+                </h4>
+                <div className="text-xs space-y-1.5 border rounded-md p-3">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Basic Salary</span>
+                    <span className="font-medium text-foreground">{formatCurrency(selectedEntry.basicSalary, curr)}</span>
+                  </div>
+                  <div className="flex justify-between text-success dark:text-success">
+                    <span>Clinical Hazard & Duty Allowances</span>
+                    <span className="font-medium">+{formatCurrency(selectedEntry.allowances, curr)}</span>
+                  </div>
+                  <div className="flex justify-between font-bold pt-1.5 border-t text-foreground">
+                    <span>Total Gross Earnings</span>
+                    <span>{formatCurrency(selectedEntry.basicSalary + selectedEntry.allowances, curr)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Deductions Breakdown */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Statutory Deductions
+                </h4>
+                <div className="text-xs space-y-1.5 border rounded-md p-3">
+                  <div className="flex justify-between text-warning dark:text-warning">
+                    <span>PAYE Withholding Tax (State Internal Revenue)</span>
+                    <span>-{formatCurrency(Math.round(selectedEntry.taxPensionDeductions * 0.6), curr)}</span>
+                  </div>
+                  <div className="flex justify-between text-warning dark:text-warning">
+                    <span>Statutory Employee Pension (8% Scheme)</span>
+                    <span>-{formatCurrency(Math.round(selectedEntry.taxPensionDeductions * 0.4), curr)}</span>
+                  </div>
+                  <div className="flex justify-between font-bold pt-1.5 border-t text-foreground">
+                    <span>Total Deductions</span>
+                    <span className="text-warning">-{formatCurrency(selectedEntry.taxPensionDeductions, curr)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Net Pay */}
+              <div className="bg-accent border border-primary rounded-md p-3.5 flex justify-between items-center text-sm font-bold">
+                <span className="text-foreground">Net Salary Take-Home:</span>
+                <span className="text-lg text-primary">{formatCurrency(selectedEntry.netSalary, curr)}</span>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button type="button" variant="outline" onClick={() => setIsPayslipModalOpen(false)}>
+              Close
+            </Button>
+            <Button type="button" onClick={handlePrintPayslip} className="gap-2">
+              <Printer className="h-4 w-4" />
+              Print Payslip
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

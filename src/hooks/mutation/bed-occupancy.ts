@@ -22,6 +22,7 @@ export function useCheckInBedMutation(
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["bed-occupancies"] });
       queryClient.invalidateQueries({ queryKey: ["beds"] });
+      queryClient.invalidateQueries({ queryKey: ["admissions"] });
       toast.success("Patient checked into bed");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
@@ -47,6 +48,7 @@ export function useCheckOutBedMutation(
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["bed-occupancies"] });
       queryClient.invalidateQueries({ queryKey: ["beds"] });
+      queryClient.invalidateQueries({ queryKey: ["admissions"] });
       toast.success("Patient checked out from bed");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
@@ -72,6 +74,7 @@ export function useTransferBedMutation(
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["bed-occupancies"] });
       queryClient.invalidateQueries({ queryKey: ["beds"] });
+      queryClient.invalidateQueries({ queryKey: ["admissions"] });
       toast.success("Bed transfer completed");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);

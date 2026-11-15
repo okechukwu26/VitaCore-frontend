@@ -59,3 +59,53 @@ export function useRestockMedicationMutation(
     },
   });
 }
+
+export function useCancelPrescriptionMutation(
+  options?: UseMutationOptions<{ success: boolean }, Error, { prescriptionId: string; reason?: string }>
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: PharmacyApi.cancelPrescription,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ["pharmacy"] });
+      toast.success(`Prescription ${variables.prescriptionId} cancelled`);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Failed to cancel prescription"));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+
+export function useDirectDispenseMutation(
+  options?: UseMutationOptions<{ success: boolean }, Error, { inventoryItemId: string; quantity: number; notes?: string }>
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: PharmacyApi.directDispense,
+    ...options,
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ["pharmacy"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      toast.success(`Medication dispensed (${variables.quantity} units)`);
+      if (options?.onSuccess) {
+        (options.onSuccess as any)(data, variables, context);
+      }
+    },
+    onError: (error, variables, context) => {
+      toast.error(getApiErrorMessage(error, "Failed to dispense medication"));
+      if (options?.onError) {
+        (options.onError as any)(error, variables, context);
+      }
+    },
+  });
+}
+

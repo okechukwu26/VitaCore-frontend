@@ -55,7 +55,7 @@ export default function PatientLayout({
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
         <div className="flex flex-col items-center gap-3">
-          <div className="size-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <div className="size-8 animate-spin rounded-full border-2 border-success border-t-transparent" />
           <p className="text-xs">Loading Patient Health Portal...</p>
         </div>
       </div>
@@ -67,33 +67,33 @@ export default function PatientLayout({
     : account?.email || "Patient Portal";
 
   return (
-    <div className="flex min-h-screen flex-col bg-background selection:bg-emerald-500/20">
+    <div className="flex min-h-screen flex-col bg-background selection:bg-success-subtle">
       {/* Patient Portal Header */}
-      <header className="border-b border-emerald-500/20 bg-card/80 backdrop-blur-xl sticky top-0 z-40">
+      <header className="border-b border-success bg-card/80 sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand & Portal Badge */}
           <div className="flex items-center gap-3">
             <Link
               href="/patient/dashboard"
-              className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-sky-400 text-white shadow-md shadow-emerald-500/20"
+              className="flex size-9 items-center justify-center rounded-lg bg-primary text-white"
             >
               <HeartHandshake className="size-5" />
             </Link>
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-foreground text-sm sm:text-base">
+                <span className="font-semibold text-foreground text-sm sm:text-base">
                   {tenant?.name ?? "VitalCore Health Network"}
                 </span>
                 <Badge
                   variant="outline"
-                  className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-bold py-0"
+                  className="bg-success-subtle text-success dark:text-success border-success text-xs font-bold py-0"
                 >
                   <ShieldCheck className="size-3 mr-1" />
                   Patient Portal
                 </Badge>
               </div>
-              <p className="text-[11px] text-muted-foreground font-medium -mt-0.5">
+              <p className="text-xs text-muted-foreground font-medium -mt-0.5">
                 {displayName} {patient?.medicalRecordNo ? `• ${patient.medicalRecordNo}` : ""}
               </p>
             </div>
@@ -105,7 +105,7 @@ export default function PatientLayout({
               size="sm"
               variant="ghost"
               onClick={handleSignOut}
-              className="rounded-xl text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 font-semibold"
+              className="rounded-lg text-xs text-destructive hover:text-destructive hover:bg-destructive-subtle font-semibold"
             >
               <LogOut className="size-3.5 mr-1" />
               <span>Sign out</span>

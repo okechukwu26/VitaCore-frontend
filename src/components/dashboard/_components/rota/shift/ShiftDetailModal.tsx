@@ -63,7 +63,7 @@ export function ShiftDetailModal({
 
         {shift && (
           <div className="space-y-4 pt-2 text-sm">
-            <div className="p-4 bg-muted/30 rounded-xl border space-y-2">
+            <div className="p-4 bg-muted/30 rounded-lg border space-y-2">
               <div className="flex justify-between">
                 <span className="text-muted-foreground text-xs">Staff:</span>
                 <span className="font-bold text-foreground">
@@ -110,7 +110,7 @@ export function ShiftDetailModal({
             <AttendanceSection key={shift.id} records={shift.attendance} />
 
             {shift.notes && (
-              <div className="p-3 bg-muted/20 rounded-xl border text-xs">
+              <div className="p-3 bg-muted/20 rounded-lg border text-xs">
                 <span className="font-semibold block mb-1">Notes:</span>
                 <span className="text-muted-foreground">{shift.notes}</span>
               </div>
@@ -132,7 +132,7 @@ export function ShiftDetailModal({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-primary hover:bg-primary/10 gap-1.5"
+                    className="text-primary hover:bg-accent gap-1.5"
                     onClick={() => {
                       onRequestSwap?.(shift);
                       onOpenChange(false);
@@ -147,7 +147,7 @@ export function ShiftDetailModal({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-primary border-primary/30 hover:bg-primary/10 gap-1.5"
+                    className="text-primary border-primary hover:bg-accent gap-1.5"
                     onClick={() => setIsTransferOpen(true)}
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" />

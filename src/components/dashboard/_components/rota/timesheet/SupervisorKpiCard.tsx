@@ -41,24 +41,24 @@ const CARDS: {
             title: "Awaiting Review",
             hint: "Pending supervisor",
             icon: Clock3,
-            iconClass: "text-amber-600",
-            valueClass: "text-amber-600 dark:text-amber-400",
+            iconClass: "text-warning",
+            valueClass: "text-warning dark:text-warning",
         },
         {
             key: "approved",
             title: "Approved",
             hint: "Cleared for payroll",
             icon: CheckCircle2,
-            iconClass: "text-emerald-600",
-            valueClass: "text-emerald-600 dark:text-emerald-400",
+            iconClass: "text-success",
+            valueClass: "text-success dark:text-success",
         },
         {
             key: "attention",
             title: "Open / Rejected",
             hint: "Needs attention",
             icon: AlertCircle,
-            iconClass: "text-rose-600",
-            valueClass: "text-rose-600 dark:text-rose-400",
+            iconClass: "text-destructive",
+            valueClass: "text-destructive dark:text-destructive",
         },
     ];
 
@@ -66,7 +66,7 @@ export function SupervisorKpiCards({ counts }: { counts: KpiCounts }) {
     return (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {CARDS.map(({ key, title, hint, icon: Icon, iconClass, valueClass }) => (
-                <Card key={key} className="border-border/60 shadow-xs">
+                <Card key={key} className="border-border shadow-xs">
                     <CardHeader className="p-4 pb-2">
                         <CardDescription className="flex items-center justify-between text-xs font-medium">
                             <span>{title}</span>

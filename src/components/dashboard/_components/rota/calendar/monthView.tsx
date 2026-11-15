@@ -26,11 +26,11 @@ function ItemChip({
         <button
             type="button"
             onClick={onClick}
-            className="flex w-full items-center justify-between truncate rounded px-1.5 py-0.5 text-left text-[10px] font-semibold text-white shadow-2xs transition-all hover:opacity-90"
+            className="flex w-full items-center justify-between truncate rounded px-1.5 py-0.5 text-left text-xs font-semibold text-white shadow-2xs transition-all hover:opacity-90"
             style={{ backgroundColor: color }}
         >
             <span className="truncate">{label}</span>
-            {tag && <span className="ml-1 shrink-0 text-[9px] opacity-80">{tag}</span>}
+            {tag && <span className="ml-1 shrink-0 text-xs opacity-80">{tag}</span>}
         </button>
     );
 }
@@ -57,12 +57,12 @@ function DayCell({
             className={`flex min-h-[110px] flex-col justify-between p-2 transition-colors ${isCurrentMonth
                 ? "bg-card hover:bg-muted/10"
                 : "bg-muted/10 text-muted-foreground/50"
-                } ${isToday ? "bg-primary/5 ring-1 ring-inset ring-primary/40" : ""}`}
+                } ${isToday ? "bg-accent ring-1 ring-inset ring-primary/40" : ""}`}
         >
             <div className="flex items-center justify-between">
                 <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday
-                        ? "bg-primary font-extrabold text-primary-foreground"
+                        ? "bg-primary font-semibold text-primary-foreground"
                         : isCurrentMonth
                             ? "text-foreground"
                             : "text-muted-foreground/40"
@@ -71,7 +71,7 @@ function DayCell({
                     {date.getUTCDate()}
                 </span>
                 {count > 0 && (
-                    <span className="text-[10px] font-bold text-muted-foreground">
+                    <span className="text-xs font-bold text-muted-foreground">
                         {count} {count === 1 ? "item" : "items"}
                     </span>
                 )}
@@ -122,7 +122,7 @@ export function MonthView({ year, month, itemsByDate, mine, todayKey, onSelect }
     const days = useMemo(() => getMonthDays(year, month), [year, month]);
 
     return (
-        <Card className="overflow-hidden border-border/70 shadow-xs">
+        <Card className="overflow-hidden border-border shadow-xs">
             <div className="overflow-x-auto">
                 <div className="min-w-[700px]">
                     <div className="grid grid-cols-7 border-b bg-muted/40 py-2.5 text-center text-xs font-bold text-muted-foreground">

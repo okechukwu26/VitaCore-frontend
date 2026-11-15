@@ -113,8 +113,8 @@ export function PermissionMatrix({
 
   return (
     <>
-      <Card className="lg:col-span-2 border-border/60 bg-card/60 backdrop-blur-md rounded-2xl flex flex-col lg:h-[640px]">
-        <CardHeader className="pb-4 border-b border-border/60 shrink-0">
+      <Card className="lg:col-span-2 border-border bg-card rounded-lg flex flex-col lg:h-[640px]">
+        <CardHeader className="pb-4 border-b border-border shrink-0">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -130,7 +130,7 @@ export function PermissionMatrix({
               <div className="flex items-center gap-2 self-start flex-wrap">
                 <Badge
                   variant="outline"
-                  className="font-mono text-xs border-primary/30 text-primary"
+                  className="font-mono text-xs border-primary text-primary"
                 >
                   CODE: {role.code}
                 </Badge>
@@ -199,12 +199,12 @@ export function PermissionMatrix({
                         key={p.id}
                         className="flex items-start gap-2 p-2 rounded-lg border border-border/40 bg-background/40 text-xs"
                       >
-                        <CheckCircle2 className="size-3.5 text-emerald-500 mt-0.5 shrink-0" />
+                        <CheckCircle2 className="size-3.5 text-success mt-0.5 shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-foreground">
                             {p.name}
                           </p>
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="font-mono text-xs text-muted-foreground">
                             {p.code ?? `${p.resource}:${p.action}`}
                           </p>
                         </div>
@@ -220,9 +220,9 @@ export function PermissionMatrix({
 
       {/* Assign Permission Modal */}
       {isAssignModalOpen && role && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <Card className="w-full max-w-xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <CardHeader className="border-b border-border/60 flex flex-row items-center justify-between pb-4 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+          <Card className="w-full max-w-xl border-border bg-card shadow-lg rounded-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <CardHeader className="border-b border-border flex flex-row items-center justify-between pb-4 shrink-0">
               <div>
                 <CardTitle className="text-lg font-bold flex items-center gap-2">
                   <ShieldCheck className="size-5 text-primary" />
@@ -232,7 +232,7 @@ export function PermissionMatrix({
                   Select permissions to add to{" "}
                   <span className="font-semibold">{role.name}</span>.
                   {role.isSystem && (
-                    <span className="ml-1 text-amber-500">
+                    <span className="ml-1 text-warning">
                       (system role — can add but not remove)
                     </span>
                   )}
@@ -259,7 +259,7 @@ export function PermissionMatrix({
               ) : (
                 Object.entries(unassignedByModule).map(([mod, perms]) => (
                   <div key={mod} className="space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {mod}
                     </p>
                     {perms.map((p) => {
@@ -269,7 +269,7 @@ export function PermissionMatrix({
                           key={p.id}
                           className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-colors ${
                             isChecked
-                              ? "border-primary/50 bg-primary/5"
+                              ? "border-primary bg-accent"
                               : "border-border/40 bg-background/40 hover:bg-muted/40"
                           }`}
                         >
@@ -283,7 +283,7 @@ export function PermissionMatrix({
                             <p className="font-semibold text-foreground">
                               {p.name}
                             </p>
-                            <p className="font-mono text-[10px] text-muted-foreground">
+                            <p className="font-mono text-xs text-muted-foreground">
                               {p.code ?? `${p.resource}:${p.action}`}
                             </p>
                           </div>
@@ -294,7 +294,7 @@ export function PermissionMatrix({
                 ))
               )}
             </div>
-            <div className="p-4 border-t border-border/60 flex items-center justify-between shrink-0">
+            <div className="p-4 border-t border-border flex items-center justify-between shrink-0">
               <span className="text-xs text-muted-foreground">
                 {toAdd.length} selected
               </span>
@@ -302,14 +302,14 @@ export function PermissionMatrix({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => setIsAssignModalOpen(false)}
                 >
                   Cancel
                 </Button>
                 <Button
                   size="sm"
-                  className="rounded-xl bg-gradient-to-r from-primary to-sky-600 text-white"
+                  className="rounded-lg bg-primary text-white"
                   disabled={toAdd.length === 0 || isPending}
                   onClick={handleAssignDone}
                 >
@@ -325,9 +325,9 @@ export function PermissionMatrix({
 
       {/* Remove Permission Modal */}
       {isRemoveModalOpen && role && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <Card className="w-full max-w-xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <CardHeader className="border-b border-border/60 flex flex-row items-center justify-between pb-4 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+          <Card className="w-full max-w-xl border-border bg-card shadow-lg rounded-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <CardHeader className="border-b border-border flex flex-row items-center justify-between pb-4 shrink-0">
               <div>
                 <CardTitle className="text-lg font-bold flex items-center gap-2">
                   <Minus className="size-5 text-destructive" />
@@ -355,7 +355,7 @@ export function PermissionMatrix({
               ) : (
                 Object.entries(assignedByModule).map(([mod, perms]) => (
                   <div key={mod} className="space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {mod}
                     </p>
                     {perms.map((p) => {
@@ -379,7 +379,7 @@ export function PermissionMatrix({
                             <p className="font-semibold text-foreground">
                               {p.name}
                             </p>
-                            <p className="font-mono text-[10px] text-muted-foreground">
+                            <p className="font-mono text-xs text-muted-foreground">
                               {p.code ?? `${p.resource}:${p.action}`}
                             </p>
                           </div>
@@ -390,7 +390,7 @@ export function PermissionMatrix({
                 ))
               )}
             </div>
-            <div className="p-4 border-t border-border/60 flex items-center justify-between shrink-0">
+            <div className="p-4 border-t border-border flex items-center justify-between shrink-0">
               <span className="text-xs text-muted-foreground">
                 {toRemove.length} selected
               </span>
@@ -398,7 +398,7 @@ export function PermissionMatrix({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => setIsRemoveModalOpen(false)}
                 >
                   Cancel
@@ -406,7 +406,7 @@ export function PermissionMatrix({
                 <Button
                   size="sm"
                   variant="destructive"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   disabled={toRemove.length === 0 || isPending}
                   onClick={handleRemoveDone}
                 >

@@ -20,7 +20,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           ref={ref}
           data-slot="input"
           className={cn(
-            "h-10 w-full min-w-0 rounded-lg border border-input bg-background/60 px-3.5 py-2 pr-10 text-sm shadow-xs transition-all outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:bg-card/60 dark:border-border/80 dark:focus-visible:ring-primary/40",
+            "h-10 w-full min-w-0 rounded-md border border-input bg-background px-3.5 py-2 pr-10 text-sm shadow-xs transition-all outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
             className
           )}
           {...props}
@@ -31,7 +31,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             tabIndex={-1}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-md p-1 text-muted-foreground/70 transition-colors hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
           >
             {showPassword ? (
               <EyeOff className="size-4" aria-hidden="true" />

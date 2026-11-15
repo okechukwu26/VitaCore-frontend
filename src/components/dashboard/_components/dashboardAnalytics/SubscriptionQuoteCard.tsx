@@ -34,7 +34,7 @@ function SubscriptionQuotaCardImpl({
   }, []);
 
   return (
-    <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+    <Card className="border-border bg-card/70">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-bold">
@@ -43,13 +43,13 @@ function SubscriptionQuotaCardImpl({
           <div className="flex items-center gap-1.5">
             <Badge
               variant="outline"
-              className={`text-[10px] font-semibold ${tierStyle.className}`}
+              className={`text-xs font-semibold ${tierStyle.className}`}
             >
               {tierStyle.label} Tier
             </Badge>
             <Badge
               variant="outline"
-              className={`text-[10px] font-semibold ${statusStyle.className}`}
+              className={`text-xs font-semibold ${statusStyle.className}`}
             >
               {statusStyle.label}
             </Badge>
@@ -70,7 +70,7 @@ function SubscriptionQuotaCardImpl({
             </div>
             <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
               <div
-                className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                className="h-full rounded-full bg-info-subtle transition-all duration-500"
                 style={{ width: `${Math.min(l.percent ?? 0, 100)}%` }}
               />
             </div>
@@ -80,7 +80,7 @@ function SubscriptionQuotaCardImpl({
           <Button
             variant="outline"
             size="sm"
-            className="w-full rounded-xl text-xs"
+            className="w-full rounded-lg text-xs"
             onClick={handleUpgradeClick}
           >
             <span>Upgrade Plan Tier</span>

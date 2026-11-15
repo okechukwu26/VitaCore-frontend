@@ -12,6 +12,7 @@ import {
   BloodBankApi,
   type BloodGroupStock,
   type BloodUnit,
+  type CrossmatchRequest,
 } from "@/lib/api/blood-bank";
 import { ProcurementApi, type PurchaseOrder } from "@/lib/api/procurement";
 import { AssetsApi, type BiomedicalAsset } from "@/lib/api/assets";
@@ -78,27 +79,29 @@ export function useTransfersQuery(
 
 // Nursing
 export function useCarePlansQuery(
+  params?: { search?: string },
   options?: Omit<
     UseQueryOptions<NursingCarePlan[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["nursing", "care-plans"],
-    queryFn: NursingApi.getCarePlans,
+    queryKey: ["nursing", "care-plans", params],
+    queryFn: () => NursingApi.getCarePlans(params),
     staleTime: 30 * 1000,
     ...options,
   });
 }
 export function useMarQuery(
+  params?: { search?: string },
   options?: Omit<
     UseQueryOptions<MedicationAdministrationRecord[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["nursing", "mar"],
-    queryFn: NursingApi.getMar,
+    queryKey: ["nursing", "mar", params],
+    queryFn: () => NursingApi.getMar(params),
     staleTime: 20 * 1000,
     ...options,
   });
@@ -106,14 +109,15 @@ export function useMarQuery(
 
 // Theatre
 export function useTheatreSchedulesQuery(
+  params?: { search?: string; status?: string },
   options?: Omit<
     UseQueryOptions<SurgerySchedule[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["theatre", "schedules"],
-    queryFn: TheatreApi.getSchedules,
+    queryKey: ["theatre", "schedules", params],
+    queryFn: () => TheatreApi.getSchedules(params),
     staleTime: 30 * 1000,
     ...options,
   });
@@ -134,11 +138,26 @@ export function useBloodInventoryQuery(
   });
 }
 export function useBloodUnitsQuery(
+  params?: { search?: string; status?: string; bloodGroup?: string },
   options?: Omit<UseQueryOptions<BloodUnit[], Error>, "queryKey" | "queryFn">,
 ) {
   return useQuery({
-    queryKey: ["blood-bank", "units"],
-    queryFn: BloodBankApi.getUnits,
+    queryKey: ["blood-bank", "units", params],
+    queryFn: () => BloodBankApi.getUnits(params),
+    staleTime: 30 * 1000,
+    ...options,
+  });
+}
+export function useCrossmatchRequestsQuery(
+  params?: { search?: string; status?: string },
+  options?: Omit<
+    UseQueryOptions<CrossmatchRequest[], Error>,
+    "queryKey" | "queryFn"
+  >,
+) {
+  return useQuery({
+    queryKey: ["blood-bank", "crossmatch", params],
+    queryFn: () => BloodBankApi.getCrossmatchRequests(params),
     staleTime: 30 * 1000,
     ...options,
   });
@@ -146,14 +165,15 @@ export function useBloodUnitsQuery(
 
 // Procurement
 export function usePurchaseOrdersQuery(
+  params?: { search?: string; status?: string; locationId?: string },
   options?: Omit<
     UseQueryOptions<PurchaseOrder[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["procurement", "orders"],
-    queryFn: ProcurementApi.getPurchaseOrders,
+    queryKey: ["procurement", "orders", params],
+    queryFn: () => ProcurementApi.getPurchaseOrders(params),
     staleTime: 30 * 1000,
     ...options,
   });
@@ -161,14 +181,15 @@ export function usePurchaseOrdersQuery(
 
 // Assets
 export function useAssetsQuery(
+  params?: { search?: string; status?: string },
   options?: Omit<
     UseQueryOptions<BiomedicalAsset[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["assets"],
-    queryFn: AssetsApi.getAssets,
+    queryKey: ["assets", params],
+    queryFn: () => AssetsApi.getAssets(params),
     staleTime: 60 * 1000,
     ...options,
   });
@@ -176,24 +197,26 @@ export function useAssetsQuery(
 
 // Insurance HMO
 export function useHmoProvidersQuery(
+  params?: { search?: string },
   options?: Omit<UseQueryOptions<HmoProvider[], Error>, "queryKey" | "queryFn">,
 ) {
   return useQuery({
-    queryKey: ["insurance", "providers"],
-    queryFn: InsuranceApi.getProviders,
+    queryKey: ["insurance", "providers", params],
+    queryFn: () => InsuranceApi.getProviders(params),
     staleTime: 60 * 1000,
     ...options,
   });
 }
 export function useHmoClaimsQuery(
+  params?: { search?: string; status?: string },
   options?: Omit<
     UseQueryOptions<InsuranceClaim[], Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["insurance", "claims"],
-    queryFn: InsuranceApi.getClaims,
+    queryKey: ["insurance", "claims", params],
+    queryFn: () => InsuranceApi.getClaims(params),
     staleTime: 30 * 1000,
     ...options,
   });
@@ -384,7 +407,7 @@ export function usePortalUsersQuery(
 
 // Inventory
 export function useInventoryQuery(
-  params?: { category?: string; status?: string },
+  params?: { category?: string; status?: string; search?: string; page?: number; limit?: number; locationId?: string },
   options?: Omit<
     UseQueryOptions<InventoryItem[], Error>,
     "queryKey" | "queryFn"

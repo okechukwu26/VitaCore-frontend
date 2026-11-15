@@ -13,7 +13,7 @@ export function LeaveTypeBadge({
     return (
         <Badge
             variant="outline"
-            className={`font-semibold ${compact ? "text-[11px]" : "text-xs"} ${cfg.color}`}
+            className={`font-semibold ${compact ? "text-xs" : "text-xs"} ${cfg.color}`}
         >
             {cfg.label}
         </Badge>
@@ -32,7 +32,7 @@ export function LeaveStatusBadge({
     return (
         <Badge
             variant="outline"
-            className={`flex w-fit items-center gap-1 font-semibold ${compact ? "text-[11px]" : "text-xs"
+            className={`flex w-fit items-center gap-1 font-semibold ${compact ? "text-xs" : "text-xs"
                 } ${cfg.className}`}
         >
             <Icon className="h-3 w-3" />

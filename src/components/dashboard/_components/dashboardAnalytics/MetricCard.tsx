@@ -23,25 +23,25 @@ function MetricCardImpl({
   const TrendIcon = trend === "down" ? TrendingDown : TrendingUp;
 
   return (
-    <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+    <Card className="border-border bg-card/70">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xs font-semibold text-muted-foreground">
           {title}
         </CardTitle>
         <div
-          className={`flex size-8 items-center justify-center rounded-lg bg-gradient-to-br ${iconClassName}`}
+          className="flex size-8 items-center justify-center rounded-md bg-muted"
         >
           <Icon className="size-4" />
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-extrabold text-foreground">{value}</div>
+        <div className="text-2xl font-semibold text-foreground">{value}</div>
         {change && trend && (
           <p
             className={`mt-1 flex items-center text-xs font-medium ${
               trend === "down"
-                ? "text-rose-600 dark:text-rose-400"
-                : "text-emerald-600 dark:text-emerald-400"
+                ? "text-destructive dark:text-destructive"
+                : "text-success dark:text-success"
             }`}
           >
             <TrendIcon className="size-3.5 mr-1" />

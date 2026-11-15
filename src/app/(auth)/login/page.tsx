@@ -1,11 +1,13 @@
 import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
+
 import { LoginForm } from "@/components/auth/login-form";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Sign in — VitalCore Healthcare Cloud",
+  title: "Sign in — VitalCore",
   description:
-    "Sign in to your VitalCore organization workspace or patient portal to manage appointments, clinical records, and hospital operations.",
+    "Sign in to your VitalCore organization workspace or patient portal.",
   path: "/login",
   keywords: [
     "VitalCore login",
@@ -19,12 +21,13 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-96 w-full max-w-md items-center justify-center rounded-2xl border border-border/50 bg-card/60 p-8 backdrop-blur-xl">
-          <div className="flex flex-col items-center gap-3">
-            <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p className="text-xs text-muted-foreground">
-              Loading workspace login...
-            </p>
+        <div
+          className="flex h-80 w-full max-w-md items-center justify-center rounded-lg border bg-card p-8"
+          role="status"
+        >
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin text-primary" />
+            <span>Loading sign in…</span>
           </div>
         </div>
       }

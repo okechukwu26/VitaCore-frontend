@@ -19,8 +19,8 @@ export function MetricTile({
 
     if (variant === "card") {
         return (
-            <div className="rounded-xl border bg-background/80 p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-lg border bg-background/80 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {label}
                 </p>
                 <p className={`mt-1 text-lg font-bold ${color}`}>{value}</p>
@@ -30,7 +30,7 @@ export function MetricTile({
 
     return (
         <div className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {label}
             </p>
             <p className={`mt-0.5 font-semibold ${color}`}>{value}</p>
@@ -107,7 +107,7 @@ export function SummaryStat({
 }) {
     return (
         <div>
-            <span className="block text-[10px] font-semibold uppercase text-muted-foreground">
+            <span className="block text-xs font-semibold uppercase text-muted-foreground">
                 {label}
             </span>
             <span className={`text-sm font-bold ${tone ?? "text-foreground"}`}>

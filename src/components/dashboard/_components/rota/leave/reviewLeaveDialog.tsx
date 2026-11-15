@@ -27,7 +27,7 @@ type Decision = "APPROVED" | "REJECTED";
 
 function LeaveRecap({ leave }: { leave: LeaveRequestRecord }) {
     return (
-        <div className="space-y-2 rounded-xl border bg-muted/30 p-3.5 text-xs">
+        <div className="space-y-2 rounded-lg border bg-muted/30 p-3.5 text-xs">
             <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">{staffNameOf(leave)}</span>
                 <LeaveTypeBadge type={leave.leaveType} compact />
@@ -107,7 +107,7 @@ export function ReviewLeaveDialog({
                 {!pending ? (
                     <div className="space-y-3 pt-2">
                         <LeaveRecap leave={leave} />
-                        <div className="space-y-2 rounded-xl border p-3.5 text-xs">
+                        <div className="space-y-2 rounded-lg border p-3.5 text-xs">
                             <div className="flex items-center justify-between gap-2">
                                 <LeaveStatusBadge status={leave.status} compact />
                                 {reviewer && (
@@ -135,7 +135,7 @@ export function ReviewLeaveDialog({
                                     type="button"
                                     variant={approving ? "default" : "outline"}
                                     onClick={() => setDecision("APPROVED")}
-                                    className={`gap-2 font-semibold ${approving ? "bg-emerald-600 text-white hover:bg-emerald-700" : ""
+                                    className={`gap-2 font-semibold ${approving ? "bg-success-subtle text-white hover:bg-success-subtle" : ""
                                         }`}
                                 >
                                     <Check className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function ReviewLeaveDialog({
                                     type="button"
                                     variant={!approving ? "default" : "outline"}
                                     onClick={() => setDecision("REJECTED")}
-                                    className={`gap-2 font-semibold ${!approving ? "bg-rose-600 text-white hover:bg-rose-700" : ""
+                                    className={`gap-2 font-semibold ${!approving ? "bg-destructive-subtle text-white hover:bg-destructive-subtle" : ""
                                         }`}
                                 >
                                     <X className="h-4 w-4" />
@@ -155,14 +155,14 @@ export function ReviewLeaveDialog({
                         </div>
 
                         {approving && (
-                            <div className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
+                            <div className="space-y-3 rounded-lg border border-primary bg-accent p-3.5">
                                 <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                                     <Edit2 className="h-3.5 w-3.5" />
                                     <span>Adjust Approved Date Range (Optional)</span>
                                 </p>
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
-                                        <Label className="text-[11px] text-muted-foreground">
+                                        <Label className="text-xs text-muted-foreground">
                                             Adjusted Start Date
                                         </Label>
                                         <Input
@@ -176,7 +176,7 @@ export function ReviewLeaveDialog({
                                         />
                                     </div>
                                     <div>
-                                        <Label className="text-[11px] text-muted-foreground">
+                                        <Label className="text-xs text-muted-foreground">
                                             Adjusted End Date
                                         </Label>
                                         <Input
@@ -199,7 +199,7 @@ export function ReviewLeaveDialog({
                         <div className="space-y-1.5">
                             <Label className="text-xs font-semibold">
                                 Supervisor Feedback / Review Note
-                                {!approving && <span className="text-red-500"> *</span>}
+                                {!approving && <span className="text-destructive"> *</span>}
                             </Label>
                             <Textarea
                                 placeholder={

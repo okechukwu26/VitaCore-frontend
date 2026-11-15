@@ -68,11 +68,11 @@ export function ConnectionRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Building2 className="size-5 text-teal-600" />
+              <Building2 className="size-5 text-primary" />
               Connect Partner Health Facility
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -90,13 +90,13 @@ export function ConnectionRequestDialog({
                   placeholder="Search by facility name, slug, or city..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 rounded-xl h-9 text-xs"
+                  className="pl-9 rounded-lg h-9 text-xs"
                 />
               </div>
             </div>
 
             {/* Directory Results List */}
-            <div className="border border-border/70 rounded-xl max-h-56 overflow-y-auto divide-y divide-border/60">
+            <div className="border border-border rounded-lg max-h-56 overflow-y-auto divide-y divide-border/60">
               {isLoading ? (
                 <div className="p-6 text-center text-xs text-muted-foreground">
                   Searching directory...
@@ -114,19 +114,19 @@ export function ConnectionRequestDialog({
                       onClick={() => setSelectedTenant(tenant)}
                       className={`p-3 flex items-center justify-between cursor-pointer text-xs transition-colors ${
                         isSelected
-                          ? "bg-teal-500/10 border-l-4 border-teal-500"
+                          ? "bg-accent border-l-4 border-primary"
                           : "hover:bg-muted/30"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="size-9 rounded-xl bg-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center font-bold">
+                        <div className="size-9 rounded-lg bg-accent text-primary dark:text-primary flex items-center justify-center font-bold">
                           <Building2 className="size-4" />
                         </div>
                         <div>
                           <p className="font-semibold text-foreground">
                             {tenant.name}
                           </p>
-                          <p className="text-[11px] text-muted-foreground font-mono">
+                          <p className="text-xs text-muted-foreground font-mono">
                             @{tenant.slug}
                           </p>
                         </div>
@@ -134,12 +134,12 @@ export function ConnectionRequestDialog({
 
                       <div className="flex items-center gap-2">
                         {tenant.email && (
-                          <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                          <span className="text-xs text-muted-foreground hidden sm:inline">
                             {tenant.email}
                           </span>
                         )}
                         {isSelected && (
-                          <CheckCircle2 className="size-4 text-teal-600 shrink-0" />
+                          <CheckCircle2 className="size-4 text-primary shrink-0" />
                         )}
                       </div>
                     </div>
@@ -149,7 +149,7 @@ export function ConnectionRequestDialog({
             </div>
 
             {selectedTenant && (
-              <div className="p-3 rounded-xl bg-teal-500/10 border border-teal-500/30 text-xs text-teal-900 dark:text-teal-200">
+              <div className="p-3 rounded-lg bg-accent border border-primary text-xs text-primary dark:text-primary">
                 <span className="font-semibold">Selected Facility: </span>
                 <span>{selectedTenant.name} (@{selectedTenant.slug})</span>
               </div>
@@ -163,18 +163,18 @@ export function ConnectionRequestDialog({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
-                className="rounded-xl text-xs"
+                className="rounded-lg text-xs"
               />
             </div>
           </div>
 
-          <DialogFooter className="pt-3 border-t border-border/60">
+          <DialogFooter className="pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -182,7 +182,7 @@ export function ConnectionRequestDialog({
               type="submit"
               size="sm"
               disabled={!selectedTenant || sendRequestMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-teal-600 to-sky-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {sendRequestMutation.isPending ? "Sending Request..." : "Send Connection Request"}
             </Button>

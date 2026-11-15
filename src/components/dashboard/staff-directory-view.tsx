@@ -94,7 +94,7 @@ export function StaffDirectoryView() {
 
       <StaffSummaryCards staff={staff} total={total} />
 
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardHeader className="pb-3">
           <StaffFilters
             filters={filters}

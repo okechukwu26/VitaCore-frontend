@@ -8,29 +8,29 @@ import {
 } from "@/lib/api/pharmacy";
 
 export const pharmacyQueryKeys = {
-  queue: (tenantId?: string) => ["pharmacy", "dispense-queue", tenantId ?? "current"] as const,
-  stock: (tenantId?: string) => ["pharmacy", "stock", tenantId ?? "current"] as const,
+  queue: (params?: any) => ["pharmacy", "dispense-queue", params] as const,
+  stock: (params?: any) => ["pharmacy", "stock", params] as const,
 };
 
 export function usePharmacyQueueQuery(
-  tenantId?: string,
+  params?: { status?: string; search?: string; page?: number; limit?: number } | string,
   options?: Omit<UseQueryOptions<PrescriptionOrder[], Error>, "queryKey" | "queryFn">
 ) {
   return useQuery<PrescriptionOrder[], Error>({
-    queryKey: pharmacyQueryKeys.queue(tenantId),
-    queryFn: () => PharmacyApi.getPharmacyQueue(tenantId),
+    queryKey: pharmacyQueryKeys.queue(params),
+    queryFn: () => PharmacyApi.getPharmacyQueue(params),
     staleTime: 30 * 1000,
     ...options,
   });
 }
 
 export function usePharmacyStockQuery(
-  tenantId?: string,
+  params?: { search?: string; page?: number; limit?: number } | string,
   options?: Omit<UseQueryOptions<PharmacyStockItem[], Error>, "queryKey" | "queryFn">
 ) {
   return useQuery<PharmacyStockItem[], Error>({
-    queryKey: pharmacyQueryKeys.stock(tenantId),
-    queryFn: () => PharmacyApi.getPharmacyStock(tenantId),
+    queryKey: pharmacyQueryKeys.stock(params),
+    queryFn: () => PharmacyApi.getPharmacyStock(params),
     staleTime: 60 * 1000,
     ...options,
   });

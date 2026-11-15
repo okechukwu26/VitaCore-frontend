@@ -37,7 +37,7 @@ export function RoomsPanel({ rooms, isLoading }: RoomsPanelProps) {
         <RoomCard key={room.id} room={room} />
       ))}
       {totalPages > 1 && (
-        <div className="col-span-full mt-2 flex items-center justify-between border-t border-border/60 pt-4">
+        <div className="col-span-full mt-2 flex items-center justify-between border-t border-border pt-4">
           <p className="text-xs text-muted-foreground">Page {page} of {totalPages}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>

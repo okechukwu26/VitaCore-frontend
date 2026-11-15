@@ -45,7 +45,7 @@ export function LocationTable({
 }: LocationTableProps) {
   const [viewingImages, setViewingImages] = useState<Location | null>(null);
   return (
-    <div className="hidden overflow-hidden rounded-xl border lg:block">
+    <div className="hidden overflow-hidden rounded-lg border lg:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -91,7 +91,7 @@ export function LocationTable({
                 <span
                   className={
                     location.isOperational
-                      ? "text-xs text-emerald-600 dark:text-emerald-400"
+                      ? "text-xs text-success dark:text-success"
                       : "text-xs text-muted-foreground"
                   }
                 >
@@ -132,7 +132,7 @@ export function LocationTable({
 
                       <DropdownMenuItem
                         onClick={() => onDeactivate(location, "ARCHIVED")}
-                        className="text-rose-600 focus:text-rose-600"
+                        className="text-destructive focus:text-destructive"
                       >
                         <PowerOff className="mr-2 h-3.5 w-3.5" />
                         Deactivate
@@ -150,7 +150,7 @@ export function LocationTable({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onClick={() => onActivate(location, "ACTIVE")}
-                        className="text-emerald-600 focus:text-emerald-600"
+                        className="text-success focus:text-success"
                       >
                         <Activity className="mr-2 h-3.5 w-3.5" />
                         Activate

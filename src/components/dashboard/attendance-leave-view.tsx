@@ -147,7 +147,7 @@ export function AttendanceLeaveView() {
         <ShiftAttendanceView />
       ) : (
         /* Leave Requests Tab */
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-3">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
@@ -211,11 +211,11 @@ export function AttendanceLeaveView() {
                         </td>
                         <td className="px-4 py-3 text-center">
                           {req.status === "APPROVED" ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                            <Badge className="bg-success-subtle text-success dark:text-success border-success">
                               Approved
                             </Badge>
                           ) : req.status === "PENDING" ? (
-                            <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                            <Badge className="bg-warning-subtle text-warning dark:text-warning border-warning">
                               Pending
                             </Badge>
                           ) : (
@@ -227,7 +227,7 @@ export function AttendanceLeaveView() {
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 size="sm"
-                                className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                className="h-7 text-xs bg-success-subtle hover:bg-success-subtle text-white"
                                 onClick={() => handleUpdateLeaveStatus(req.id, "APPROVED")}
                               >
                                 Approve

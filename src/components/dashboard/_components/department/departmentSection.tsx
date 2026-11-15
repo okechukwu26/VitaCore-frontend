@@ -109,9 +109,9 @@ export function DepartmentsSection() {
           type="button"
           onClick={() => handleStatToggle(true)}
           className={cn(
-            "rounded-xl border p-3 text-left transition-colors",
+            "rounded-lg border p-3 text-left transition-colors",
             activeFilter
-              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              ? "border-primary bg-accent ring-1 ring-primary"
               : "border-border hover:bg-muted/50",
           )}
         >
@@ -129,9 +129,9 @@ export function DepartmentsSection() {
           type="button"
           onClick={() => handleStatToggle(false)}
           className={cn(
-            "rounded-xl border p-3 text-left transition-colors",
+            "rounded-lg border p-3 text-left transition-colors",
             !activeFilter
-              ? "border-primary bg-primary/5 ring-1 ring-primary"
+              ? "border-primary bg-accent ring-1 ring-primary"
               : "border-border hover:bg-muted/50",
           )}
         >
@@ -167,7 +167,7 @@ export function DepartmentsSection() {
         </div>
         <Button
           size="sm"
-          className="rounded-xl text-xs"
+          className="rounded-lg text-xs"
           onClick={handleAddClick}
         >
           <Plus className="size-3.5 mr-1.5" />
@@ -184,7 +184,7 @@ export function DepartmentsSection() {
           </div>
           <div className="grid gap-3 md:hidden">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
+              <Skeleton key={i} className="h-28 rounded-lg" />
             ))}
           </div>
         </>
@@ -212,7 +212,7 @@ export function DepartmentsSection() {
 
       {!isLoading && !isError && filteredDepartments.length > 0 && (
         <>
-          <div className="hidden md:block rounded-xl border">
+          <div className="hidden md:block rounded-lg border">
             <DepartmentTable
               departments={filteredDepartments}
               onDeactivate={setPendingDeactivation}

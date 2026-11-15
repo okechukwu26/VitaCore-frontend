@@ -132,8 +132,43 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableConfig | undefined;
 
-    const isUnauthorized = error.response?.status === 401;
-    const isRefreshCall = originalRequest?.url?.includes("/auth/refresh") ||
+    const status = error.response?.status;
+    const resData = error.response?.data as
+      | { message?: string; error?: string }
+      | undefined;
+    const errorMessage = String(
+      resData?.message || resData?.error || "",
+    ).toLowerCase();
+
+    const isTrialExpiredError =
+      status === 403 &&
+      (errorMessage.includes("trial subscription has expired") ||
+        errorMessage.includes("trial has expired") ||
+        errorMessage.includes("subscription has been deactivated") ||
+        errorMessage.includes("grace period has ended"));
+
+    if (isTrialExpiredError && typeof window !== "undefined") {
+      const isPatientSession = Boolean(
+        useAuthStore.getState().account ||
+          useAuthStore.getState().patient ||
+          readAuthState()?.state?.account ||
+          window.location.pathname.startsWith("/patient"),
+      );
+
+      // Only redirect if this is NOT a patient session and NOT already on /trial-expired or /subscription/callback
+      if (
+        !isPatientSession &&
+        !window.location.pathname.startsWith("/trial-expired") &&
+        !window.location.pathname.startsWith("/subscription/callback")
+      ) {
+        window.location.href = "/trial-expired";
+        return Promise.reject(error);
+      }
+    }
+
+    const isUnauthorized = status === 401;
+    const isRefreshCall =
+      originalRequest?.url?.includes("/auth/refresh") ||
       originalRequest?.url?.includes("/patient-auth/refresh");
 
     if (

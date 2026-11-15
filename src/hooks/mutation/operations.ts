@@ -92,8 +92,36 @@ export function useCreateCarePlanMutation(
       toast.success("Nursing care plan created");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to create care plan"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
   });
 }
+
+export function useUpdateCarePlanMutation(
+  options?: UseMutationOptions<
+    NursingCarePlan,
+    Error,
+    { id: string; data: Partial<NursingCarePlan> }
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }) => NursingApi.updateCarePlan(id, data),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["nursing", "care-plans"] });
+      toast.success("Care plan evaluated and updated");
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to update care plan"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
+
 // Auth
 export function useChangePasswordMutation(
   options?: UseMutationOptions<
@@ -128,6 +156,29 @@ export function useAdministerMedicationMutation(
       toast.success("Medication administration recorded");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to record medication administration"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
+  });
+}
+
+export function useScheduleMedicationMutation(
+  options?: UseMutationOptions<any, Error, Partial<any>>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: NursingApi.scheduleMedication,
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["nursing", "mar"] });
+      toast.success("Medication administration scheduled");
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+    onError: (e, v, c) => {
+      toast.error(getApiErrorMessage(e, "Failed to schedule medication"));
+      if (options?.onError) (options.onError as any)(e, v, c);
+    },
   });
 }
 
@@ -152,16 +203,22 @@ export function useBookSurgeryMutation(
 }
 
 export function useUpdateSurgeryStatusMutation(
-  id: string,
+  defaultId?: string,
   options?: UseMutationOptions<
     any,
     Error,
-    { status: string; postOpNotes?: string }
+    { id?: string; status: string; postOpNotes?: string }
   >,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input) => TheatreApi.updateSurgeryStatus(id, input),
+    mutationFn: (input) => {
+      const targetId = input.id || defaultId || "";
+      return TheatreApi.updateSurgeryStatus(targetId, {
+        status: input.status,
+        postOpNotes: input.postOpNotes,
+      });
+    },
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["theatre", "schedules"] });
@@ -206,6 +263,25 @@ export function useRequestCrossmatchMutation(
   });
 }
 
+export function useUpdateCrossmatchStatusMutation(
+  options?: UseMutationOptions<
+    CrossmatchRequest,
+    Error,
+    { id: string; status: string }
+  >,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }) => BloodBankApi.updateCrossmatchStatus(id, status),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["blood-bank"] });
+      toast.success(`Crossmatch request updated: ${data.status}`);
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+  });
+}
+
 // Procurement
 export function useCreatePurchaseOrderMutation(
   options?: UseMutationOptions<PurchaseOrder, Error, Partial<PurchaseOrder>>,
@@ -223,16 +299,25 @@ export function useCreatePurchaseOrderMutation(
 }
 
 export function useUpdatePOStatusMutation(
-  id: string,
-  options?: UseMutationOptions<any, Error, string>,
+  defaultId?: string,
+  options?: UseMutationOptions<
+    any,
+    Error,
+    { id?: string; status: string } | string
+  >,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (status: string) =>
-      ProcurementApi.updateOrderStatus(id, status),
+    mutationFn: (input: { id?: string; status: string } | string) => {
+      const targetId =
+        typeof input === "object" ? input.id || defaultId || "" : defaultId || "";
+      const targetStatus = typeof input === "object" ? input.status : input;
+      return ProcurementApi.updateOrderStatus(targetId, targetStatus);
+    },
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["procurement", "orders"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
       toast.success("Purchase order status updated");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
@@ -260,11 +345,12 @@ export function useRegisterAssetMutation(
 }
 
 export function useLogMaintenanceMutation(
-  id: string,
+  defaultId?: string,
   options?: UseMutationOptions<
     any,
     Error,
     {
+      assetId?: string;
       serviceType: string;
       technician: string;
       notes?: string;
@@ -275,7 +361,10 @@ export function useLogMaintenanceMutation(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input) => AssetsApi.logMaintenance(id, input),
+    mutationFn: (input) => {
+      const targetId = input.assetId || defaultId || "";
+      return AssetsApi.logMaintenance(targetId, input);
+    },
     ...options,
     onSuccess: (data, v, c) => {
       queryClient.invalidateQueries({ queryKey: ["assets"] });
@@ -285,7 +374,23 @@ export function useLogMaintenanceMutation(
   });
 }
 
+export function useUpdateAssetStatusMutation(
+  options?: UseMutationOptions<BiomedicalAsset, Error, { id: string; status: string }>
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }) => AssetsApi.updateAssetStatus(id, status),
+    ...options,
+    onSuccess: (data, v, c) => {
+      queryClient.invalidateQueries({ queryKey: ["assets"] });
+      toast.success(`Asset status changed to ${v.status}`);
+      if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
+    },
+  });
+}
+
 // Insurance
+
 export function useSubmitClaimMutation(
   options?: UseMutationOptions<InsuranceClaim, Error, Partial<InsuranceClaim>>,
 ) {

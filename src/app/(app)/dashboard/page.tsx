@@ -8,9 +8,10 @@ import {
 import { AdminDashboardView } from "@/components/dashboard/admin-dashboard";
 import { PatientRecordsView } from "@/components/dashboard/patient-records-view";
 import { DoctorDashboardView } from "@/components/dashboard/doctor-dashboard";
-import { NurseDashboardView } from "@/components/dashboard/nurse-dashboard";
+import { TriageVitalsView } from "@/components/dashboard/triage-vitals-view";
 import { PharmacistDashboardView } from "@/components/dashboard/pharmacist-dashboard";
-import { DiagnosticDashboardView } from "@/components/dashboard/diagnostic-dashboard";
+import { LaboratoryView } from "@/components/dashboard/laboratory-view";
+import { RadiologyView } from "@/components/dashboard/radiology-view";
 import { RoleManagementView } from "@/components/dashboard/role-management-view";
 import { LocationsDepartmentsView } from "@/components/dashboard/location";
 import { PatientPortalView } from "@/components/dashboard/patient-portal-view";
@@ -59,7 +60,7 @@ export default function StaffDashboardPage() {
       }
       const savedTab = localStorage.getItem("vitalcore_active_tab") as SidebarTabKey;
       if (savedTab) return savedTab;
-    } catch {}
+    } catch { }
     return "overview";
   });
 
@@ -93,7 +94,7 @@ export default function StaffDashboardPage() {
       case "consultations":
         return <DoctorDashboardView />;
       case "triage":
-        return <NurseDashboardView />;
+        return <TriageVitalsView />;
 
       // Inpatient & Nursing Care
       case "admissions":
@@ -105,18 +106,20 @@ export default function StaffDashboardPage() {
 
       // Pharmacy & Supply Chain
       case "pharmacy":
-        return <PharmacistDashboardView />;
+        return <PharmacistDashboardView onSelectTab={handleSelectTab} />;
       case "inventory":
-        return <InventorySuppliesView />;
+        return <InventorySuppliesView onSelectTab={handleSelectTab} />;
       case "procurement":
-        return <ProcurementView />;
+        return <ProcurementView onSelectTab={handleSelectTab} />;
       case "assets":
-        return <AssetsMaintenanceView />;
+        return <AssetsMaintenanceView onSelectTab={handleSelectTab} />;
+
 
       // Diagnostics & Theatre
       case "laboratory":
+        return <LaboratoryView />;
       case "radiology":
-        return <DiagnosticDashboardView />;
+        return <RadiologyView />;
       case "theatre":
         return <TheatreSurgeryView />;
       case "blood-bank":
@@ -187,7 +190,7 @@ export default function StaffDashboardPage() {
         className="h-full overflow-y-auto"
       />
 
-      <main className="flex-1 h-full overflow-y-auto px-4 py-8 sm:px-8 lg:px-10 bg-background/50">
+      <main className="flex-1 h-full overflow-y-auto px-4 py-8 sm:px-8 lg:px-10 bg-background">
         <div className="mx-auto max-w-7xl">{renderActiveView()}</div>
       </main>
     </div>

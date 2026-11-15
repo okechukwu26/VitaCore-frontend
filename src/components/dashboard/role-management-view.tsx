@@ -91,7 +91,7 @@ export function RoleManagementView() {
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
-              className="border-primary/40 bg-primary/10 text-primary"
+              className="border-primary bg-accent text-primary"
             >
               <ShieldCheck className="size-3.5 mr-1" />
               Access Control & RBAC
@@ -100,7 +100,7 @@ export function RoleManagementView() {
               {roles.length} Roles Configured
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
             Roles & Permission Governance
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -110,7 +110,7 @@ export function RoleManagementView() {
         {canCreateRole && (
           <Button
             onClick={() => setIsCreateModalOpen(true)}
-            className="rounded-xl bg-gradient-to-r from-primary to-sky-600 text-white font-semibold shadow-md hover:shadow-lg self-start sm:self-auto"
+            className="rounded-lg bg-primary text-white font-semibold self-start sm:self-auto"
           >
             <Plus className="size-4 mr-2" />
             Create Custom Role
@@ -177,7 +177,7 @@ export function RoleManagementView() {
               size="sm"
               disabled={deleteRoleMutation.isPending}
               onClick={handleDeleteRole}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               {deleteRoleMutation.isPending ? "Deleting..." : "Delete Role"}
             </Button>

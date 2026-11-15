@@ -52,20 +52,20 @@ export function PatientCard({
   const transferredOut = isTransferredOut(patient);
 
   return (
-    <div className="border-b border-border/60 p-4 last:border-b-0 hover:bg-muted/20 transition-colors">
+    <div className="border-b border-border p-4 last:border-b-0 hover:bg-muted/20 transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div
           className={`flex items-center gap-3 min-w-0 ${transferredOut ? "" : "cursor-pointer"}`}
           onClick={transferredOut ? undefined : () => onView?.(patient)}
         >
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 text-xs font-bold text-white shadow-md">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white">
             {getInitials(patient)}
           </div>
           <div className="min-w-0">
-            <p className="font-semibold text-sm text-foreground hover:text-sky-600 transition-colors truncate">
+            <p className="font-semibold text-sm text-foreground hover:text-info transition-colors truncate">
               {getFullName(patient)}
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground">
+            <p className="text-xs font-mono text-muted-foreground">
               {patient.medicalRecordNo}
             </p>
           </div>
@@ -73,7 +73,7 @@ export function PatientCard({
         <div className="flex items-center gap-1.5 shrink-0">
           <Badge
             variant={statusBadgeVariant(patient.status)}
-            className="text-[10px] font-semibold"
+            className="text-xs font-semibold"
             onClick={transferredOut ? undefined : () => onChangeStatus?.(patient)}
           >
             {patient.status}
@@ -85,31 +85,31 @@ export function PatientCard({
                 <MoreVertical className="size-4 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 rounded-xl shadow-lg">
+            <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg">
               <DropdownMenuItem
                 className="text-xs cursor-pointer gap-2"
                 onClick={() => onView?.(patient)}
               >
-                <Eye className="size-3.5 text-sky-500" />
+                <Eye className="size-3.5 text-info" />
                 View Full Record
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-xs cursor-pointer gap-2"
                 onClick={() => onEdit?.(patient)}
               >
-                <Pencil className="size-3.5 text-teal-500" />
+                <Pencil className="size-3.5 text-primary" />
                 Edit Details
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-xs cursor-pointer gap-2"
                 onClick={() => onChangeStatus?.(patient)}
               >
-                <Activity className="size-3.5 text-amber-500" />
+                <Activity className="size-3.5 text-warning" />
                 Change Status
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-xs cursor-pointer gap-2 text-rose-600 focus:text-rose-600"
+                className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
                 onClick={() => onDelete?.(patient)}
               >
                 <Trash2 className="size-3.5" />
@@ -122,21 +122,21 @@ export function PatientCard({
 
       <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-3 text-xs">
         <div>
-          <p className="text-[10px] text-muted-foreground">Demographics</p>
+          <p className="text-xs text-muted-foreground">Demographics</p>
           <p className="font-medium text-foreground">
             {patient.gender} · {calculateAge(patient.dateOfBirth)}y
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-muted-foreground">Blood / Genotype</p>
+          <p className="text-xs text-muted-foreground">Blood / Genotype</p>
           <div className="flex items-center gap-1 font-medium text-foreground">
-            <Droplet className="size-3 text-rose-500" />
+            <Droplet className="size-3 text-destructive" />
             <span>{patient.bloodGroup || "—"}</span>
             <span className="text-muted-foreground">/ {patient.genotype || "—"}</span>
           </div>
         </div>
         <div className="col-span-2">
-          <p className="text-[10px] text-muted-foreground">Contact</p>
+          <p className="text-xs text-muted-foreground">Contact</p>
           <div className="flex items-center gap-1.5 text-foreground">
             <Phone className="size-3 text-muted-foreground" />
             <span>{patient.phone || "No phone"}</span>
@@ -149,7 +149,7 @@ export function PatientCard({
           )}
         </div>
         <div className="col-span-2">
-          <p className="text-[10px] text-muted-foreground">Location</p>
+          <p className="text-xs text-muted-foreground">Location</p>
           <div className="flex items-center gap-1.5 text-foreground">
             <MapPin className="size-3 text-muted-foreground" />
             <span>{getLocationLabel(patient)}</span>

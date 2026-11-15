@@ -87,7 +87,7 @@ export function ReceptionistDashboardView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+            <Badge variant="outline" className="border-success bg-success-subtle text-success dark:text-success">
               <Users className="size-3.5 mr-1" />
               Front Desk & Cashier Reception Desk 01
             </Badge>
@@ -95,7 +95,7 @@ export function ReceptionistDashboardView() {
               Shift: Morning Front Desk
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
             Front Desk & Patient Intake Center
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -106,7 +106,7 @@ export function ReceptionistDashboardView() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            className="rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-semibold shadow-md text-xs"
+            className="rounded-lg bg-primary text-white font-semibold text-xs"
             onClick={() => toast.info("Opening Patient Intake Modal...")}
           >
             <UserPlus className="size-3.5 mr-1.5" />
@@ -118,22 +118,22 @@ export function ReceptionistDashboardView() {
       {/* Front-desk metrics are unavailable until a tenant-scoped analytics endpoint is provided. */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Patients Checked In Today", value: "Unavailable", sub: "Live check-in metrics are not connected", icon: UserCheck, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400" },
-          { title: "New Patient Registrations", value: "Unavailable", sub: "Live registration metrics are not connected", icon: UserPlus, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400" },
-          { title: "Today's POS & Cash Collections", value: "Unavailable", sub: "Live collection metrics are not connected", icon: CreditCard, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400" },
-          { title: "Doctors on Duty", value: "Unavailable", sub: "Live clinician availability is not connected", icon: Stethoscope, color: "from-amber-500/20 to-orange-500/10 text-amber-600 dark:text-amber-400" },
+          { title: "Patients Checked In Today", value: "Unavailable", sub: "Live check-in metrics are not connected", icon: UserCheck, color: "from-emerald-500/20 to-teal-500/10 text-success dark:text-success" },
+          { title: "New Patient Registrations", value: "Unavailable", sub: "Live registration metrics are not connected", icon: UserPlus, color: "from-sky-500/20 to-blue-500/10 text-info dark:text-info" },
+          { title: "Today's POS & Cash Collections", value: "Unavailable", sub: "Live collection metrics are not connected", icon: CreditCard, color: "from-violet-500/20 to-purple-500/10 text-info dark:text-info" },
+          { title: "Doctors on Duty", value: "Unavailable", sub: "Live clinician availability is not connected", icon: Stethoscope, color: "from-amber-500/20 to-orange-500/10 text-warning dark:text-warning" },
         ].map((m) => {
           const Icon = m.icon;
           return (
-            <Card key={m.title} className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+            <Card key={m.title} className="border-border bg-card/70">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
-                <div className={`flex size-8 items-center justify-center rounded-lg bg-gradient-to-br ${m.color}`}>
+                <div className="flex size-8 items-center justify-center rounded-md bg-muted">
                   <Icon className="size-4" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-extrabold text-foreground">{m.value}</div>
+                <div className="text-2xl font-semibold text-foreground">{m.value}</div>
                 <p className="mt-1 text-xs text-muted-foreground">{m.sub}</p>
               </CardContent>
             </Card>
@@ -144,7 +144,7 @@ export function ReceptionistDashboardView() {
       {/* Main Grid: Patient Check-In / Dispatcher & POS Invoicing Terminal */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Check-In & Queue Dispatcher */}
-        <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md lg:col-span-2">
+        <Card className="border-border bg-card/70 lg:col-span-2">
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -157,7 +157,7 @@ export function ReceptionistDashboardView() {
                 <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
                 <Input
                   placeholder="Search MRN or name..."
-                  className="pl-8 text-xs h-8 rounded-lg bg-background/60"
+                  className="pl-8 text-xs h-8 rounded-lg bg-background"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -168,13 +168,13 @@ export function ReceptionistDashboardView() {
             {checkInList.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-border/50 bg-background/50 p-4 hover:border-primary/40 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border/50 bg-background p-4 hover:border-primary transition-colors"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="font-bold text-xs text-foreground">{p.name}</p>
-                    <span className="text-[11px] text-muted-foreground">({p.mrn})</span>
-                    <span className="rounded-md bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                    <span className="text-xs text-muted-foreground">({p.mrn})</span>
+                    <span className="rounded-md bg-info-subtle px-2 py-0.5 text-xs font-bold text-info dark:text-info">
                       {p.type}
                     </span>
                   </div>
@@ -194,7 +194,7 @@ export function ReceptionistDashboardView() {
                       <SelectTrigger className="h-8 rounded-lg text-xs">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="rounded-xl">
+                      <SelectContent className="rounded-lg">
                         <SelectItem value="unavailable" disabled>No clinicians are available</SelectItem>
                       </SelectContent>
                     </Select>
@@ -202,7 +202,7 @@ export function ReceptionistDashboardView() {
 
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-xs shadow-xs"
+                    className="h-8 rounded-lg bg-primary text-white font-semibold text-xs shadow-xs"
                     disabled={!selectedDocs[p.id]}
                     onClick={() => {
                       const doctorRoom = selectedDocs[p.id];
@@ -218,7 +218,7 @@ export function ReceptionistDashboardView() {
         </Card>
 
         {/* Doctor Room Rostering & Availability */}
-        <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md lg:col-span-1">
+        <Card className="border-border bg-card/70 lg:col-span-1">
           <CardHeader>
             <CardTitle className="text-sm font-bold">Doctor Roster Status</CardTitle>
             <CardDescription className="text-xs">
@@ -229,22 +229,22 @@ export function ReceptionistDashboardView() {
             {doctorsOnDuty.map((doc) => (
               <div
                 key={doc.name}
-                className="rounded-xl border border-border/50 bg-background/50 p-3 space-y-1 hover:border-primary/40 transition-colors"
+                className="rounded-lg border border-border/50 bg-background p-3 space-y-1 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-xs text-foreground">{doc.name}</p>
                   <span
-                    className={`rounded-md px-1.5 py-0.5 text-[9px] font-bold ${
+                    className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${
                       doc.status === "AVAILABLE"
-                        ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                        : "bg-sky-500/20 text-sky-700 dark:text-sky-300"
+                        ? "bg-success-subtle text-success dark:text-success"
+                        : "bg-info-subtle text-info dark:text-info"
                     }`}
                   >
                     {doc.status === "AVAILABLE" ? "Available" : "In Session"}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground">{doc.room}</p>
-                <p className="text-[10px] text-primary font-medium">{doc.queue}</p>
+                <p className="text-xs text-muted-foreground">{doc.room}</p>
+                <p className="text-xs text-primary font-medium">{doc.queue}</p>
               </div>
             ))}
           </CardContent>
@@ -252,7 +252,7 @@ export function ReceptionistDashboardView() {
       </div>
 
       {/* POS Invoicing & Cashier Terminal */}
-      <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+      <Card className="border-border bg-card/70">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -271,20 +271,20 @@ export function ReceptionistDashboardView() {
             {billingQueue.map((inv) => (
               <div
                 key={inv.id}
-                className="rounded-xl border border-border/50 bg-background/50 p-4 space-y-2 hover:border-primary/40 transition-colors"
+                className="rounded-lg border border-border/50 bg-background p-4 space-y-2 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-foreground">{inv.patient}</span>
-                  <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                  <span className="rounded-md bg-warning-subtle px-1.5 py-0.5 text-xs font-bold text-warning dark:text-warning">
                     {inv.id}
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">{inv.items}</p>
                 <div className="flex items-center justify-between pt-2 border-t border-border/40">
-                  <span className="text-sm font-extrabold text-foreground">{inv.amount}</span>
+                  <span className="text-sm font-semibold text-foreground">{inv.amount}</span>
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-xs shadow-xs"
+                    className="h-8 rounded-lg bg-primary text-white font-semibold text-xs shadow-xs"
                     onClick={() => handleCollectPayment(inv.id, inv.patient, inv.amount)}
                   >
                     <Receipt className="size-3 mr-1" />

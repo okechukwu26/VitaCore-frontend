@@ -42,19 +42,19 @@ export function AppointmentTable({
   const getStatusBadge = (status: AppointmentStatus) => {
     switch (status) {
       case "CONFIRMED":
-        return "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300";
+        return "border-info bg-info-subtle text-info dark:text-info";
       case "CHECKED_IN":
-        return "border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300";
+        return "border-primary bg-accent text-primary dark:text-primary";
       case "IN_PROGRESS":
-        return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+        return "border-warning bg-warning-subtle text-warning dark:text-warning";
       case "COMPLETED":
-        return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+        return "border-success bg-success-subtle text-success dark:text-success";
       case "CANCELLED":
-        return "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300";
+        return "border-destructive bg-destructive-subtle text-destructive dark:text-destructive";
       case "NO_SHOW":
         return "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300";
       default:
-        return "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300";
+        return "border-info bg-info-subtle text-info dark:text-info";
     }
   };
 
@@ -84,7 +84,7 @@ export function AppointmentTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground font-semibold">
+        <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
           <tr>
             <th className="px-4 py-3">Patient</th>
             <th className="px-4 py-3">MRN</th>
@@ -134,7 +134,7 @@ export function AppointmentTable({
                       {patientName}
                     </span>
                     {apt.queueNumber && (
-                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary font-mono">
+                      <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-primary font-mono">
                         #{apt.queueNumber}
                       </span>
                     )}
@@ -149,7 +149,7 @@ export function AppointmentTable({
                   <span className="font-semibold text-foreground block">
                     {formattedDate}
                   </span>
-                  <span className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground font-mono flex items-center gap-1">
                     <Clock className="size-3" />
                     {formattedTime} ({apt.durationMinutes}m)
                   </span>
@@ -159,7 +159,7 @@ export function AppointmentTable({
                   <span className="text-foreground font-medium block truncate max-w-[160px]">
                     {apt.location?.name || "Main Clinic"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground truncate max-w-[160px] block">
+                  <span className="text-xs text-muted-foreground truncate max-w-[160px] block">
                     {apt.department?.name || "General Outpatient"}
                   </span>
                 </td>
@@ -171,7 +171,7 @@ export function AppointmentTable({
                 <td className="px-4 py-3.5">
                   <Badge
                     variant="outline"
-                    className={`font-semibold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded-lg ${getStatusBadge(
+                    className={`font-semibold uppercase tracking-wider text-xs px-2 py-0.5 rounded-lg ${getStatusBadge(
                       apt.status
                     )}`}
                   >
@@ -187,7 +187,7 @@ export function AppointmentTable({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                      className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
                       onClick={() => onViewDetails(apt)}
                       title="View Details"
                     >
@@ -200,7 +200,7 @@ export function AppointmentTable({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 px-2 text-[11px] gap-1 text-teal-600 hover:bg-teal-500/10 border-teal-500/30 font-medium"
+                        className="h-7 px-2 text-xs gap-1 text-primary hover:bg-accent border-primary font-medium"
                         onClick={() => onUpdateStatus(apt, "CHECKED_IN")}
                       >
                         <UserCheck className="size-3" />
@@ -214,7 +214,7 @@ export function AppointmentTable({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-[11px] gap-1 text-amber-600 hover:bg-amber-500/10 border-amber-500/30 font-semibold"
+                          className="h-7 px-2 text-xs gap-1 text-warning hover:bg-warning-subtle border-warning font-semibold"
                           onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
                         >
                           <Activity className="size-3" />
@@ -225,7 +225,7 @@ export function AppointmentTable({
                           size="sm"
                           variant="outline"
                           disabled
-                          className="h-7 px-2 text-[11px] gap-1 opacity-50 cursor-not-allowed border-dashed"
+                          className="h-7 px-2 text-xs gap-1 opacity-50 cursor-not-allowed border-dashed"
                           title={`Only the assigned clinician (${clinicianName}) can start this session`}
                         >
                           <Activity className="size-3" />
@@ -240,7 +240,7 @@ export function AppointmentTable({
                         <>
                           <Button
                             size="sm"
-                            className="h-7 px-2.5 text-[11px] gap-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-xs"
+                            className="h-7 px-2.5 text-xs gap-1 bg-warning-subtle hover:bg-warning-subtle text-white font-semibold shadow-xs"
                             onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
                             title="Resume Consultation Session"
                           >
@@ -251,7 +251,7 @@ export function AppointmentTable({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 px-2 text-[11px] gap-1 text-emerald-600 hover:bg-emerald-500/10 border-emerald-500/30 font-semibold"
+                            className="h-7 px-2 text-xs gap-1 text-success hover:bg-success-subtle border-success font-semibold"
                             onClick={() => onUpdateStatus(apt, "COMPLETED")}
                             title="Complete Consultation Session"
                           >
@@ -262,7 +262,7 @@ export function AppointmentTable({
                       ) : (
                         <Badge
                           variant="outline"
-                          className="text-[10px] text-amber-700 dark:text-amber-300 border-amber-500/30 bg-amber-500/10 font-medium"
+                          className="text-xs text-warning dark:text-warning border-warning bg-warning-subtle font-medium"
                           title={`Session in progress with ${clinicianName}. Only the assigned clinician can resume or complete.`}
                         >
                           In Session ({apt.clinician?.firstName || "Clinician"})
@@ -277,7 +277,7 @@ export function AppointmentTable({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 px-2 text-[11px] gap-1"
+                            className="h-7 px-2 text-xs gap-1"
                             onClick={() => onReschedule(apt)}
                             title="Reschedule"
                           >
@@ -287,7 +287,7 @@ export function AppointmentTable({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 px-2 text-[11px] gap-1 border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
+                            className="h-7 px-2 text-xs gap-1 border-destructive text-destructive hover:bg-destructive-subtle"
                             onClick={() => onCancel(apt)}
                             title="Cancel"
                           >

@@ -175,8 +175,8 @@ export function EodReportModal({
                   variant="outline"
                   className={
                     existingReport.reviewStatus === "CHANGES_REQUESTED"
-                      ? "bg-amber-500/10 text-amber-700 border-amber-500/30"
-                      : "bg-blue-500/10 text-blue-700 border-blue-500/30"
+                      ? "bg-warning-subtle text-warning border-warning"
+                      : "bg-info-subtle text-info border-info"
                   }
                 >
                   {existingReport.reviewStatus === "CHANGES_REQUESTED"
@@ -214,13 +214,13 @@ export function EodReportModal({
 
           {/* Eligibility Guard Alert Banner */}
           {cannotSubmit && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs text-rose-900 dark:text-rose-200">
+            <div className="rounded-lg border border-destructive bg-destructive-subtle p-3.5 text-xs text-destructive dark:text-destructive">
               <div className="flex items-start gap-2.5">
-                <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                <ShieldAlert className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-bold">Cannot Submit End of Day Report</p>
                   <p className="opacity-95">{canSubmitCheck?.reason}</p>
-                  <p className="text-[11px] opacity-80 pt-0.5">
+                  <p className="text-xs opacity-80 pt-0.5">
                     End of Day handovers can only be submitted once per day, after clocking out and completing all scheduled duties.
                   </p>
                 </div>
@@ -230,9 +230,9 @@ export function EodReportModal({
 
           {/* Supervisor Feedback Banner if changes requested */}
           {existingReport?.supervisorFeedback && (
-            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:text-amber-200">
+            <div className="rounded-lg border border-warning bg-warning-subtle p-3.5 text-xs text-warning dark:text-warning">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold">Supervisor Feedback:</p>
                   <p className="mt-0.5">{existingReport.supervisorFeedback}</p>
@@ -246,7 +246,7 @@ export function EodReportModal({
             <div className="space-y-1.5">
               <Label htmlFor="eod-summary" className="text-xs font-semibold">
                 Shift Summary & Clinical Highlights{" "}
-                <span className="text-red-500">*</span>
+                <span className="text-destructive">*</span>
               </Label>
               <Textarea
                 id="eod-summary"

@@ -38,13 +38,13 @@ export function RoleBadgeList({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
             >
               +{overflow.length} more
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-56 p-2">
-            <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
               All roles
             </p>
             <div className="flex flex-wrap gap-1.5 px-1">

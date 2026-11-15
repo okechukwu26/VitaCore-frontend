@@ -18,11 +18,11 @@ export function InviteExpiry({ expiresAt, className }: InviteExpiryProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-[11px] sm:gap-1.5 sm:text-xs",
+        "inline-flex items-center gap-1 text-xs sm:gap-1.5 sm:text-xs",
         expired
           ? "text-destructive"
           : isUrgent
-            ? "text-amber-600"
+            ? "text-warning"
             : "text-slate-400",
         className,
       )}

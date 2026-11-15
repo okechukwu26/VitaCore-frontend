@@ -82,14 +82,14 @@ function PatientAvatar({
 
   return (
     <Avatar
-      className={`${className} shrink-0 rounded-xl border border-sky-500/30`}
+      className={`${className} shrink-0 rounded-lg border border-info`}
     >
       <AvatarImage
         src={getPatientImage(patient)}
         alt={name || "Patient"}
         className="object-cover"
       />
-      <AvatarFallback className="rounded-xl bg-gradient-to-br from-sky-500/20 to-teal-500/20 text-xs font-bold text-foreground">
+      <AvatarFallback className="rounded-lg bg-primary text-xs font-bold text-foreground">
         {initials || <User className="size-4 text-muted-foreground" />}
       </AvatarFallback>
     </Avatar>
@@ -330,15 +330,15 @@ export function MyAppointmentsView() {
   const getStatusBadge = (status: AppointmentStatus) => {
     switch (status) {
       case "IN_PROGRESS":
-        return "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+        return "border-warning bg-warning-subtle text-warning dark:text-warning";
       case "CHECKED_IN":
-        return "border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300";
+        return "border-primary bg-accent text-primary dark:text-primary";
       case "CONFIRMED":
-        return "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300";
+        return "border-info bg-info-subtle text-info dark:text-info";
       case "COMPLETED":
-        return "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+        return "border-success bg-success-subtle text-success dark:text-success";
       case "CANCELLED":
-        return "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300";
+        return "border-destructive bg-destructive-subtle text-destructive dark:text-destructive";
       default:
         return "border-muted bg-muted/40 text-muted-foreground";
     }
@@ -355,7 +355,7 @@ export function MyAppointmentsView() {
             </h1>
             <Badge
               variant="outline"
-              className="rounded-lg border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+              className="rounded-lg border-primary bg-accent px-2.5 py-0.5 text-xs font-semibold text-primary"
             >
               {fullName}
               {roleLabel ? ` · ${roleLabel}` : ""}
@@ -372,7 +372,7 @@ export function MyAppointmentsView() {
           size="sm"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="h-9 w-full gap-1.5 rounded-xl text-xs sm:w-auto"
+          className="h-9 w-full gap-1.5 rounded-lg text-xs sm:w-auto"
         >
           <RotateCcw
             className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
@@ -383,7 +383,7 @@ export function MyAppointmentsView() {
 
       {/* Persistent Ongoing Consultation Banner */}
       {ongoingConsultation && (
-        <Card className="animate-in fade-in rounded-2xl border-2 border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-teal-500/10 p-3 shadow-md sm:p-4">
+        <Card className="animate-in fade-in rounded-lg border-2 border-warning bg-primary p-3 sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <div className="relative shrink-0">
@@ -392,22 +392,22 @@ export function MyAppointmentsView() {
                   className="size-10"
                 />
                 <span className="absolute -right-1 -top-1 flex size-3.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex size-3.5 rounded-full bg-amber-500"></span>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warning-subtle opacity-75"></span>
+                  <span className="relative inline-flex size-3.5 rounded-full bg-warning-subtle"></span>
                 </span>
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h4 className="text-sm font-bold text-foreground">
                     Active session with{" "}
-                    <span className="text-amber-800 underline dark:text-amber-200">
+                    <span className="text-warning underline dark:text-warning">
                       {ongoingConsultation.patient?.firstName}{" "}
                       {ongoingConsultation.patient?.lastName}
                     </span>
                   </h4>
                   <Badge
                     variant="outline"
-                    className="bg-background/80 font-mono text-[10px]"
+                    className="bg-background/80 font-mono text-xs"
                   >
                     MRN: {ongoingConsultation.patient?.medicalRecordNo || "N/A"}
                   </Badge>
@@ -421,7 +421,7 @@ export function MyAppointmentsView() {
 
             <Button
               size="sm"
-              className="h-9 w-full gap-1.5 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 sm:w-auto"
+              className="h-9 w-full gap-1.5 rounded-lg bg-warning-subtle px-4 text-xs font-semibold text-white shadow-xs hover:bg-warning-subtle sm:w-auto"
               onClick={() => handleStartOrResumeSession(ongoingConsultation)}
             >
               <Activity className="size-4 animate-pulse" />
@@ -433,12 +433,12 @@ export function MyAppointmentsView() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Card className="rounded-2xl border border-border/60 bg-card/60 p-3 shadow-xs backdrop-blur-md sm:p-4">
+        <Card className="rounded-lg border border-border bg-card p-3 shadow-xs sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
               Today's Total
             </span>
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-info-subtle text-info">
               <CalendarCheck className="size-4" />
             </div>
           </div>
@@ -452,12 +452,12 @@ export function MyAppointmentsView() {
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 p-3 shadow-xs backdrop-blur-md sm:p-4">
+        <Card className="rounded-lg border border-border bg-card p-3 shadow-xs sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
               In Session
             </span>
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning-subtle text-warning">
               <Activity className="size-4" />
             </div>
           </div>
@@ -465,18 +465,18 @@ export function MyAppointmentsView() {
             <span className="text-2xl font-bold text-foreground">
               {stats.inSessionCount}
             </span>
-            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-medium text-warning dark:text-warning">
               with patient now
             </span>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 p-3 shadow-xs backdrop-blur-md sm:p-4">
+        <Card className="rounded-lg border border-border bg-card p-3 shadow-xs sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
               Checked In
             </span>
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <UserCheck className="size-4" />
             </div>
           </div>
@@ -490,12 +490,12 @@ export function MyAppointmentsView() {
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 p-3 shadow-xs backdrop-blur-md sm:p-4">
+        <Card className="rounded-lg border border-border bg-card p-3 shadow-xs sm:p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
               Completed
             </span>
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-success-subtle text-success">
               <CheckCircle2 className="size-4" />
             </div>
           </div>
@@ -511,7 +511,7 @@ export function MyAppointmentsView() {
       </div>
 
       {/* Filter and Control Bar */}
-      <Card className="rounded-2xl border border-border/60 bg-card/50 p-3 shadow-xs backdrop-blur-md sm:p-4">
+      <Card className="rounded-lg border border-border bg-card/50 p-3 shadow-xs sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Time Filter Tabs */}
           <Tabs
@@ -519,7 +519,7 @@ export function MyAppointmentsView() {
             onValueChange={(val) => setTimeFilter(val as "all" | "today")}
             className="w-full lg:w-auto"
           >
-            <TabsList className="grid h-9 w-full grid-cols-2 rounded-xl bg-muted/60 p-1 lg:inline-flex lg:w-auto">
+            <TabsList className="grid h-9 w-full grid-cols-2 rounded-lg bg-muted/60 p-1 lg:inline-flex lg:w-auto">
               <TabsTrigger
                 value="today"
                 className="gap-1.5 rounded-lg text-xs font-semibold"
@@ -544,7 +544,7 @@ export function MyAppointmentsView() {
               placeholder="Search patient name, MRN, reason..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-xl pl-9 text-xs"
+              className="h-9 rounded-lg pl-9 text-xs"
             />
           </div>
 
@@ -553,7 +553,7 @@ export function MyAppointmentsView() {
             value={statusFilter}
             onValueChange={(val) => setStatusFilter(val)}
           >
-            <SelectTrigger className="h-9 w-full rounded-xl text-xs lg:w-[160px]">
+            <SelectTrigger className="h-9 w-full rounded-lg text-xs lg:w-[160px]">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -571,8 +571,8 @@ export function MyAppointmentsView() {
 
       {/* Error Banner */}
       {isError && (
-        <Card className="rounded-2xl border-rose-500/40 bg-rose-500/10 p-4">
-          <div className="flex flex-col gap-3 text-rose-700 dark:text-rose-300 sm:flex-row sm:items-center">
+        <Card className="rounded-lg border-destructive bg-destructive-subtle p-4">
+          <div className="flex flex-col gap-3 text-destructive dark:text-destructive sm:flex-row sm:items-center">
             <div className="flex min-w-0 items-start gap-3">
               <AlertCircle className="size-5 shrink-0" />
               <div className="text-xs">
@@ -599,8 +599,8 @@ export function MyAppointmentsView() {
 
       {/* Appointments List / Grid */}
       {isLoading ? (
-        <div className="space-y-3 rounded-2xl border border-dashed border-border/80 p-8 text-center sm:p-12">
-          <div className="mx-auto flex size-10 animate-pulse items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="space-y-3 rounded-lg border border-dashed border-border p-8 text-center sm:p-12">
+          <div className="mx-auto flex size-10 animate-pulse items-center justify-center rounded-lg bg-accent text-primary">
             <Stethoscope className="size-5" />
           </div>
           <p className="text-xs font-medium text-muted-foreground">
@@ -608,8 +608,8 @@ export function MyAppointmentsView() {
           </p>
         </div>
       ) : filteredAppointments.length === 0 ? (
-        <div className="space-y-3 rounded-2xl border border-dashed border-border/80 p-8 text-center sm:p-12">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+        <div className="space-y-3 rounded-lg border border-dashed border-border p-8 text-center sm:p-12">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <CalendarCheck className="size-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground">
@@ -625,7 +625,7 @@ export function MyAppointmentsView() {
               variant="outline"
               size="sm"
               onClick={() => setTimeFilter("all")}
-              className="mt-2 h-8 rounded-xl text-xs"
+              className="mt-2 h-8 rounded-lg text-xs"
             >
               View All Dates
             </Button>
@@ -667,12 +667,12 @@ export function MyAppointmentsView() {
             return (
               <Card
                 key={apt.id}
-                className={`overflow-hidden rounded-2xl border shadow-xs transition-all duration-200 hover:shadow-md ${
+                className={`overflow-hidden rounded-lg border shadow-xs transition-all duration-200 ${
                   isInSession
-                    ? "border-amber-500/50 bg-amber-500/5 ring-1 ring-amber-500/20"
+                    ? "border-warning bg-warning-subtle"
                     : timing.isNow && !isCompleted
-                      ? "border-teal-500/50 bg-teal-500/5 ring-1 ring-teal-500/20"
-                      : "border-border/60 bg-card/60 backdrop-blur-md"
+                      ? "border-primary bg-accent"
+                      : "border-border bg-card"
                 }`}
               >
                 <CardContent className="space-y-3.5 p-3 sm:p-4">
@@ -684,7 +684,7 @@ export function MyAppointmentsView() {
                         <h4 className="truncate text-sm font-bold text-foreground">
                           {patientName}
                         </h4>
-                        <p className="truncate font-mono text-[11px] text-muted-foreground">
+                        <p className="truncate font-mono text-xs text-muted-foreground">
                           MRN: {apt.patient?.medicalRecordNo || "N/A"}
                         </p>
                       </div>
@@ -693,7 +693,7 @@ export function MyAppointmentsView() {
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <Badge
                         variant="outline"
-                        className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${getStatusBadge(
+                        className={`rounded-lg px-2 py-0.5 text-xs font-semibold uppercase tracking-wider ${getStatusBadge(
                           apt.status,
                         )}`}
                       >
@@ -703,8 +703,8 @@ export function MyAppointmentsView() {
                       </Badge>
 
                       {timing.isNow && !isCompleted && !isInSession && (
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-teal-600 dark:text-teal-400">
-                          <span className="size-1.5 animate-pulse rounded-full bg-teal-500" />
+                        <span className="flex items-center gap-1 text-xs font-bold text-primary dark:text-primary">
+                          <span className="size-1.5 animate-pulse rounded-full bg-accent" />
                           Time is Now
                         </span>
                       )}
@@ -714,14 +714,14 @@ export function MyAppointmentsView() {
                   {/* Schedule & Room Info */}
                   <div className="grid grid-cols-2 gap-3 border-t border-border/40 pt-3 text-xs">
                     <div className="min-w-0 space-y-1">
-                      <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        <Calendar className="size-3 shrink-0 text-sky-500" />
+                      <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <Calendar className="size-3 shrink-0 text-info" />
                         Scheduled
                       </span>
                       <p className="truncate text-xs font-semibold text-foreground">
                         {formattedDate}
                       </p>
-                      <p className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                      <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
                         <Clock className="size-3 shrink-0" />
                         <span className="truncate">
                           {formattedTime} ({apt.durationMinutes}m)
@@ -730,14 +730,14 @@ export function MyAppointmentsView() {
                     </div>
 
                     <div className="min-w-0 space-y-1">
-                      <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        <MapPin className="size-3 shrink-0 text-teal-500" />
+                      <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <MapPin className="size-3 shrink-0 text-primary" />
                         Room / Dept
                       </span>
                       <p className="truncate text-xs font-semibold text-foreground">
                         {apt.location?.name || "Main Clinic"}
                       </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
+                      <p className="truncate text-xs text-muted-foreground">
                         {apt.department?.name || "General Care"}
                       </p>
                     </div>
@@ -745,7 +745,7 @@ export function MyAppointmentsView() {
 
                   {/* Reason for Visit */}
                   {apt.reason && (
-                    <div className="rounded-xl bg-muted/30 p-2.5 text-xs text-muted-foreground">
+                    <div className="rounded-lg bg-muted/30 p-2.5 text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">
                         Complaint:{" "}
                       </span>
@@ -770,7 +770,7 @@ export function MyAppointmentsView() {
                       {isInSession ? (
                         <Button
                           size="sm"
-                          className="h-9 flex-1 gap-1.5 rounded-lg bg-amber-600 px-3 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 sm:h-8 sm:flex-none"
+                          className="h-9 flex-1 gap-1.5 rounded-lg bg-warning-subtle px-3 text-xs font-semibold text-white shadow-xs hover:bg-warning-subtle sm:h-8 sm:flex-none"
                           onClick={() => handleStartOrResumeSession(apt)}
                         >
                           <Activity className="size-3.5 animate-pulse" />
@@ -782,8 +782,8 @@ export function MyAppointmentsView() {
                           disabled={startEncounterMutation.isPending}
                           className={`h-9 flex-1 gap-1.5 rounded-lg px-3 text-xs font-semibold text-white shadow-xs sm:h-8 sm:flex-none ${
                             timing.isNow || isCheckedIn
-                              ? "bg-teal-600 hover:bg-teal-700"
-                              : "bg-sky-600 hover:bg-sky-700"
+                              ? "bg-accent hover:bg-accent"
+                              : "bg-info-subtle hover:bg-info-subtle"
                           }`}
                           onClick={() => handleStartOrResumeSession(apt)}
                         >
@@ -796,7 +796,7 @@ export function MyAppointmentsView() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-9 flex-1 gap-1.5 rounded-lg border-emerald-500/30 px-3 text-xs text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300 sm:h-8 sm:flex-none"
+                          className="h-9 flex-1 gap-1.5 rounded-lg border-success px-3 text-xs text-success hover:bg-success-subtle dark:text-success sm:h-8 sm:flex-none"
                           onClick={() => {
                             setActiveConsultationApt(apt);
                             setIsConsultationOpen(true);
@@ -824,7 +824,7 @@ export function MyAppointmentsView() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-9 rounded-lg border-rose-500/30 px-2.5 text-xs text-rose-600 hover:bg-rose-500/10 sm:h-8 sm:px-2"
+                              className="h-9 rounded-lg border-destructive px-2.5 text-xs text-destructive hover:bg-destructive-subtle sm:h-8 sm:px-2"
                               onClick={() => setCancelApt(apt)}
                               title="Cancel Appointment"
                               aria-label="Cancel appointment"

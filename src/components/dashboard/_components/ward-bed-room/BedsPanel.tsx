@@ -60,7 +60,7 @@ export function BedsPanel({
 
   return (
     <div className="space-y-4">
-      <Card className="glass-card border-border/60 bg-card/60">
+      <Card className="border-border bg-card">
         <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
           <div className="flex items-center gap-2">
             <div className="relative w-44">
@@ -69,12 +69,12 @@ export function BedsPanel({
                 placeholder="Search bed code..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="h-8 pl-8 text-xs bg-background/50"
+                className="h-8 pl-8 text-xs bg-background"
               />
             </div>
 
             <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-              <SelectTrigger className="h-8 w-[130px] text-xs bg-background/50">
+              <SelectTrigger className="h-8 w-[130px] text-xs bg-background">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -113,7 +113,7 @@ export function BedsPanel({
         )}
       </div>
       {filteredBeds.length > 0 && totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-border/60 pt-4">
+        <div className="flex items-center justify-between border-t border-border pt-4">
           <p className="text-xs text-muted-foreground">
             Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredBeds.length)} of {filteredBeds.length} beds
           </p>

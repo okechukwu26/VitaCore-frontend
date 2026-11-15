@@ -27,7 +27,7 @@ export function MyShiftRow({
 
   return (
     <div
-      className="p-4 rounded-xl border bg-card hover:bg-muted/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
+      className="p-4 rounded-lg border bg-card hover:bg-muted/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
       style={{
         borderLeftColor: shift.shiftColor || "#3B82F6",
         borderLeftWidth: "6px",
@@ -69,7 +69,7 @@ export function MyShiftRow({
           <Button
             size="sm"
             variant="outline"
-            className="text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10 font-medium"
+            className="text-success border-success hover:bg-success-subtle font-medium"
             disabled={updateShiftMutation.isPending}
             onClick={async () => {
               try {
@@ -89,7 +89,7 @@ export function MyShiftRow({
           <Button
             size="sm"
             variant="outline"
-            className="text-primary hover:bg-primary/10 gap-1.5"
+            className="text-primary hover:bg-accent gap-1.5"
             onClick={() => onRequestSwap?.(shift)}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />

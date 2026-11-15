@@ -18,4 +18,5 @@ export * from "./invite";
 export * from "./rota";
 export * from "./leave";
 export * from "./encounters";
+export * from "./staff-assignment";
 

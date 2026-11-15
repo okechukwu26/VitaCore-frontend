@@ -15,7 +15,7 @@ export function SubscriptionUsageCard({
   const pct = limit ? Math.min((used / limit) * 100, 100) : 0;
 
   return (
-    <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex items-center gap-2">
           <p className="font-semibold text-slate-900">
@@ -39,12 +39,12 @@ export function SubscriptionUsageCard({
         <div className="w-full sm:w-56">
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
             <div
-              className={`h-full rounded-full ${isExhausted ? "bg-red-500" : "bg-indigo-500"}`}
+              className={`h-full rounded-full ${isExhausted ? "bg-destructive-subtle" : "bg-info-subtle"}`}
               style={{ width: `${pct}%` }}
             />
           </div>
           <p
-            className={`mt-1 text-xs ${isExhausted ? "text-red-600" : "text-slate-500"}`}
+            className={`mt-1 text-xs ${isExhausted ? "text-destructive" : "text-slate-500"}`}
           >
             {isExhausted
               ? "No seats left on your plan"

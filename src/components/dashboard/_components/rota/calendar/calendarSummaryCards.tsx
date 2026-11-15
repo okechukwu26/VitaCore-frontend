@@ -10,12 +10,12 @@ const CARDS: {
     suffix?: string;
 }[] = [
         { key: "totalShifts", label: "Total Shifts", scope: "all" },
-        { key: "scheduledShifts", label: "Upcoming Shifts", scope: "mine", tone: "text-sky-600 dark:text-sky-400" },
-        { key: "completedShifts", label: "Completed Shifts", scope: "mine", tone: "text-emerald-600 dark:text-emerald-400" },
-        { key: "approvedLeaveDays", label: "Approved Leave", scope: "mine", tone: "text-emerald-600 dark:text-emerald-400", suffix: "days" },
-        { key: "pendingLeaveDays", label: "Pending Leave", scope: "mine", tone: "text-amber-600 dark:text-amber-400", suffix: "days" },
-        { key: "totalLeaves", label: "Staff on Leave", scope: "facility", tone: "text-emerald-600 dark:text-emerald-400" },
-        { key: "totalEvents", label: "Facility Events", scope: "facility", tone: "text-purple-600 dark:text-purple-400" },
+        { key: "scheduledShifts", label: "Upcoming Shifts", scope: "mine", tone: "text-info dark:text-info" },
+        { key: "completedShifts", label: "Completed Shifts", scope: "mine", tone: "text-success dark:text-success" },
+        { key: "approvedLeaveDays", label: "Approved Leave", scope: "mine", tone: "text-success dark:text-success", suffix: "days" },
+        { key: "pendingLeaveDays", label: "Pending Leave", scope: "mine", tone: "text-warning dark:text-warning", suffix: "days" },
+        { key: "totalLeaves", label: "Staff on Leave", scope: "facility", tone: "text-success dark:text-success" },
+        { key: "totalEvents", label: "Facility Events", scope: "facility", tone: "text-info dark:text-info" },
     ];
 
 export function CalendarSummaryCards({
@@ -34,8 +34,8 @@ export function CalendarSummaryCards({
     return (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {cards.map((c) => (
-                <Card key={c.key} className="border-border/70 p-3.5 shadow-xs">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <Card key={c.key} className="border-border p-3.5 shadow-xs">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {c.label}
                     </p>
                     <p className={`mt-1 text-xl font-bold ${c.tone ?? "text-foreground"}`}>

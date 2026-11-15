@@ -104,11 +104,11 @@ export function RescheduleAppointmentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl p-6">
+      <DialogContent className="max-w-md rounded-lg p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
                 <RotateCcw className="size-5" />
               </div>
               <div>
@@ -133,7 +133,7 @@ export function RescheduleAppointmentDialog({
               </Label>
               <Input
                 type="datetime-local"
-                className="h-10 rounded-xl bg-background/70 text-xs"
+                className="h-10 rounded-lg bg-background/70 text-xs"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
                 disabled={rescheduleMutation.isPending}
@@ -151,10 +151,10 @@ export function RescheduleAppointmentDialog({
                 onValueChange={(val) => setDurationMinutes(Number(val))}
                 disabled={rescheduleMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="15">15 minutes</SelectItem>
                   <SelectItem value="30">30 minutes</SelectItem>
                   <SelectItem value="45">45 minutes</SelectItem>
@@ -165,7 +165,7 @@ export function RescheduleAppointmentDialog({
               </Select>
             </div>
 
-            <label className="flex cursor-pointer gap-2 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs">
+            <label className="flex cursor-pointer gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs">
               <input
                 type="checkbox"
                 checked={requestApproval}
@@ -185,7 +185,7 @@ export function RescheduleAppointmentDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={rescheduleMutation.isPending || requestChangeMutation.isPending}
             >
               Cancel
@@ -193,7 +193,7 @@ export function RescheduleAppointmentDialog({
             <Button
               type="submit"
               disabled={rescheduleMutation.isPending || requestChangeMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {rescheduleMutation.isPending || requestChangeMutation.isPending ? (
                 <>

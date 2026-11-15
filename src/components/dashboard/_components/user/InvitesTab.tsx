@@ -65,7 +65,7 @@ export function InvitesTab({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search invites..."
-            className="rounded-xl border-slate-200 bg-white pl-9"
+            className="rounded-lg border-slate-200 bg-white pl-9"
           />
         </div>
         <Select
@@ -74,7 +74,7 @@ export function InvitesTab({
             updateQuery({ status: value === "all" ? "" : value, page: 1 })
           }
         >
-          <SelectTrigger className="w-full rounded-xl border-slate-200 sm:w-40">
+          <SelectTrigger className="w-full rounded-lg border-slate-200 sm:w-40">
             <SelectValue placeholder="All status" />
           </SelectTrigger>
           <SelectContent>
@@ -105,7 +105,7 @@ export function InvitesTab({
                       {getInviteName(invite)}
                     </p>
                     {invite.status === "REVOKED" && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600 ring-1 ring-inset ring-red-600/10">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-destructive-subtle px-2 py-0.5 text-xs font-medium text-destructive ring-1 ring-inset ring-red-600/10">
                         Revoked
                       </span>
                     )}

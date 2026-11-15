@@ -89,7 +89,7 @@ export function BedHistoryModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden bg-card border-border/70 shadow-2xl">
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden bg-card border-border shadow-lg">
         <DialogHeader className="p-6 pb-4 border-b border-border/50 bg-muted/20">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -118,12 +118,12 @@ export function BedHistoryModal({
             {bed && (
               <Badge
                 variant="outline"
-                className={`text-[10px] uppercase font-bold px-2 py-0.5 ${
+                className={`text-xs uppercase font-bold px-2 py-0.5 ${
                   bed.status === "AVAILABLE"
-                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                    ? "bg-success-subtle text-success border-success"
                     : bed.status === "OCCUPIED"
-                    ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
-                    : "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                    ? "bg-destructive-subtle text-destructive border-destructive"
+                    : "bg-warning-subtle text-warning border-warning"
                 }`}
               >
                 {bed.status}
@@ -166,11 +166,11 @@ export function BedHistoryModal({
                   return (
                     <div
                       key={stay.id}
-                      className="rounded-xl border border-border/60 bg-muted/20 p-4 transition-all hover:bg-muted/40 hover:border-border space-y-3"
+                      className="rounded-lg border border-border bg-muted/20 p-4 transition-all hover:bg-muted/40 hover:border-border space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0">
+                          <div className="size-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold text-xs shrink-0">
                             <User className="size-4" />
                           </div>
                           <div>
@@ -188,13 +188,13 @@ export function BedHistoryModal({
 
                         <Badge
                           variant="outline"
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 ${
+                          className={`text-xs font-bold uppercase px-2 py-0.5 ${
                             isOccupied
-                              ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
+                              ? "bg-destructive-subtle text-destructive border-destructive"
                               : isCheckedOut
-                              ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                              ? "bg-info-subtle text-info dark:text-info border-info"
                               : isTransferred
-                              ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                              ? "bg-warning-subtle text-warning border-warning"
                               : "bg-muted text-muted-foreground"
                           }`}
                         >
@@ -208,9 +208,9 @@ export function BedHistoryModal({
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs rounded-lg bg-background/50 p-2.5 border border-border/40">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs rounded-lg bg-background p-2.5 border border-border/40">
                         <div>
-                          <p className="text-[10px] uppercase font-bold text-muted-foreground/70">
+                          <p className="text-xs uppercase font-bold text-muted-foreground/70">
                             Check-in
                           </p>
                           <p className="font-medium text-foreground truncate">
@@ -218,7 +218,7 @@ export function BedHistoryModal({
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] uppercase font-bold text-muted-foreground/70">
+                          <p className="text-xs uppercase font-bold text-muted-foreground/70">
                             Check-out
                           </p>
                           <p className="font-medium text-foreground truncate">
@@ -228,7 +228,7 @@ export function BedHistoryModal({
                           </p>
                         </div>
                         <div className="col-span-2 sm:col-span-1">
-                          <p className="text-[10px] uppercase font-bold text-muted-foreground/70">
+                          <p className="text-xs uppercase font-bold text-muted-foreground/70">
                             Stay Duration
                           </p>
                           <p className="font-semibold text-primary truncate flex items-center gap-1">

@@ -128,7 +128,7 @@ export function ShiftDefinitionsView({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-blue-500/10 via-primary/5 to-purple-500/10 border shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-lg bg-primary border shadow-xs">
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
             <Layers className="w-5 h-5 text-primary" />
@@ -147,7 +147,7 @@ export function ShiftDefinitionsView({
             onClick={onSeedPresets}
             className="gap-2 bg-background hover:bg-muted font-medium"
           >
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-warning" />
             <span>Seed Standard Shifts</span>
           </Button>
           <Button
@@ -162,7 +162,7 @@ export function ShiftDefinitionsView({
       </div>
 
       {/* Filter Control Bar */}
-      <Card className="border-border/70 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardContent className="p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
             {/* Search */}
@@ -250,8 +250,8 @@ export function ShiftDefinitionsView({
 
       {/* Shift Templates Grid */}
       {shiftTemplates.length === 0 ? (
-        <Card className="border shadow-xs rounded-2xl p-12 text-center">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center mb-4">
+        <Card className="border shadow-xs rounded-lg p-12 text-center">
+          <div className="w-12 h-12 rounded-full bg-accent text-primary mx-auto flex items-center justify-center mb-4">
             <Layers className="w-6 h-6" />
           </div>
           <h3 className="font-bold text-lg text-foreground">
@@ -269,7 +269,7 @@ export function ShiftDefinitionsView({
           </div>
         </Card>
       ) : filteredTemplates.length === 0 ? (
-        <Card className="border-dashed shadow-xs rounded-2xl p-12 text-center">
+        <Card className="border-dashed shadow-xs rounded-lg p-12 text-center">
           <Filter className="mx-auto h-8 w-8 text-muted-foreground/60" />
           <h3 className="font-bold text-base text-foreground mt-3">
             No shift definitions match current filters
@@ -294,7 +294,7 @@ export function ShiftDefinitionsView({
           {filteredTemplates.map((tmpl) => (
             <Card
               key={tmpl.id}
-              className="border shadow-xs rounded-2xl hover:border-primary/40 transition-all group overflow-hidden flex flex-col justify-between"
+              className="border shadow-xs rounded-lg hover:border-primary transition-all group overflow-hidden flex flex-col justify-between"
             >
               <div>
                 <div
@@ -313,7 +313,7 @@ export function ShiftDefinitionsView({
                           undefined,
                           tmpl.color,
                         )}
-                        <Badge variant="outline" className="text-[11px]">
+                        <Badge variant="outline" className="text-xs">
                           {tmpl.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </div>
@@ -331,7 +331,7 @@ export function ShiftDefinitionsView({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive-subtle"
                         onClick={() => onDeleteTemplate(tmpl.id)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -341,7 +341,7 @@ export function ShiftDefinitionsView({
                 </CardHeader>
 
                 <CardContent className="p-5 pt-0 space-y-3">
-                  <div className="p-3 bg-muted/40 rounded-xl space-y-2 border border-border/50">
+                  <div className="p-3 bg-muted/40 rounded-lg space-y-2 border border-border/50">
                     <div className="flex items-center justify-between text-xs font-medium">
                       <span className="text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-primary" />

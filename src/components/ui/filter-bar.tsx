@@ -104,7 +104,7 @@ export function FilterBar({
               <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
               Filters
               {hasActiveFilters && (
-                <Badge className="ml-1.5 h-4 min-w-4 px-1 text-[10px]">
+                <Badge className="ml-1.5 h-4 min-w-4 px-1 text-xs">
                   {activeFilters.length}
                 </Badge>
               )}
@@ -170,7 +170,7 @@ export function FilterBar({
             <Badge
               key={field.key}
               variant="secondary"
-              className="gap-1 pl-2 pr-1 text-[11px] font-normal"
+              className="gap-1 pl-2 pr-1 text-xs font-normal"
             >
               {field.label}: {option.label}
               <button

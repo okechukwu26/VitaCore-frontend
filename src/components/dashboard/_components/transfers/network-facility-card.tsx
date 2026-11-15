@@ -66,10 +66,10 @@ export function NetworkFacilityCard({
   }
 
   return (
-    <div className="p-4 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md shadow-xs flex flex-col justify-between gap-4 hover:border-border transition-all">
+    <div className="p-4 rounded-lg border border-border bg-card shadow-xs flex flex-col justify-between gap-4 hover:border-border transition-all">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-11 rounded-2xl bg-gradient-to-br from-teal-500 to-sky-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+          <div className="size-11 rounded-lg bg-primary text-white flex items-center justify-center font-bold shadow-xs shrink-0">
             <Building2 className="size-5" />
           </div>
           <div className="min-w-0">
@@ -79,12 +79,12 @@ export function NetworkFacilityCard({
               </h3>
               <Badge
                 variant="outline"
-                className="font-mono text-[10px] bg-muted/60 text-muted-foreground"
+                className="font-mono text-xs bg-muted/60 text-muted-foreground"
               >
                 @{partner.slug}
               </Badge>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Connected since{" "}
               {new Date(connection.createdAt).toLocaleDateString()}
             </p>
@@ -95,10 +95,10 @@ export function NetworkFacilityCard({
           variant="outline"
           className={
             isAccepted
-              ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] font-bold"
+              ? "bg-success-subtle text-success border-success text-xs font-bold"
               : connection.status === "PENDING"
-                ? "bg-amber-500/10 text-amber-600 border-amber-500/30 text-[10px] font-bold"
-                : "bg-slate-500/10 text-slate-600 border-slate-500/30 text-[10px]"
+                ? "bg-warning-subtle text-warning border-warning text-xs font-bold"
+                : "bg-slate-500/10 text-slate-600 border-slate-500/30 text-xs"
           }
         >
           {isIncomingPending
@@ -110,14 +110,14 @@ export function NetworkFacilityCard({
       </div>
 
       {connection.notes && (
-        <p className="text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-xl italic">
+        <p className="text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-lg italic">
           "{connection.notes}"
         </p>
       )}
 
       {/* Action Footer */}
       <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
-        <div className="text-[11px] text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           {partner.phone && <span>{partner.phone}</span>}
           {partner.email && <span className="ml-2">· {partner.email}</span>}
         </div>
@@ -127,7 +127,7 @@ export function NetworkFacilityCard({
             <>
               <Button
                 size="sm"
-                className="h-8 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl gap-1"
+                className="h-8 px-3 text-xs bg-success-subtle hover:bg-success-subtle text-white font-semibold rounded-lg gap-1"
                 disabled={respondMutation.isPending}
                 onClick={handleAccept}
               >
@@ -137,7 +137,7 @@ export function NetworkFacilityCard({
               <Button
                 size="sm"
                 variant="outline"
-                className="h-8 px-3 text-xs text-rose-600 hover:bg-rose-500/10 rounded-xl gap-1"
+                className="h-8 px-3 text-xs text-destructive hover:bg-destructive-subtle rounded-lg gap-1"
                 disabled={respondMutation.isPending}
                 onClick={handleReject}
               >
@@ -151,7 +151,7 @@ export function NetworkFacilityCard({
             <Button
               size="sm"
               variant="outline"
-              className="h-8 px-3 text-xs text-muted-foreground hover:text-rose-600 rounded-xl gap-1"
+              className="h-8 px-3 text-xs text-muted-foreground hover:text-destructive rounded-lg gap-1"
               disabled={deleteMutation.isPending}
               onClick={handleDelete}
             >
@@ -164,7 +164,7 @@ export function NetworkFacilityCard({
               {onInitiateTransfer && (
                 <Button
                   size="sm"
-                  className="h-8 px-3 text-xs bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl"
+                  className="h-8 px-3 text-xs bg-info-subtle hover:bg-info-subtle text-white font-semibold rounded-lg"
                   onClick={() => onInitiateTransfer(partner.id, partner.name)}
                 >
                   Dispatch Patient
@@ -183,10 +183,10 @@ export function NetworkFacilityCard({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-44 rounded-xl shadow-lg"
+                  className="w-44 rounded-lg shadow-lg"
                 >
                   <DropdownMenuItem
-                    className="text-xs cursor-pointer gap-2 text-rose-600 focus:text-rose-600"
+                    className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
                     onClick={handleDisconnect}
                   >
                     <Unlink className="size-3.5" />

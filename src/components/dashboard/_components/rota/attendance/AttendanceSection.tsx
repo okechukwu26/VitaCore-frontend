@@ -22,7 +22,7 @@ const Stat = ({
   tone?: string;
 }) => (
   <div className="rounded-lg border bg-background px-2.5 py-1.5">
-    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
       {title}
     </p>
     <p className={`text-sm font-semibold ${tone ?? "text-foreground"}`}>
@@ -44,11 +44,11 @@ function BreakList({ breaks = [] }: { breaks: AttendanceBreaks[] }) {
         return (
           <li
             key={b.id || i}
-            className="flex items-start justify-between gap-2 rounded-lg border border-dashed bg-background/60 px-2.5 py-1.5"
+            className="flex items-start justify-between gap-2 rounded-lg border border-dashed bg-background px-2.5 py-1.5"
           >
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                <Coffee className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <Coffee className="h-3.5 w-3.5 shrink-0 text-warning" />
                 Break {i + 1}
                 <span className="font-normal text-muted-foreground">
                   {fmtTime(b.startedAt)} –{" "}
@@ -56,14 +56,14 @@ function BreakList({ breaks = [] }: { breaks: AttendanceBreaks[] }) {
                 </span>
               </p>
               {b.reason && (
-                <p className="mt-0.5 pl-5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 pl-5 text-xs text-muted-foreground">
                   {b.reason}
                 </p>
               )}
             </div>
             <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${ongoing
-                ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${ongoing
+                ? "bg-warning-subtle text-warning dark:bg-warning-subtle dark:text-warning"
                 : "bg-muted text-muted-foreground"
                 }`}
             >
@@ -87,10 +87,10 @@ function RecordItem({ r }: { r: ShiftAttendance }) {
           {r.shiftDate || "Duty date"}
         </span>
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${metrics.isOnBreak
-            ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${metrics.isOnBreak
+            ? "bg-warning-subtle text-warning dark:bg-warning-subtle dark:text-warning"
             : r.status === "CLOCKED_IN"
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+              ? "bg-success-subtle text-success dark:bg-success-subtle dark:text-success"
               : "bg-muted text-muted-foreground"
             }`}
         >
@@ -110,18 +110,18 @@ function RecordItem({ r }: { r: ShiftAttendance }) {
         <Stat
           title={metrics.isOnBreak ? "Worked (Paused)" : "Worked"}
           value={fmtSeconds(metrics.workedSeconds)}
-          tone="text-emerald-600 dark:text-emerald-400"
+          tone="text-success dark:text-success"
         />
         <Stat
           title="Break"
           value={fmtSeconds(metrics.totalBreakSeconds)}
-          tone="text-amber-600 dark:text-amber-400"
+          tone="text-warning dark:text-warning"
         />
       </div>
 
       {breaks.length > 0 && (
         <div className="space-y-1.5 pt-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Breaks ({breaks.length})
           </p>
           <BreakList breaks={breaks} />
@@ -154,7 +154,7 @@ export function AttendanceSection({
     .join(" · ");
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-muted/20">
+    <div className="overflow-hidden rounded-lg border bg-muted/20">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -164,7 +164,7 @@ export function AttendanceSection({
         <div className="flex min-w-0 items-center gap-2">
           <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="text-sm font-semibold">Attendance</span>
-          <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold leading-5 text-muted-foreground">
+          <span className="rounded-full bg-muted px-1.5 text-xs font-semibold leading-5 text-muted-foreground">
             {records.length}
           </span>
           {summary && (

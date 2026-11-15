@@ -63,8 +63,11 @@ export interface TransferAdmissionInput {
 export const AdmissionsApi = {
   async getAdmissions(params?: { status?: string; patientId?: string; page?: number; limit?: number }): Promise<Admission[]> {
     try {
-      const res = await unwrapApiResponse<any>(apiClient.get("/admissions", { params }));
-      return Array.isArray(res) ? res : res.data || [];
+      const res = await unwrapApiResponse<any>(apiClient.get("/admissions", { params: { limit: 100, ...params } }));
+      if (Array.isArray(res)) return res;
+      if (Array.isArray(res?.result)) return res.result;
+      if (Array.isArray(res?.data)) return res.data;
+      return [];
     } catch {
       return [];
     }
@@ -72,7 +75,11 @@ export const AdmissionsApi = {
 
   async getActiveAdmissions(): Promise<Admission[]> {
     try {
-      return await unwrapApiResponse<Admission[]>(apiClient.get("/admissions/active"));
+      const res = await unwrapApiResponse<any>(apiClient.get("/admissions/active", { params: { limit: 100 } }));
+      if (Array.isArray(res)) return res;
+      if (Array.isArray(res?.result)) return res.result;
+      if (Array.isArray(res?.data)) return res.data;
+      return [];
     } catch {
       return [];
     }

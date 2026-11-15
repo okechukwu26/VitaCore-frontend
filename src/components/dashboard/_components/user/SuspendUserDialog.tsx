@@ -89,14 +89,14 @@ export function SuspendUserDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-sm overflow-hidden rounded-2xl p-0">
+      <DialogContent className="max-w-sm overflow-hidden rounded-lg p-0">
         <DialogHeader className="border-b bg-muted/20 px-6 py-5">
           <div className="flex items-start gap-4">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
                 isSuspended
-                  ? "bg-emerald-500/10 text-emerald-600"
-                  : "bg-amber-500/10 text-amber-600"
+                  ? "bg-success-subtle text-success"
+                  : "bg-warning-subtle text-warning"
               }`}
             >
               {isSuspended ? (

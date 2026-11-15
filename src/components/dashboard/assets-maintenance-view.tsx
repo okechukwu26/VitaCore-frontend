@@ -12,6 +12,11 @@ import {
   Building2,
   Calendar,
   Layers,
+  Filter,
+  Eye,
+  RefreshCw,
+  Activity,
+  Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -36,18 +41,34 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAssetsQuery } from "@/hooks/query/operations";
+import { useDebouncedValue } from "@/hooks/query/useDebounceSearch";
+import { AppPagination } from "@/components/dashboard/_components/AppPagination";
 import {
   useRegisterAssetMutation,
   useLogMaintenanceMutation,
+  useUpdateAssetStatusMutation,
 } from "@/hooks/mutation/operations";
+import {
+  PharmacySupplyTabsNav,
+  type PharmacySupplyTabKey,
+} from "@/components/dashboard/_components/pharmacy/pharmacy-supply-nav";
 import type { BiomedicalAsset } from "@/lib/api/assets";
 
-export function AssetsMaintenanceView() {
+interface AssetsMaintenanceViewProps {
+  onSelectTab?: (tab: PharmacySupplyTabKey) => void;
+}
+
+export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<BiomedicalAsset | null>(null);
+
+  const debouncedSearch = useDebouncedValue(searchQuery, 350);
 
   const [registerForm, setRegisterForm] = useState({
     assetTag: "",
@@ -71,23 +92,20 @@ export function AssetsMaintenanceView() {
     cost: 150,
   });
 
-  const { data: assets = [], isLoading } = useAssetsQuery();
-  const registerMutation = useRegisterAssetMutation();
-  const serviceMutation = useLogMaintenanceMutation(selectedAsset?.id ?? "");
-
-  const filteredAssets = assets.filter((item) => {
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      item.name.toLowerCase().includes(q) ||
-      item.assetTag.toLowerCase().includes(q) ||
-      item.department.toLowerCase().includes(q) ||
-      item.manufacturer.toLowerCase().includes(q);
-    const matchesStatus = statusFilter === "ALL" || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
+  const { data: assets = [], isLoading, refetch } = useAssetsQuery({
+    search: debouncedSearch || undefined,
+    status: statusFilter === "ALL" ? undefined : statusFilter,
   });
+  const registerMutation = useRegisterAssetMutation();
+  const serviceMutation = useLogMaintenanceMutation();
+  const updateStatusMutation = useUpdateAssetStatusMutation();
+
+  const totalAssetsCount = assets.length;
+  const paginatedAssets = assets.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const operationalCount = assets.filter((a) => a.status === "OPERATIONAL").length;
   const underMaintenanceCount = assets.filter((a) => a.status === "UNDER_MAINTENANCE" || a.status === "FAULTY").length;
+  const calibrationDueCount = assets.filter((a) => a.status === "CALIBRATION_DUE").length;
 
   function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -131,6 +149,7 @@ export function AssetsMaintenanceView() {
 
     serviceMutation.mutate(
       {
+        assetId: selectedAsset.id,
         serviceType: serviceForm.serviceType,
         technician: serviceForm.technician,
         notes: serviceForm.notes,
@@ -153,146 +172,203 @@ export function AssetsMaintenanceView() {
     );
   }
 
+  function handleQuickStatusChange(asset: BiomedicalAsset, newStatus: string) {
+    updateStatusMutation.mutate(
+      { id: asset.id, status: newStatus },
+      {
+        onSuccess: () => {
+          if (selectedAsset?.id === asset.id) {
+            setSelectedAsset({ ...selectedAsset, status: newStatus as any });
+          }
+        },
+      }
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
+      {/* 4-Tab Unified Navigation Switcher */}
+      <PharmacySupplyTabsNav activeTab="assets" onSelectTab={onSelectTab} />
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Wrench className="h-6 w-6 text-primary" />
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-success bg-success-subtle text-success dark:text-success">
+              <Wrench className="size-3.5 mr-1" />
+              Tab 4: Assets & Biomedical Maintenance
+            </Badge>
+            <span className="text-xs text-muted-foreground font-semibold">
+              Clinical Engineering & Equipment Service
+            </span>
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
             Biomedical Assets & Maintenance
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track high-value clinical equipment, service contracts, calibration logs, and downtime.
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Track high-value medical devices, preventative service schedules, calibration certificates, and downtime.
           </p>
         </div>
-        <Button onClick={() => setIsRegisterModalOpen(true)} className="gap-2 shrink-0">
-          <Plus className="h-4 w-4" />
-          Register Asset
+        <Button
+          onClick={() => setIsRegisterModalOpen(true)}
+          className="gap-2 shrink-0 rounded-lg bg-primary text-white font-semibold text-xs"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span>Register Clinical Asset</span>
         </Button>
       </div>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border/60 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Total Assets</span>
-              <Layers className="h-4 w-4 text-muted-foreground" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold">{assets.length}</CardTitle>
+        <Card className="border-border bg-card shadow-xs">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">Total Assets</CardTitle>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-success-subtle text-success">
+              <Layers className="size-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-muted-foreground">Registered biomedical inventory</div>
+            <div className="text-2xl font-semibold text-foreground">{assets.length} Devices</div>
+            <p className="mt-1 text-xs text-muted-foreground">Catalogued hospital machinery</p>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400">
-              <span>Operational</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-              {operationalCount}
-            </CardTitle>
+        <Card className="border-success bg-success-subtle shadow-xs">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold text-success dark:text-success">Operational</CardTitle>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-success-subtle text-success">
+              <CheckCircle2 className="size-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-emerald-600/80">In clinical use / calibrated</div>
+            <div className="text-2xl font-semibold text-success dark:text-success">{operationalCount} Ready</div>
+            <p className="mt-1 text-xs text-success/80">Calibrated for clinical treatment</p>
           </CardContent>
         </Card>
 
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400">
-              <span>Maintenance / Repair</span>
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {underMaintenanceCount}
-            </CardTitle>
+        <Card className="border-warning bg-warning-subtle shadow-xs">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold text-warning dark:text-warning">Maintenance & Repair</CardTitle>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-warning-subtle text-warning">
+              <AlertTriangle className="size-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-amber-600/80">Calibration or repair required</div>
+            <div className="text-2xl font-semibold text-warning dark:text-warning">{underMaintenanceCount} Units</div>
+            <p className="mt-1 text-xs text-warning/80">Service or engineer inspection needed</p>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 shadow-xs">
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Warranty Coverage</span>
-              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-            </CardDescription>
-            <CardTitle className="text-2xl font-bold">94%</CardTitle>
+        <Card className="border-border bg-card shadow-xs">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">Calibration Due</CardTitle>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-info-subtle text-info">
+              <Clock className="size-4" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-muted-foreground">Active service contracts</div>
+            <div className="text-2xl font-semibold text-foreground">{calibrationDueCount} Units</div>
+            <p className="mt-1 text-xs text-muted-foreground">Due within the next 30 days</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Search & Filter */}
-      <Card className="border-border/60 shadow-xs">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search tag, model, location..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-9"
-              />
-            </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-9 w-full sm:w-44">
-                  <SelectValue placeholder="All Statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Statuses</SelectItem>
-                  <SelectItem value="OPERATIONAL">Operational</SelectItem>
-                  <SelectItem value="UNDER_MAINTENANCE">Under Maintenance</SelectItem>
-                  <SelectItem value="FAULTY">Faulty</SelectItem>
-                  <SelectItem value="DECOMMISSIONED">Decommissioned</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+      <Card className="border-border bg-card shadow-xs">
+        <CardContent className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="relative w-full sm:w-80">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Input
+              placeholder="Search tag, model, location, brand..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="pl-9 h-9 text-xs bg-background"
+            />
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Filter className="size-3.5 text-muted-foreground" />
+            <Select
+              value={statusFilter}
+              onValueChange={(val) => {
+                setStatusFilter(val);
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-full sm:w-44 text-xs bg-background">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Statuses</SelectItem>
+                <SelectItem value="OPERATIONAL">Operational</SelectItem>
+                <SelectItem value="UNDER_MAINTENANCE">Under Maintenance</SelectItem>
+                <SelectItem value="CALIBRATION_DUE">Calibration Due</SelectItem>
+                <SelectItem value="FAULTY">Faulty</SelectItem>
+                <SelectItem value="DECOMMISSIONED">Decommissioned</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="ghost" size="sm" onClick={() => refetch()} className="h-9 text-xs gap-1">
+              <RefreshCw className="size-3.5" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Asset Table */}
+      <Card className="border-border bg-card shadow-xs">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-base font-semibold">Equipment Register & Service Logs</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              {totalAssetsCount} biomedical asset{totalAssetsCount === 1 ? "" : "s"} catalogued
+            </CardDescription>
           </div>
         </CardHeader>
 
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-muted/50 border-y border-border text-xs uppercase text-muted-foreground font-semibold">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">Tag & Name</th>
                   <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Location & Dept</th>
+                  <th className="px-4 py-3">Department & Location</th>
                   <th className="px-4 py-3">Manufacturer & Model</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Next Service</th>
+                  <th className="px-4 py-3">Next Service Due</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border/40">
                 {isLoading ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                       Loading biomedical assets registry...
                     </td>
                   </tr>
-                ) : filteredAssets.length === 0 ? (
+                ) : paginatedAssets.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
-                      No assets found matching your filters.
+                      <Wrench className="mx-auto size-8 text-muted-foreground/40 mb-2" />
+                      No assets found matching your criteria.
                     </td>
                   </tr>
                 ) : (
-                  filteredAssets.map((asset) => (
+                  paginatedAssets.map((asset) => (
                     <tr key={asset.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="px-4 py-3 font-medium">
-                        <div className="text-foreground">{asset.name}</div>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedAsset(asset);
+                            setIsDetailsModalOpen(true);
+                          }}
+                          className="font-bold text-foreground hover:underline text-left cursor-pointer"
+                        >
+                          {asset.name}
+                        </button>
                         <div className="text-xs text-muted-foreground font-mono">{asset.assetTag}</div>
                       </td>
                       <td className="px-4 py-3">
@@ -302,48 +378,67 @@ export function AssetsMaintenanceView() {
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <div className="text-foreground font-medium">{asset.department}</div>
-                        <div className="text-muted-foreground">{asset.location}</div>
+                        <div className="text-muted-foreground text-xs">{asset.location}</div>
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <div className="text-foreground">{asset.manufacturer}</div>
-                        <div className="text-muted-foreground">Model: {asset.model}</div>
+                        <div className="text-muted-foreground text-xs">Model: {asset.model}</div>
                       </td>
                       <td className="px-4 py-3">
                         {asset.status === "OPERATIONAL" ? (
-                          <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20">
+                          <Badge className="bg-success-subtle text-success border-success text-xs">
                             Operational
                           </Badge>
                         ) : asset.status === "UNDER_MAINTENANCE" ? (
-                          <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 hover:bg-amber-500/20">
+                          <Badge className="bg-warning-subtle text-warning border-warning text-xs">
                             Under Service
                           </Badge>
+                        ) : asset.status === "CALIBRATION_DUE" ? (
+                          <Badge className="bg-info-subtle text-info border-info text-xs">
+                            Calibration Due
+                          </Badge>
                         ) : (
-                          <Badge variant="destructive">{asset.status}</Badge>
+                          <Badge variant="destructive" className="text-xs">{asset.status}</Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
+                      <td className="px-4 py-3 text-xs text-muted-foreground font-mono">
                         <div className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" />
+                          <Calendar className="size-3 text-muted-foreground" />
                           <span>
                             {asset.nextServiceDue
                               ? new Date(asset.nextServiceDue).toLocaleDateString()
-                              : "N/A"}
+                              : "Not scheduled"}
                           </span>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 gap-1 text-xs"
-                          onClick={() => {
-                            setSelectedAsset(asset);
-                            setIsServiceModalOpen(true);
-                          }}
-                        >
-                          <Wrench className="h-3 w-3" />
-                          Log Service
-                        </Button>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1"
+                            onClick={() => {
+                              setSelectedAsset(asset);
+                              setIsDetailsModalOpen(true);
+                            }}
+                          >
+                            <Eye className="size-3" />
+                            Details
+                          </Button>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2.5 text-xs gap-1"
+                            onClick={() => {
+                              setSelectedAsset(asset);
+                              setIsServiceModalOpen(true);
+                            }}
+                          >
+                            <Wrench className="size-3" />
+                            Log Service
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -351,8 +446,119 @@ export function AssetsMaintenanceView() {
               </tbody>
             </table>
           </div>
+          {totalAssetsCount > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+              <span>
+                Showing {Math.min((currentPage - 1) * pageSize + 1, totalAssetsCount)} to{" "}
+                {Math.min(currentPage * pageSize, totalAssetsCount)} of {totalAssetsCount} assets
+              </span>
+              <AppPagination
+                page={currentPage}
+                limit={pageSize}
+                total={totalAssetsCount}
+                onPageChange={setCurrentPage}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      {/* Asset Details & Status Modal */}
+      <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Cpu className="size-5 text-primary" />
+              Biomedical Device Details: {selectedAsset?.assetTag}
+            </DialogTitle>
+            <DialogDescription>
+              Complete hardware specs, location assignment, warranty, and maintenance status.
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedAsset && (
+            <div className="space-y-4 py-2 text-xs">
+              <div className="grid grid-cols-2 gap-2 bg-muted/40 p-3 rounded-lg border border-border/40">
+                <div>
+                  <span className="text-muted-foreground">Device Name:</span>
+                  <p className="font-bold text-foreground text-sm">{selectedAsset.name}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Category:</span>
+                  <p className="font-semibold text-foreground">{selectedAsset.category}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Manufacturer:</span>
+                  <p className="font-medium text-foreground">{selectedAsset.manufacturer} ({selectedAsset.model})</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Serial Number:</span>
+                  <p className="font-mono text-foreground">{selectedAsset.serialNumber || "N/A"}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Department:</span>
+                  <p className="font-medium text-foreground">{selectedAsset.department}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Physical Location:</span>
+                  <p className="font-medium text-foreground">{selectedAsset.location}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Warranty Expiry:</span>
+                  <p className="font-mono text-foreground">
+                    {selectedAsset.warrantyExpiry ? new Date(selectedAsset.warrantyExpiry).toLocaleDateString() : "Lifetime / Not recorded"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Next Service Due:</span>
+                  <p className="font-mono text-foreground font-semibold">
+                    {selectedAsset.nextServiceDue ? new Date(selectedAsset.nextServiceDue).toLocaleDateString() : "Not scheduled"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Status Change Control */}
+              <div className="space-y-1.5 p-3 rounded-lg border border-border/40 bg-background">
+                <Label className="text-xs font-semibold">Operational Status</Label>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={selectedAsset.status}
+                    onValueChange={(newStatus) => handleQuickStatusChange(selectedAsset, newStatus)}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="OPERATIONAL">Operational (Ready for Clinical Care)</SelectItem>
+                      <SelectItem value="UNDER_MAINTENANCE">Under Maintenance / Service</SelectItem>
+                      <SelectItem value="CALIBRATION_DUE">Calibration Due</SelectItem>
+                      <SelectItem value="FAULTY">Faulty / Out of Service</SelectItem>
+                      <SelectItem value="DECOMMISSIONED">Decommissioned</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={() => setIsDetailsModalOpen(false)}>
+              Close
+            </Button>
+            <Button
+              type="button"
+              className="bg-primary text-white"
+              onClick={() => {
+                setIsDetailsModalOpen(false);
+                setIsServiceModalOpen(true);
+              }}
+            >
+              <Wrench className="size-3.5 mr-1.5" />
+              Log Maintenance
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Register Asset Modal */}
       <Dialog open={isRegisterModalOpen} onOpenChange={setIsRegisterModalOpen}>
@@ -363,26 +569,28 @@ export function AssetsMaintenanceView() {
               Add a clinical machine, monitor, or diagnostic device to the asset management register.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleRegister} className="space-y-4">
+          <form onSubmit={handleRegister} className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="assetTag">Asset Tag / Identifier</Label>
+                <Label htmlFor="assetTag">Asset Tag / Identifier *</Label>
                 <Input
                   id="assetTag"
                   placeholder="e.g. BIO-ECG-008"
                   value={registerForm.assetTag}
                   onChange={(e) => setRegisterForm({ ...registerForm, assetTag: e.target.value })}
                   required
+                  className="text-xs"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="name">Asset Name</Label>
+                <Label htmlFor="name">Asset Name *</Label>
                 <Input
                   id="name"
                   placeholder="e.g. GE Healthcare Patient Monitor"
                   value={registerForm.name}
                   onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
                   required
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -394,7 +602,7 @@ export function AssetsMaintenanceView() {
                   value={registerForm.category}
                   onValueChange={(val) => setRegisterForm({ ...registerForm, category: val })}
                 >
-                  <SelectTrigger id="category">
+                  <SelectTrigger id="category" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -414,6 +622,7 @@ export function AssetsMaintenanceView() {
                   placeholder="e.g. Intensive Care Unit"
                   value={registerForm.department}
                   onChange={(e) => setRegisterForm({ ...registerForm, department: e.target.value })}
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -426,6 +635,7 @@ export function AssetsMaintenanceView() {
                   placeholder="e.g. Philips / GE / Mindray"
                   value={registerForm.manufacturer}
                   onChange={(e) => setRegisterForm({ ...registerForm, manufacturer: e.target.value })}
+                  className="text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -435,6 +645,7 @@ export function AssetsMaintenanceView() {
                   placeholder="e.g. IntelliVue MX750"
                   value={registerForm.model}
                   onChange={(e) => setRegisterForm({ ...registerForm, model: e.target.value })}
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -447,6 +658,7 @@ export function AssetsMaintenanceView() {
                   placeholder="e.g. ICU Bay 4"
                   value={registerForm.location}
                   onChange={(e) => setRegisterForm({ ...registerForm, location: e.target.value })}
+                  className="text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -456,6 +668,7 @@ export function AssetsMaintenanceView() {
                   placeholder="e.g. SN-982103819"
                   value={registerForm.serialNumber}
                   onChange={(e) => setRegisterForm({ ...registerForm, serialNumber: e.target.value })}
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -468,6 +681,7 @@ export function AssetsMaintenanceView() {
                   type="date"
                   value={registerForm.warrantyExpiry}
                   onChange={(e) => setRegisterForm({ ...registerForm, warrantyExpiry: e.target.value })}
+                  className="text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -477,6 +691,7 @@ export function AssetsMaintenanceView() {
                   type="date"
                   value={registerForm.nextServiceDue}
                   onChange={(e) => setRegisterForm({ ...registerForm, nextServiceDue: e.target.value })}
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -485,7 +700,7 @@ export function AssetsMaintenanceView() {
               <Button type="button" variant="outline" onClick={() => setIsRegisterModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={registerMutation.isPending}>
+              <Button type="submit" disabled={registerMutation.isPending} className="bg-primary text-white">
                 {registerMutation.isPending ? "Registering..." : "Register Device"}
               </Button>
             </DialogFooter>
@@ -502,14 +717,14 @@ export function AssetsMaintenanceView() {
               Record maintenance service for {selectedAsset?.name} ({selectedAsset?.assetTag}).
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleLogService} className="space-y-4">
+          <form onSubmit={handleLogService} className="space-y-4 text-xs">
             <div className="space-y-1.5">
               <Label htmlFor="serviceType">Service Type</Label>
               <Select
                 value={serviceForm.serviceType}
                 onValueChange={(val) => setServiceForm({ ...serviceForm, serviceType: val })}
               >
-                <SelectTrigger id="serviceType">
+                <SelectTrigger id="serviceType" className="text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -522,24 +737,26 @@ export function AssetsMaintenanceView() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="technician">Lead Biomedical Engineer / Tech</Label>
+              <Label htmlFor="technician">Lead Biomedical Engineer / Tech *</Label>
               <Input
                 id="technician"
                 placeholder="e.g. Eng. Adeyemi Okon"
                 value={serviceForm.technician}
                 onChange={(e) => setServiceForm({ ...serviceForm, technician: e.target.value })}
                 required
+                className="text-xs"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="cost">Service Cost ($)</Label>
+                <Label htmlFor="cost">Service Cost (₦)</Label>
                 <Input
                   id="cost"
                   type="number"
                   value={serviceForm.cost}
                   onChange={(e) => setServiceForm({ ...serviceForm, cost: Number(e.target.value) })}
+                  className="text-xs font-mono"
                 />
               </div>
               <div className="space-y-1.5">
@@ -549,6 +766,7 @@ export function AssetsMaintenanceView() {
                   type="date"
                   value={serviceForm.nextServiceDue}
                   onChange={(e) => setServiceForm({ ...serviceForm, nextServiceDue: e.target.value })}
+                  className="text-xs"
                 />
               </div>
             </div>
@@ -561,6 +779,7 @@ export function AssetsMaintenanceView() {
                 rows={3}
                 value={serviceForm.notes}
                 onChange={(e) => setServiceForm({ ...serviceForm, notes: e.target.value })}
+                className="text-xs"
               />
             </div>
 
@@ -568,7 +787,7 @@ export function AssetsMaintenanceView() {
               <Button type="button" variant="outline" onClick={() => setIsServiceModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={serviceMutation.isPending}>
+              <Button type="submit" disabled={serviceMutation.isPending} className="bg-primary text-white">
                 {serviceMutation.isPending ? "Recording..." : "Save Maintenance Record"}
               </Button>
             </DialogFooter>

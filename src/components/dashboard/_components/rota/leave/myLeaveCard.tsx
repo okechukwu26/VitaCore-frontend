@@ -20,7 +20,7 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
     const reviewer = reviewerNameOf(leave);
 
     return (
-        <Card className="flex flex-col justify-between overflow-hidden border-border/70 shadow-xs transition-all hover:border-primary/40">
+        <Card className="flex flex-col justify-between overflow-hidden border-border shadow-xs transition-all hover:border-primary">
             <div>
                 <div className="h-1.5 bg-primary/70" />
                 <CardHeader className="p-4 pb-2">
@@ -39,7 +39,7 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
                 <CardContent className="space-y-3 p-4 pt-0">
                     {leave.reason && (
                         <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
-                            <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                            <p className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-foreground">
                                 Reason
                             </p>
                             <p className="line-clamp-2">{leave.reason}</p>
@@ -49,11 +49,11 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
                     {leave.reviewNote && (
                         <div
                             className={`rounded-lg border p-2.5 text-xs ${leave.status === "REJECTED"
-                                ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-200"
-                                : "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-200"
+                                ? "border-destructive bg-destructive-subtle text-destructive dark:border-destructive dark:bg-destructive-subtle dark:text-destructive"
+                                : "border-success bg-success-subtle text-success dark:border-success dark:bg-success-subtle dark:text-success"
                                 }`}
                         >
-                            <p className="flex items-center gap-1 text-[11px] font-semibold">
+                            <p className="flex items-center gap-1 text-xs font-semibold">
                                 <ShieldCheck className="h-3.5 w-3.5" />
                                 Supervisor Note{reviewer ? ` (${reviewer})` : ""}
                             </p>
@@ -69,7 +69,7 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
                         variant="outline"
                         size="sm"
                         onClick={() => onCancel(leave)}
-                        className="w-full gap-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        className="w-full gap-1.5 text-xs font-medium text-destructive hover:bg-destructive-subtle hover:text-destructive"
                     >
                         <Trash2 className="h-3.5 w-3.5" />
                         Cancel Request

@@ -162,47 +162,47 @@ export function BedOccupancyHistoryPanel() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="glass-card border-border/60 bg-card/60 p-3.5 space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Card className="border-border bg-card p-3.5 space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Total Records
           </p>
-          <p className="text-2xl font-extrabold text-foreground">{total}</p>
-          <p className="text-[10px] text-muted-foreground">Matching active filters</p>
+          <p className="text-2xl font-semibold text-foreground">{total}</p>
+          <p className="text-xs text-muted-foreground">Matching active filters</p>
         </Card>
 
-        <Card className="glass-card border-l-4 border-l-rose-500 border-border/60 bg-card/60 p-3.5 space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+        <Card className="border-l-4 border-l-rose-500 border-border bg-card p-3.5 space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-destructive dark:text-destructive">
             Active Occupants
           </p>
-          <p className="text-2xl font-extrabold text-rose-600 dark:text-rose-400">
+          <p className="text-2xl font-semibold text-destructive dark:text-destructive">
             {activeStaysCount}
           </p>
-          <p className="text-[10px] text-muted-foreground">Currently staying in bed</p>
+          <p className="text-xs text-muted-foreground">Currently staying in bed</p>
         </Card>
 
-        <Card className="glass-card border-l-4 border-l-sky-500 border-border/60 bg-card/60 p-3.5 space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+        <Card className="border-l-4 border-l-sky-500 border-border bg-card p-3.5 space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-info dark:text-info">
             Discharges / Past
           </p>
-          <p className="text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+          <p className="text-2xl font-semibold text-info dark:text-info">
             {checkedOutCount}
           </p>
-          <p className="text-[10px] text-muted-foreground">Checked out / finished</p>
+          <p className="text-xs text-muted-foreground">Checked out / finished</p>
         </Card>
 
-        <Card className="glass-card border-l-4 border-l-amber-500 border-border/60 bg-card/60 p-3.5 space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+        <Card className="border-l-4 border-l-amber-500 border-border bg-card p-3.5 space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-warning dark:text-warning">
             Transfers
           </p>
-          <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+          <p className="text-2xl font-semibold text-warning dark:text-warning">
             {transferredCount}
           </p>
-          <p className="text-[10px] text-muted-foreground">Moved to another bed</p>
+          <p className="text-xs text-muted-foreground">Moved to another bed</p>
         </Card>
       </div>
 
       {/* Filter Toolbar */}
-      <Card className="glass-card border-border/60 bg-card/60 shadow-sm">
+      <Card className="border-border bg-card shadow-sm">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
             <Filter className="size-3.5 text-primary" />
@@ -212,7 +212,7 @@ export function BedOccupancyHistoryPanel() {
           <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
             {/* Location Filter */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <MapPin className="size-3 text-primary" /> Location
               </label>
               <Select
@@ -223,7 +223,7 @@ export function BedOccupancyHistoryPanel() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background/50">
+                <SelectTrigger className="h-8 text-xs bg-background">
                   <SelectValue placeholder="All Locations" />
                 </SelectTrigger>
                 <SelectContent>
@@ -239,7 +239,7 @@ export function BedOccupancyHistoryPanel() {
 
             {/* Ward Filter */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <DoorClosed className="size-3 text-primary" /> Ward
               </label>
               <Select
@@ -249,7 +249,7 @@ export function BedOccupancyHistoryPanel() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background/50">
+                <SelectTrigger className="h-8 text-xs bg-background">
                   <SelectValue placeholder="All Wards" />
                 </SelectTrigger>
                 <SelectContent>
@@ -265,7 +265,7 @@ export function BedOccupancyHistoryPanel() {
 
             {/* Status Filter */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <CheckCircle2 className="size-3 text-primary" /> Stay Status
               </label>
               <Select
@@ -275,7 +275,7 @@ export function BedOccupancyHistoryPanel() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="h-8 text-xs bg-background/50">
+                <SelectTrigger className="h-8 text-xs bg-background">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -290,7 +290,7 @@ export function BedOccupancyHistoryPanel() {
 
             {/* Search Input */}
             <div className="space-y-1 sm:col-span-2 lg:col-span-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <Search className="size-3 text-primary" /> Search
               </label>
               <div className="relative">
@@ -301,7 +301,7 @@ export function BedOccupancyHistoryPanel() {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="h-8 text-xs bg-background/50 pl-7"
+                  className="h-8 text-xs bg-background pl-7"
                 />
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3 text-muted-foreground" />
               </div>
@@ -309,7 +309,7 @@ export function BedOccupancyHistoryPanel() {
 
             {/* Date Range - Start */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <CalendarRange className="size-3 text-primary" /> From Date
               </label>
               <Input
@@ -319,13 +319,13 @@ export function BedOccupancyHistoryPanel() {
                   setStartDate(e.target.value);
                   setPage(1);
                 }}
-                className="h-8 text-xs bg-background/50"
+                className="h-8 text-xs bg-background"
               />
             </div>
 
             {/* Date Range - End */}
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <CalendarRange className="size-3 text-primary" /> To Date
               </label>
               <Input
@@ -335,7 +335,7 @@ export function BedOccupancyHistoryPanel() {
                   setEndDate(e.target.value);
                   setPage(1);
                 }}
-                className="h-8 text-xs bg-background/50"
+                className="h-8 text-xs bg-background"
               />
             </div>
           </div>
@@ -343,11 +343,11 @@ export function BedOccupancyHistoryPanel() {
       </Card>
 
       {/* Main Table / Records */}
-      <Card className="glass-card border-border/60 bg-card/60 overflow-hidden shadow-sm">
+      <Card className="border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="bg-muted/40">
-              <TableRow className="hover:bg-transparent border-border/60">
+              <TableRow className="hover:bg-transparent border-border">
                 <TableHead className="w-[200px] text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Patient
                 </TableHead>
@@ -423,7 +423,7 @@ export function BedOccupancyHistoryPanel() {
                       {/* Patient */}
                       <TableCell className="align-top py-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0">
+                          <div className="size-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold text-xs shrink-0">
                             <User className="size-4" />
                           </div>
                           <div>
@@ -432,11 +432,11 @@ export function BedOccupancyHistoryPanel() {
                                 ? `${occupancy.patient.firstName} ${occupancy.patient.lastName}`
                                 : "Unknown Patient"}
                             </p>
-                            <p className="text-[11px] font-mono text-muted-foreground">
+                            <p className="text-xs font-mono text-muted-foreground">
                               {occupancy.patient?.medicalRecordNo || "MRN-N/A"}
                             </p>
                             {occupancy.patient?.phone && (
-                              <p className="text-[10px] text-muted-foreground/80">
+                              <p className="text-xs text-muted-foreground/80">
                                 {occupancy.patient.phone}
                               </p>
                             )}
@@ -450,12 +450,12 @@ export function BedOccupancyHistoryPanel() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <Badge
                               variant="secondary"
-                              className="font-mono text-[11px] font-bold px-1.5 py-0 bg-muted text-foreground"
+                              className="font-mono text-xs font-bold px-1.5 py-0 bg-muted text-foreground"
                             >
                               {occupancy.bed?.code || "Bed"}
                             </Badge>
                             {occupancy.bed?.bedType && (
-                              <span className="text-[11px] text-muted-foreground">
+                              <span className="text-xs text-muted-foreground">
                                 ({occupancy.bed.bedType})
                               </span>
                             )}
@@ -466,7 +466,7 @@ export function BedOccupancyHistoryPanel() {
                           </p>
                           <Badge
                             variant="outline"
-                            className="text-[9px] px-1.5 py-0 text-muted-foreground border-border/60 gap-1"
+                            className="text-xs px-1.5 py-0 text-muted-foreground border-border gap-1"
                           >
                             <MapPin className="size-2.5" />
                             {locName}
@@ -480,7 +480,7 @@ export function BedOccupancyHistoryPanel() {
                           {formatDate(occupancy.checkInAt || occupancy.checkInDate)}
                         </p>
                         {occupancy.checkedInBy && (
-                          <p className="text-[10px] text-muted-foreground truncate">
+                          <p className="text-xs text-muted-foreground truncate">
                             By: {occupancy.checkedInBy.firstName} {occupancy.checkedInBy.lastName}
                           </p>
                         )}
@@ -489,8 +489,8 @@ export function BedOccupancyHistoryPanel() {
                       {/* Check Out */}
                       <TableCell className="align-top py-3 text-xs text-foreground">
                         {isOccupied ? (
-                          <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
-                            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <div className="flex items-center gap-1 text-success dark:text-success font-semibold text-xs">
+                            <span className="size-2 rounded-full bg-success-subtle animate-pulse" />
                             Currently active
                           </div>
                         ) : (
@@ -499,7 +499,7 @@ export function BedOccupancyHistoryPanel() {
                               {formatDate(occupancy.checkOutAt || occupancy.checkOutDate)}
                             </p>
                             {occupancy.checkedOutBy && (
-                              <p className="text-[10px] text-muted-foreground truncate">
+                              <p className="text-xs text-muted-foreground truncate">
                                 By: {occupancy.checkedOutBy.firstName} {occupancy.checkedOutBy.lastName}
                               </p>
                             )}
@@ -519,13 +519,13 @@ export function BedOccupancyHistoryPanel() {
                       <TableCell className="align-top py-3">
                         <Badge
                           variant="outline"
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 ${
+                          className={`text-xs font-bold uppercase px-2 py-0.5 ${
                             isOccupied
-                              ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
+                              ? "bg-destructive-subtle text-destructive border-destructive"
                               : isCheckedOut
-                              ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                              ? "bg-info-subtle text-info dark:text-info border-info"
                               : isTransferred
-                              ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                              ? "bg-warning-subtle text-warning border-warning"
                               : "bg-muted text-muted-foreground"
                           }`}
                         >
@@ -563,7 +563,7 @@ export function BedOccupancyHistoryPanel() {
                           {!occupancy.notes &&
                             !occupancy.dischargeNote &&
                             !occupancy.transferReason && (
-                              <span className="text-muted-foreground/50 italic text-[11px]">
+                              <span className="text-muted-foreground/50 italic text-xs">
                                 No notes recorded
                               </span>
                             )}
@@ -579,7 +579,7 @@ export function BedOccupancyHistoryPanel() {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-4 py-3">
+          <div className="flex items-center justify-between border-t border-border bg-muted/20 px-4 py-3">
             <p className="text-xs text-muted-foreground">
               Showing page <span className="font-bold text-foreground">{page}</span> of{" "}
               <span className="font-bold text-foreground">{totalPages}</span> ({total} total stays)

@@ -250,9 +250,13 @@ export const PatientApi = {
     limit?: number;
     offset?: number;
   }): Promise<PatientRecord[]> {
-    return unwrapApiResponse<PatientRecord[]>(
-      apiClient.get(`${PATH}`, { params }),
+    const res = await unwrapApiResponse<any>(
+      apiClient.get(`${PATH}`, { params: { limit: 100, ...params } }),
     );
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res?.result)) return res.result;
+    if (Array.isArray(res?.data)) return res.data;
+    return [];
   },
 
   async getPatientById(id: string): Promise<PatientRecord> {

@@ -26,7 +26,7 @@ export function TimesheetCard({
     const canReview = !mine && ts.status === "SUBMITTED";
 
     return (
-        <div className="space-y-3 rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-all hover:border-border">
+        <div className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-xs transition-all hover:border-border">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     {!mine && ts.staffName && (

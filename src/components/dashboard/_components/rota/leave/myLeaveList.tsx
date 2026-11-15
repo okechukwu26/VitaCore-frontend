@@ -1,6 +1,5 @@
-import { CalendarOff, Plus } from "lucide-react";
+import { CalendarOff, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { LeaveRequestRecord } from "@/lib/api/leave";
 import { MyLeaveCard } from "./myLeaveCard";
 
@@ -14,7 +13,11 @@ interface Props {
 export function MyLeaveList({ leaves, loading, onApply, onCancel }: Props) {
     if (loading) {
         return (
-            <div className="py-12 text-center text-sm text-muted-foreground">
+            <div
+                role="status"
+                className="flex items-center justify-center gap-2 rounded-lg border bg-card py-12 text-sm text-muted-foreground"
+            >
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 Loading your leave requests…
             </div>
         );
@@ -22,22 +25,25 @@ export function MyLeaveList({ leaves, loading, onApply, onCancel }: Props) {
 
     if (leaves.length === 0) {
         return (
-            <Card className="border-dashed p-12 text-center shadow-xs">
-                <CalendarOff className="mx-auto h-10 w-10 text-muted-foreground/60" />
-                <h3 className="mt-3 font-semibold text-foreground">No leave requests found</h3>
-                <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                    You have not submitted any leave requests matching the current filters.
+            <div className="flex flex-col items-center rounded-lg border bg-card px-6 py-12 text-center">
+                <div className="flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                    <CalendarOff className="size-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-base font-semibold">No leave requests</h3>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                    Nothing matches the current filters. Apply for leave to create a new
+                    request.
                 </p>
-                <Button onClick={onApply} className="mt-4 gap-2 font-medium" size="sm">
-                    <Plus className="h-4 w-4" />
-                    Apply for Leave
+                <Button onClick={onApply} className="mt-5 h-10">
+                    <Plus className="size-4" aria-hidden="true" />
+                    Apply for leave
                 </Button>
-            </Card>
+            </div>
         );
     }
 
     return (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {leaves.map((leave) => (
                 <MyLeaveCard key={leave.id} leave={leave} onCancel={onCancel} />
             ))}

@@ -68,7 +68,7 @@ export function FacilityFilters({ value, onChange }: Props) {
         onChange({ ...value, [key]: v });
 
     return (
-        <div className="grid grid-cols-1 gap-3 border-t border-border/60 pt-3 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-2 md:grid-cols-4">
             <FilterSelect
                 value={value.locationId}
                 onChange={set("locationId")}

@@ -71,7 +71,7 @@ export function SeedStandardShiftsModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <Sparkles className="h-5 w-5 text-amber-500" />
+            <Sparkles className="h-5 w-5 text-warning" />
             <span>Seed Standard Clinical Shifts</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -87,7 +87,7 @@ export function SeedStandardShiftsModal({
             <Label className="text-xs font-semibold flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-primary" />
               <span>Facility Location</span>
-              <span className="text-red-500">*</span>
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={locationId}
@@ -113,7 +113,7 @@ export function SeedStandardShiftsModal({
             <Label className="text-xs font-semibold flex items-center gap-1">
               <Building2 className="h-3.5 w-3.5 text-primary" />
               <span>Department</span>
-              <span className="text-red-500">*</span>
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={departmentId}
@@ -140,7 +140,7 @@ export function SeedStandardShiftsModal({
           </div>
 
           {isAlreadySeeded && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-400 flex items-start gap-2">
+            <div className="rounded-lg border border-destructive bg-destructive-subtle p-3.5 text-xs text-destructive dark:text-destructive flex items-start gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Already Seeded</p>
@@ -153,8 +153,8 @@ export function SeedStandardShiftsModal({
           )}
 
           {!isAlreadySeeded && locationId && departmentId && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+            <div className="rounded-lg border border-success bg-success-subtle p-3.5 text-xs text-success dark:text-success flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-success" />
               <div>
                 <p className="font-semibold">Ready to Seed</p>
                 <p className="mt-0.5">

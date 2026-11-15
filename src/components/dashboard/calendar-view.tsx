@@ -44,7 +44,7 @@ export function CalendarView({ mine = true }: { mine?: boolean }) {
 
       {summary && <CalendarSummaryCards summary={summary} mine={mine} />}
 
-      <Card className="border-border/70 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardContent className="space-y-4 p-4">
           <CalendarToolbar
             label={rangeLabel(nav.cursor, nav.viewMode)}

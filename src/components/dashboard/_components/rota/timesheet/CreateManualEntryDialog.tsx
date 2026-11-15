@@ -146,7 +146,7 @@ export function CreateManualEntryDialog({
                           <span className="font-semibold text-foreground">
                             {displayName}
                           </span>
-                          <span className="text-muted-foreground text-[11px]">
+                          <span className="text-muted-foreground text-xs">
                             • {member.role || "Clinical Staff"}
                             {member.departmentName ? ` (${member.departmentName})` : ""}
                           </span>
@@ -263,7 +263,7 @@ export function CreateManualEntryDialog({
               />
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg bg-muted/60 p-2.5 text-[11px] text-muted-foreground border">
+            <div className="flex items-start gap-2 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground border">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
               <p>
                 Manual entries require review and approval from a supervisor before

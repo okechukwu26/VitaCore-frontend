@@ -64,7 +64,7 @@ export function PatientTable({
   const [viewingPhoto, setViewingPhoto] = useState<PatientRecord | null>(null);
 
   return (
-    <Card className="border-border/60 bg-card/60 backdrop-blur-md rounded-2xl overflow-hidden shadow-xs">
+    <Card className="border-border bg-card rounded-lg overflow-hidden shadow-xs">
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-bold flex items-center justify-between">
           <span>Enrolled Patients</span>
@@ -79,7 +79,7 @@ export function PatientTable({
       <CardContent className="p-0">
         {isLoading ? (
           <div className="px-6 py-12 text-center text-muted-foreground">
-            <div className="animate-spin size-6 border-2 border-sky-500 border-t-transparent rounded-full mx-auto mb-2" />
+            <div className="animate-spin size-6 border-2 border-info border-t-transparent rounded-full mx-auto mb-2" />
             <p className="text-xs">Loading patient directory...</p>
           </div>
         ) : !patients || patients.length === 0 ? (
@@ -95,7 +95,7 @@ export function PatientTable({
             {/* Desktop / tablet table — hidden below md */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-muted/40 text-muted-foreground uppercase font-bold text-[10px] tracking-wider border-y border-border/60">
+                <thead className="bg-muted/40 text-muted-foreground uppercase font-bold text-xs tracking-wider border-y border-border">
                   <tr>
                     <th className="px-6 py-3">Patient Name & MRN</th>
                     <th className="px-4 py-3">Demographics</th>
@@ -121,7 +121,7 @@ export function PatientTable({
                           {patient.patientImage ? (
                             <button
                               type="button"
-                              className="size-9 shrink-0 overflow-hidden rounded-xl shadow-xs ring-offset-background transition hover:ring-2 hover:ring-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                              className="size-9 shrink-0 overflow-hidden rounded-lg shadow-xs ring-offset-background transition hover:ring-2 hover:ring-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
                               onClick={(event) => {
                                 event.stopPropagation();
                                 setViewingPhoto(patient);
@@ -135,15 +135,15 @@ export function PatientTable({
                               />
                             </button>
                           ) : (
-                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-[11px] font-bold text-white shadow-xs">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-xs">
                               {getInitials(patient)}
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-foreground group-hover:text-sky-600 transition-colors">
+                            <p className="font-semibold text-foreground group-hover:text-info transition-colors">
                               {getFullName(patient)}
                             </p>
-                            <p className="text-[10px] font-mono text-muted-foreground">
+                            <p className="text-xs font-mono text-muted-foreground">
                               {patient.medicalRecordNo}
                             </p>
                           </div>
@@ -153,14 +153,14 @@ export function PatientTable({
                         <p className="font-medium text-foreground">
                           {patient.gender} · {calculateAge(patient.dateOfBirth)}y
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {patient.maritalStatus ?? "—"}
                           {patient.nationality ? ` · ${patient.nationality}` : ""}
                         </p>
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-1.5">
-                          <Droplet className="size-3 text-rose-500" />
+                          <Droplet className="size-3 text-destructive" />
                           <span className="font-semibold text-foreground">
                             {patient.bloodGroup || "—"}
                           </span>
@@ -188,7 +188,7 @@ export function PatientTable({
                           <MapPin className="size-3" />
                           <span>{getLocationLabel(patient)}</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {patient.primaryLocation?.name}
                         </p>
                       </td>
@@ -198,7 +198,7 @@ export function PatientTable({
                       <td className="px-4 py-4">
                         <Badge
                           variant={statusBadgeVariant(patient.status)}
-                          className="text-[10px] font-semibold"
+                          className="text-xs font-semibold"
                           onClick={isTransferredOut(patient) ? undefined : () => onChangeStatus?.(patient)}
                         >
                           {patient.status}
@@ -217,32 +217,32 @@ export function PatientTable({
                           </DropdownMenuTrigger>
                           <DropdownMenuContent
                             align="end"
-                            className="w-44 rounded-xl shadow-lg"
+                            className="w-44 rounded-lg shadow-lg"
                           >
                             <DropdownMenuItem
                               className="text-xs cursor-pointer gap-2"
                               onClick={() => onView?.(patient)}
                             >
-                              <Eye className="size-3.5 text-sky-500" />
+                              <Eye className="size-3.5 text-info" />
                               View Full Record
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-xs cursor-pointer gap-2"
                               onClick={() => onEdit?.(patient)}
                             >
-                              <Pencil className="size-3.5 text-teal-500" />
+                              <Pencil className="size-3.5 text-primary" />
                               Edit Details
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-xs cursor-pointer gap-2"
                               onClick={() => onChangeStatus?.(patient)}
                             >
-                              <Activity className="size-3.5 text-amber-500" />
+                              <Activity className="size-3.5 text-warning" />
                               Change Status
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              className="text-xs cursor-pointer gap-2 text-rose-600 focus:text-rose-600"
+                              className="text-xs cursor-pointer gap-2 text-destructive focus:text-destructive"
                               onClick={() => onDelete?.(patient)}
                             >
                               <Trash2 className="size-3.5" />

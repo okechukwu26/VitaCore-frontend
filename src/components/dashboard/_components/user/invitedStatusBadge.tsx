@@ -14,10 +14,10 @@ interface InviteStatusBadgeProps {
 }
 
 const statusStyles: Record<string, string> = {
-  PENDING: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  ACCEPTED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  PENDING: "bg-warning-subtle text-warning ring-amber-600/20",
+  ACCEPTED: "bg-success-subtle text-success ring-emerald-600/20",
   REVOKED: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  REJECTED: "bg-red-50 text-red-700 ring-red-600/20",
+  REJECTED: "bg-destructive-subtle text-destructive ring-red-600/20",
 };
 
 export function InviteStatusBadge({

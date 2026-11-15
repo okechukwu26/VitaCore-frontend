@@ -217,17 +217,17 @@ export function InitiateTransferDialog({
   }
 
   const toggleClass = (active: boolean) =>
-    `px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+    `px-2.5 py-1 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
       active ? "bg-primary text-white" : "bg-muted text-muted-foreground"
     }`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <Truck className="size-5 text-sky-500" />
+              <Truck className="size-5 text-info" />
               Initiate Inter-Facility Transfer
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -244,10 +244,10 @@ export function InitiateTransferDialog({
                 value={form.patientId}
                 onValueChange={handlePatientSelect}
               >
-                <SelectTrigger className="rounded-xl h-9 text-xs">
+                <SelectTrigger className="rounded-lg h-9 text-xs">
                   <SelectValue placeholder="Choose registered patient or enter manually" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {patients.map((p) => (
                     <SelectItem key={p.id} value={p.id} className="text-xs">
                       {p.firstName} {p.lastName} ({p.medicalRecordNo})
@@ -280,10 +280,10 @@ export function InitiateTransferDialog({
                   disabled
                   value={lockedConnection?.connectionId ?? partnerId}
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue placeholder="Select connected hospital" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem
                       value={lockedConnection?.connectionId ?? partnerId!}
                       className="text-xs"
@@ -294,7 +294,7 @@ export function InitiateTransferDialog({
                 </Select>
               ) : destinationType === "network" ? (
                 availablePartners.length === 0 ? (
-                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between">
+                  <div className="p-3 rounded-lg border border-warning bg-warning-subtle text-xs text-warning dark:text-warning flex items-center justify-between">
                     <span>
                       No connected partner hospitals. Connect a facility under
                       the "Connected Facilities" tab or select External
@@ -306,10 +306,10 @@ export function InitiateTransferDialog({
                     value={form.tenantConnectionId}
                     onValueChange={handlePartnerSelect}
                   >
-                    <SelectTrigger className="rounded-xl h-9 text-xs">
+                    <SelectTrigger className="rounded-lg h-9 text-xs">
                       <SelectValue placeholder="Select connected hospital" />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl">
+                    <SelectContent className="rounded-lg">
                       {availablePartners.map(({ connectionId, partner }) => (
                         <SelectItem
                           key={connectionId}
@@ -329,7 +329,7 @@ export function InitiateTransferDialog({
                   onChange={(e) =>
                     setForm({ ...form, destinationFacility: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               )}
             </div>
@@ -344,10 +344,10 @@ export function InitiateTransferDialog({
                     setForm({ ...form, transportMode: val as TransportMode })
                   }
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="ALS_AMBULANCE">
                       Advanced Life Support (ALS)
                     </SelectItem>
@@ -375,10 +375,10 @@ export function InitiateTransferDialog({
                     setForm({ ...form, urgency: val as TransferUrgency })
                   }
                 >
-                  <SelectTrigger className="rounded-xl h-9 text-xs">
+                  <SelectTrigger className="rounded-lg h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="LOW">Routine / Low</SelectItem>
                     <SelectItem value="MEDIUM">Moderate Priority</SelectItem>
                     <SelectItem value="HIGH">High Priority</SelectItem>
@@ -399,7 +399,7 @@ export function InitiateTransferDialog({
                 onChange={(e) =>
                   setForm({ ...form, transferReason: e.target.value })
                 }
-                className="rounded-xl h-9 text-xs"
+                className="rounded-lg h-9 text-xs"
                 required
               />
             </div>
@@ -413,7 +413,7 @@ export function InitiateTransferDialog({
                   setForm({ ...form, clinicalSummary: e.target.value })
                 }
                 rows={3}
-                className="rounded-xl text-xs"
+                className="rounded-lg text-xs"
               />
             </div>
 
@@ -427,7 +427,7 @@ export function InitiateTransferDialog({
                   onChange={(e) =>
                     setForm({ ...form, receivingDoctor: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               </div>
               <div className="space-y-1.5">
@@ -438,19 +438,19 @@ export function InitiateTransferDialog({
                   onChange={(e) =>
                     setForm({ ...form, accompanyingNurse: e.target.value })
                   }
-                  className="rounded-xl h-9 text-xs"
+                  className="rounded-lg h-9 text-xs"
                 />
               </div>
             </div>
           </div>
 
-          <DialogFooter className="pt-3 border-t border-border/60">
+          <DialogFooter className="pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -458,7 +458,7 @@ export function InitiateTransferDialog({
               type="submit"
               size="sm"
               disabled={createMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {createMutation.isPending
                 ? "Dispatching..."

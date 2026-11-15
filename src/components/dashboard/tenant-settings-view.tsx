@@ -87,7 +87,7 @@ export function TenantSettingsView() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Hospital Identity */}
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Hospital className="h-5 w-5 text-primary" />
@@ -134,7 +134,7 @@ export function TenantSettingsView() {
         </Card>
 
         {/* Contact & Location */}
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Building className="h-5 w-5 text-primary" />
@@ -184,7 +184,7 @@ export function TenantSettingsView() {
         </Card>
 
         {/* Financial & Localization */}
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" />

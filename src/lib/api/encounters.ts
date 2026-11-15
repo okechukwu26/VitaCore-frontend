@@ -36,6 +36,13 @@ export const EncountersApi = {
     if (Array.isArray(res)) {
       return { items: res, total: res.length, totalPages: 1 };
     }
+    if (res && Array.isArray(res.data)) {
+      return {
+        items: res.data,
+        total: res.meta?.total ?? res.total ?? res.data.length,
+        totalPages: res.meta?.totalPages ?? res.totalPages ?? 1,
+      };
+    }
     if (res && Array.isArray(res.result)) {
       return {
         items: res.result,

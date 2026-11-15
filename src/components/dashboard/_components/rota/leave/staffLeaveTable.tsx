@@ -1,18 +1,20 @@
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { LeaveRequestRecord } from "@/lib/api/leave";
 import { LeaveStatusBadge, LeaveTypeBadge } from "./leaveBadges";
 import { dayLabel, fmtRange, staffEmailOf, staffNameOf } from "./leave-utils";
 
 const HEADERS = [
-    "Staff Member",
-    "Leave Type",
-    "Requested Dates",
+    "Staff member",
+    "Leave type",
+    "Dates",
     "Duration",
-    "Location / Dept",
+    "Department",
     "Status",
 ];
+
+const HEAD_CELL =
+    "px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground";
 
 function StaffLeaveRow({
     leave,
@@ -23,36 +25,41 @@ function StaffLeaveRow({
 }) {
     const pending = leave.status === "PENDING";
     const dept = leave.department?.name || leave.departmentName || "—";
+    const location = leave.location?.name;
 
     return (
-        <tr className="transition-colors hover:bg-muted/20">
-            <td className="p-3.5">
-                <p className="font-semibold text-foreground">{staffNameOf(leave)}</p>
-                <p className="text-[11px] text-muted-foreground">{staffEmailOf(leave)}</p>
+        <tr className="hover:bg-muted/40">
+            <td className="px-4 py-3">
+                <p className="text-sm font-medium">{staffNameOf(leave)}</p>
+                <p className="text-xs text-muted-foreground">{staffEmailOf(leave)}</p>
             </td>
-            <td className="p-3.5">
+            <td className="px-4 py-3">
                 <LeaveTypeBadge type={leave.leaveType} compact />
             </td>
-            <td className="whitespace-nowrap p-3.5 font-medium">
+            <td className="whitespace-nowrap px-4 py-3 text-sm tabular-nums">
                 {fmtRange(leave.startDate, leave.endDate, "→")}
             </td>
-            <td className="p-3.5 font-bold text-primary">{dayLabel(leave.daysCount)}</td>
-            <td className="p-3.5 text-muted-foreground">
-                {dept}
-                {leave.location?.name ? ` • ${leave.location.name}` : ""}
+            <td className="whitespace-nowrap px-4 py-3 text-sm tabular-nums">
+                {dayLabel(leave.daysCount)}
             </td>
-            <td className="p-3.5">
+            <td className="px-4 py-3 text-sm">
+                <p>{dept}</p>
+                {location && (
+                    <p className="text-xs text-muted-foreground">{location}</p>
+                )}
+            </td>
+            <td className="px-4 py-3">
                 <LeaveStatusBadge status={leave.status} compact />
             </td>
-            <td className="p-3.5 text-right">
+            <td className="px-4 py-3 text-right">
                 <Button
                     size="sm"
-                    variant={pending ? "default" : "outline"}
+                    variant={pending ? "outline" : "ghost"}
                     onClick={() => onReview(leave)}
-                    className="h-7 gap-1.5 text-xs font-semibold"
+                    className="h-9"
                 >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    {pending ? "Review / Adjust" : "Details"}
+                    {pending ? "Review" : "Details"}
+                    <span className="sr-only"> leave for {staffNameOf(leave)}</span>
                 </Button>
             </td>
         </tr>
@@ -68,7 +75,11 @@ interface Props {
 export function StaffLeaveTable({ leaves, loading, onReview }: Props) {
     if (loading) {
         return (
-            <div className="py-12 text-center text-sm text-muted-foreground">
+            <div
+                role="status"
+                className="flex items-center justify-center gap-2 rounded-lg border bg-card py-12 text-sm text-muted-foreground"
+            >
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 Loading staff leave requests…
             </div>
         );
@@ -76,30 +87,34 @@ export function StaffLeaveTable({ leaves, loading, onReview }: Props) {
 
     if (leaves.length === 0) {
         return (
-            <Card className="border-dashed p-12 text-center shadow-xs">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600/60" />
-                <h3 className="mt-3 font-semibold text-foreground">No leave requests found</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+            <div className="flex flex-col items-center rounded-lg border bg-card px-6 py-12 text-center">
+                <div className="flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                    <CheckCircle2 className="size-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-base font-semibold">No leave requests</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
                     Nothing matches the current filters.
                 </p>
-            </Card>
+            </div>
         );
     }
 
     return (
-        <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-xs">
-            <table className="w-full min-w-[820px] text-left text-xs">
-                <thead className="border-b bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="overflow-x-auto rounded-lg border bg-card">
+            <table className="w-full min-w-[820px] text-left">
+                <thead className="border-b bg-muted/50">
                     <tr>
                         {HEADERS.map((h) => (
-                            <th key={h} className="p-3.5">
+                            <th key={h} className={HEAD_CELL}>
                                 {h}
                             </th>
                         ))}
-                        <th className="p-3.5 text-right">Actions</th>
+                        <th className={`${HEAD_CELL} text-right`}>
+                            <span className="sr-only">Actions</span>
+                        </th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y">
                     {leaves.map((leave) => (
                         <StaffLeaveRow key={leave.id} leave={leave} onReview={onReview} />
                     ))}

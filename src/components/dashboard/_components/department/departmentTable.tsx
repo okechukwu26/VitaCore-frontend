@@ -35,10 +35,10 @@ function formatDate(iso: string) {
 }
 
 const locationTypeStyles: Record<string, string> = {
-  HQ: "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400",
-  BRANCH: "border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400",
+  HQ: "border-violet-500/30 bg-info-subtle text-info dark:text-info",
+  BRANCH: "border-info bg-info-subtle text-info dark:text-info",
   WAREHOUSE:
-    "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    "border-warning bg-warning-subtle text-warning dark:text-warning",
 };
 
 function locationTypeClass(type: string) {
@@ -55,7 +55,7 @@ function DepartmentTableImpl({
 }: DepartmentTableProps) {
   const [viewingImages, setViewingImages] = useState<Department | null>(null);
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -90,7 +90,7 @@ function DepartmentTableImpl({
                   {location ? (
                     <div className="flex flex-col">
                       <span className="text-foreground">{location.name}</span>
-                      <span className="text-[11px]">{location.code}</span>
+                      <span className="text-xs">{location.code}</span>
                     </div>
                   ) : (
                     "No location"
@@ -101,7 +101,7 @@ function DepartmentTableImpl({
                   {location ? (
                     <Badge
                       variant="outline"
-                      className={`text-[10px] font-medium capitalize ${locationTypeClass(
+                      className={`text-xs font-medium capitalize ${locationTypeClass(
                         location.type,
                       )}`}
                     >
@@ -130,7 +130,7 @@ function DepartmentTableImpl({
                 <TableCell>
                   <Badge
                     variant={department.isActive ? "default" : "secondary"}
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     {department.isActive ? "Active" : "Inactive"}
                   </Badge>

@@ -30,7 +30,7 @@ export function AdminDashboardView({ onInviteStaff }: AdminDashboardViewProps) {
 
   if (isError || !data) {
     return (
-      <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+      <Card className="border-border bg-card/70">
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <p className="text-sm font-medium text-foreground">
             Couldn't load dashboard data.

@@ -30,11 +30,11 @@ export function StaffCard({
   )?.label;
 
   return (
-    <div className="rounded-xl border border-border/60 bg-card p-4 shadow-xs">
+    <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
       {/* Identity + status */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary">
             {staffInitials(staff)}
           </div>
           <div className="min-w-0">
@@ -51,14 +51,14 @@ export function StaffCard({
           <Badge
             className={
               staff.isActive
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                ? "border-success bg-success-subtle text-success dark:text-success"
+                : "border-warning bg-warning-subtle text-warning dark:text-warning"
             }
           >
             {staff.isActive ? "Active" : "Inactive"}
           </Badge>
           {staff.membership.type === "OWNER" && (
-            <div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
               Owner
             </div>
           )}
@@ -77,7 +77,7 @@ export function StaffCard({
               <Badge
                 key={r}
                 variant="secondary"
-                className="px-1.5 py-0 text-[10px]"
+                className="px-1.5 py-0 text-xs"
               >
                 {r}
               </Badge>

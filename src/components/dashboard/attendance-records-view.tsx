@@ -155,7 +155,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
       {/* Overview Stat Cards for Staff View */}
       {!mine && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Card className="border-border/60 shadow-xs">
+          <Card className="border-border shadow-xs">
             <CardHeader className="p-4 pb-2">
               <CardDescription className="flex items-center justify-between text-xs font-medium">
                 <span>Total Filtered</span>
@@ -170,13 +170,13 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 shadow-xs">
+          <Card className="border-border shadow-xs">
             <CardHeader className="p-4 pb-2">
               <CardDescription className="flex items-center justify-between text-xs font-medium">
                 <span>On Duty Now</span>
-                <Clock3 className="h-4 w-4 text-emerald-600" />
+                <Clock3 className="h-4 w-4 text-success" />
               </CardDescription>
-              <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              <CardTitle className="text-2xl font-bold text-success dark:text-success">
                 {activeCount}
               </CardTitle>
             </CardHeader>
@@ -185,13 +185,13 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 shadow-xs">
+          <Card className="border-border shadow-xs">
             <CardHeader className="p-4 pb-2">
               <CardDescription className="flex items-center justify-between text-xs font-medium">
                 <span>On Break</span>
-                <Coffee className="h-4 w-4 text-amber-600" />
+                <Coffee className="h-4 w-4 text-warning" />
               </CardDescription>
-              <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              <CardTitle className="text-2xl font-bold text-warning dark:text-warning">
                 {breakCount}
               </CardTitle>
             </CardHeader>
@@ -200,13 +200,13 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
             </CardContent>
           </Card>
 
-          <Card className="border-border/60 shadow-xs">
+          <Card className="border-border shadow-xs">
             <CardHeader className="p-4 pb-2">
               <CardDescription className="flex items-center justify-between text-xs font-medium">
                 <span>Auto-Clocked Out</span>
-                <TimerReset className="h-4 w-4 text-rose-600" />
+                <TimerReset className="h-4 w-4 text-destructive" />
               </CardDescription>
-              <CardTitle className="text-2xl font-bold text-rose-600 dark:text-rose-400">
+              <CardTitle className="text-2xl font-bold text-destructive dark:text-destructive">
                 {autoClockedCount}
               </CardTitle>
             </CardHeader>
@@ -218,7 +218,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
       )}
 
       {/* Filters Bar */}
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardContent className="p-4 space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {/* Search */}
@@ -354,7 +354,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
       </Card>
 
       {/* Records List */}
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardHeader className="p-4 pb-3 flex flex-row items-center justify-between">
           <CardTitle className="text-base font-bold text-foreground">
             {mine ? "Personal Attendance Log" : "Facility Attendance Log"}
@@ -388,7 +388,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
               Loading attendance records…
             </div>
           ) : records.length === 0 ? (
-            <div className="py-16 text-center text-sm text-muted-foreground rounded-xl border border-dashed p-8">
+            <div className="py-16 text-center text-sm text-muted-foreground rounded-lg border border-dashed p-8">
               <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground/60" />
               <p className="mt-3 font-semibold text-foreground">
                 No attendance sessions found
@@ -409,7 +409,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
 
           {/* Pagination Footer */}
           {total > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
               <span>
                 Showing{" "}
                 <span className="font-semibold text-foreground">

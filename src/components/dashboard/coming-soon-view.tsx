@@ -28,7 +28,7 @@ const LABELS: Partial<Record<SidebarTabKey, string>> = {
 
 export function ComingSoonView({ tab }: { tab: SidebarTabKey }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border py-24 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border py-24 text-center">
       <Construction className="size-8 text-muted-foreground" />
       <p className="font-semibold text-foreground">
         {LABELS[tab] ?? "This module"} is coming soon

@@ -34,7 +34,7 @@ export function StaffTableRow({
       {/* Identity */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary">
             {staffInitials(staff)}
           </div>
           <div className="min-w-0">
@@ -60,7 +60,7 @@ export function StaffTableRow({
               <Badge
                 key={r}
                 variant="secondary"
-                className="px-1.5 py-0 text-[10px]"
+                className="px-1.5 py-0 text-xs"
               >
                 {r}
               </Badge>
@@ -108,14 +108,14 @@ export function StaffTableRow({
         <Badge
           className={
             staff.isActive
-              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              : "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              ? "border-success bg-success-subtle text-success dark:text-success"
+              : "border-warning bg-warning-subtle text-warning dark:text-warning"
           }
         >
           {staff.isActive ? "Active" : "Inactive"}
         </Badge>
         {staff.membership.type === "OWNER" && (
-          <div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <div className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
             Owner
           </div>
         )}

@@ -138,10 +138,10 @@ export function EditPatientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[96vw] !max-w-6xl max-h-[92vh] overflow-y-auto rounded-2xl">
+      <DialogContent className="w-[96vw] !max-w-6xl max-h-[92vh] overflow-y-auto rounded-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <Edit3 className="size-5 text-sky-500" />
+            <Edit3 className="size-5 text-info" />
             Update Patient Details
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -160,7 +160,7 @@ export function EditPatientDialog({
                 onChange={(e) =>
                   setForm({ ...form, firstName: e.target.value })
                 }
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -169,7 +169,7 @@ export function EditPatientDialog({
                 required
                 value={form.lastName}
                 onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
           </div>
@@ -182,7 +182,7 @@ export function EditPatientDialog({
                 onChange={(e) =>
                   setForm({ ...form, otherNames: e.target.value })
                 }
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -191,10 +191,10 @@ export function EditPatientDialog({
                 value={form.sex}
                 onValueChange={(sex) => setForm({ ...form, sex })}
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Sex" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="UNKNOWN">
                     Unknown / not disclosed
                   </SelectItem>
@@ -210,10 +210,10 @@ export function EditPatientDialog({
                 value={form.gender}
                 onValueChange={(val) => setForm({ ...form, gender: val })}
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Gender" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="FEMALE">Female</SelectItem>
                   <SelectItem value="MALE">Male</SelectItem>
                   <SelectItem value="OTHER">Other</SelectItem>
@@ -231,7 +231,7 @@ export function EditPatientDialog({
               <Input
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -240,7 +240,7 @@ export function EditPatientDialog({
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
           </div>
@@ -254,7 +254,7 @@ export function EditPatientDialog({
                 onChange={(e) =>
                   setForm({ ...form, dateOfBirth: e.target.value })
                 }
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -263,10 +263,10 @@ export function EditPatientDialog({
                 value={form.bloodGroup}
                 onValueChange={(val) => setForm({ ...form, bloodGroup: val })}
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Blood Group" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {BLOOD_GROUPS.map((bg) => (
                     <SelectItem key={bg} value={bg}>
                       {bg}
@@ -281,10 +281,10 @@ export function EditPatientDialog({
                 value={form.genotype}
                 onValueChange={(val) => setForm({ ...form, genotype: val })}
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Genotype" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {GENOTYPES.map((g) => (
                     <SelectItem key={g} value={g}>
                       {g}
@@ -304,10 +304,10 @@ export function EditPatientDialog({
                   setForm({ ...form, maritalStatus: val })
                 }
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Marital Status" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="SINGLE">Single</SelectItem>
                   <SelectItem value="MARRIED">Married</SelectItem>
                   <SelectItem value="DIVORCED">Divorced</SelectItem>
@@ -323,10 +323,10 @@ export function EditPatientDialog({
                   setForm({ ...form, primaryLocationId: val })
                 }
               >
-                <SelectTrigger className="h-9 rounded-xl text-xs">
+                <SelectTrigger className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Select location" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {locations?.map((loc) => (
                     <SelectItem key={loc.id} value={loc.id}>
                       {loc.name}
@@ -342,7 +342,7 @@ export function EditPatientDialog({
             <Input
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="h-9 rounded-xl text-xs"
+              className="h-9 rounded-lg text-xs"
             />
           </div>
 
@@ -365,7 +365,7 @@ export function EditPatientDialog({
                   onChange={(event) =>
                     setForm({ ...form, [field]: event.target.value })
                   }
-                  className="h-9 rounded-xl text-xs"
+                  className="h-9 rounded-lg text-xs"
                 />
               </div>
             ))}
@@ -373,7 +373,7 @@ export function EditPatientDialog({
               <Label htmlFor="patientImage" className="text-xs font-semibold">
                 Patient Photo
               </Label>
-              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
+              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
                 {isUploadingImage ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
                 ) : (
@@ -395,19 +395,19 @@ export function EditPatientDialog({
                 <img
                   src={form.patientImage}
                   alt="Patient photo preview"
-                  className="mt-2 size-16 rounded-xl border border-border object-cover"
+                  className="mt-2 size-16 rounded-lg border border-border object-cover"
                 />
               )}
             </div>
           </div>
 
-          <DialogFooter className="pt-4 border-t border-border/60">
+          <DialogFooter className="pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -415,7 +415,7 @@ export function EditPatientDialog({
               type="submit"
               size="sm"
               disabled={updateMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {updateMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>

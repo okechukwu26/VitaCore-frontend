@@ -249,11 +249,11 @@ export function BookAppointmentDialog({
         onOpenChange(val);
       }}
     >
-      <DialogContent className="max-w-lg rounded-2xl p-6">
+      <DialogContent className="max-w-lg rounded-lg p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
                 <CalendarCheck className="size-5" />
               </div>
               <div>
@@ -279,7 +279,7 @@ export function BookAppointmentDialog({
                 onValueChange={handleLocationChange}
                 disabled={loadingLocations || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                   <SelectValue
                     placeholder={
                       loadingLocations
@@ -288,7 +288,7 @@ export function BookAppointmentDialog({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent className="max-h-60 rounded-xl">
+                <SelectContent className="max-h-60 rounded-lg">
                   {locations.length === 0 ? (
                     <div className="p-3 text-center text-xs text-muted-foreground">
                       No locations found
@@ -301,7 +301,7 @@ export function BookAppointmentDialog({
                             {loc.name}
                           </span>
                           {loc.city?.name && (
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {loc.city.name}{loc.state?.name ? `, ${loc.state.name}` : ""}
                             </span>
                           )}
@@ -321,7 +321,7 @@ export function BookAppointmentDialog({
                   Department
                 </Label>
                 {fetchingDepartments && (
-                  <span className="flex items-center gap-1 text-[10px] text-primary animate-pulse font-medium">
+                  <span className="flex items-center gap-1 text-xs text-primary animate-pulse font-medium">
                     <Loader2 className="size-3 animate-spin" />
                     Fetching departments...
                   </span>
@@ -337,7 +337,7 @@ export function BookAppointmentDialog({
                   bookMutation.isPending
                 }
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                   <SelectValue
                     placeholder={
                       !locationId
@@ -348,7 +348,7 @@ export function BookAppointmentDialog({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent className="max-h-60 rounded-xl">
+                <SelectContent className="max-h-60 rounded-lg">
                   {departments.length === 0 ? (
                     <div className="p-3 text-center text-xs text-muted-foreground">
                       No departments configured for this facility
@@ -380,7 +380,7 @@ export function BookAppointmentDialog({
                 onValueChange={setClinicianId}
                 disabled={!locationId || loadingStaffProfiles || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                   <SelectValue
                     placeholder={
                       !locationId
@@ -393,7 +393,7 @@ export function BookAppointmentDialog({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent className="max-h-60 rounded-xl">
+                <SelectContent className="max-h-60 rounded-lg">
                   {availableClinicians.length === 0 ? (
                     <div className="p-3 text-center text-xs text-muted-foreground">
                       No registered clinicians (Doctor, Specialist, or Nurse Practitioner) found for this facility/department.
@@ -412,7 +412,7 @@ export function BookAppointmentDialog({
                             <span className="font-semibold text-foreground text-xs">
                               {displayName}
                             </span>
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {displayRole}
                               {deptName ? ` • ${deptName}` : ""}
                             </span>
@@ -436,7 +436,7 @@ export function BookAppointmentDialog({
                 onValueChange={setPatientId}
                 disabled={loadingPatients || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                   <SelectValue
                     placeholder={
                       loadingPatients
@@ -445,7 +445,7 @@ export function BookAppointmentDialog({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent className="max-h-60 rounded-xl">
+                <SelectContent className="max-h-60 rounded-lg">
                   {patients.length === 0 ? (
                     <div className="p-3 text-center text-xs text-muted-foreground">
                       No patients enrolled yet
@@ -457,7 +457,7 @@ export function BookAppointmentDialog({
                           <span className="font-semibold text-foreground text-xs">
                             {p.firstName} {p.lastName}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono">
+                          <span className="text-xs text-muted-foreground font-mono">
                             MRN: {p.medicalRecordNo || "N/A"} {p.phone ? `• ${p.phone}` : ""}
                           </span>
                         </div>
@@ -477,7 +477,7 @@ export function BookAppointmentDialog({
                 </Label>
                 <Input
                   type="datetime-local"
-                  className="h-10 rounded-xl bg-background/70 text-xs"
+                  className="h-10 rounded-lg bg-background/70 text-xs"
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
                   disabled={bookMutation.isPending}
@@ -495,10 +495,10 @@ export function BookAppointmentDialog({
                   onValueChange={(val) => setDurationMinutes(Number(val))}
                   disabled={bookMutation.isPending}
                 >
-                  <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/70 text-xs">
+                  <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="15">15 minutes</SelectItem>
                     <SelectItem value="30">30 minutes (Standard)</SelectItem>
                     <SelectItem value="45">45 minutes</SelectItem>
@@ -518,7 +518,7 @@ export function BookAppointmentDialog({
               </Label>
               <Input
                 placeholder="e.g. Hypertension follow-up, Routine prenatal check, Fever & chills"
-                className="h-10 rounded-xl bg-background/70 text-xs"
+                className="h-10 rounded-lg bg-background/70 text-xs"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 disabled={bookMutation.isPending}
@@ -533,7 +533,7 @@ export function BookAppointmentDialog({
               </Label>
               <Textarea
                 placeholder="Special notes, allergies, symptoms, or caregiver instructions..."
-                className="rounded-xl bg-background/70 text-xs min-h-[70px]"
+                className="rounded-lg bg-background/70 text-xs min-h-[70px]"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 disabled={bookMutation.isPending}
@@ -547,7 +547,7 @@ export function BookAppointmentDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={bookMutation.isPending}
             >
               Cancel
@@ -555,7 +555,7 @@ export function BookAppointmentDialog({
             <Button
               type="submit"
               disabled={bookMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {bookMutation.isPending ? (
                 <>

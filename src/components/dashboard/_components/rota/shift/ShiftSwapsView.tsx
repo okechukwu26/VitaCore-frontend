@@ -155,7 +155,7 @@ export function ShiftSwapsView() {
         return (
           <Badge
             variant="outline"
-            className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs font-semibold"
+            className="bg-warning-subtle text-warning dark:text-warning border-warning text-xs font-semibold"
           >
             Waiting for Colleague
           </Badge>
@@ -165,7 +165,7 @@ export function ShiftSwapsView() {
         return (
           <Badge
             variant="outline"
-            className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30 text-xs font-semibold"
+            className="bg-info-subtle text-info dark:text-info border-info text-xs font-semibold"
           >
             Pending Supervisor Approval
           </Badge>
@@ -174,7 +174,7 @@ export function ShiftSwapsView() {
         return (
           <Badge
             variant="outline"
-            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs font-semibold"
+            className="bg-success-subtle text-success dark:text-success border-success text-xs font-semibold"
           >
             Approved & Swapped
           </Badge>
@@ -183,7 +183,7 @@ export function ShiftSwapsView() {
         return (
           <Badge
             variant="outline"
-            className="bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/30 text-xs font-semibold"
+            className="bg-destructive-subtle text-destructive dark:text-destructive border-destructive text-xs font-semibold"
           >
             Rejected
           </Badge>
@@ -238,7 +238,7 @@ export function ShiftSwapsView() {
         className="space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl">
+          <TabsList className="bg-muted/60 p-1 rounded-lg">
             <TabsTrigger
               value="INCOMING"
               className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
@@ -246,7 +246,7 @@ export function ShiftSwapsView() {
               <Inbox className="h-3.5 w-3.5" />
               <span>Incoming For Me</span>
               {incomingSwaps.length > 0 && (
-                <span className="ml-1 rounded-full bg-amber-500 text-white px-1.5 py-0.2 text-[10px] font-bold">
+                <span className="ml-1 rounded-full bg-warning-subtle text-white px-1.5 py-0.2 text-xs font-bold">
                   {incomingSwaps.length}
                 </span>
               )}
@@ -259,7 +259,7 @@ export function ShiftSwapsView() {
               <Send className="h-3.5 w-3.5" />
               <span>My Sent Requests</span>
               {sentSwaps.length > 0 && (
-                <span className="ml-1 rounded-full bg-muted text-foreground px-1.5 py-0.2 text-[10px] font-bold">
+                <span className="ml-1 rounded-full bg-muted text-foreground px-1.5 py-0.2 text-xs font-bold">
                   {sentSwaps.length}
                 </span>
               )}
@@ -273,7 +273,7 @@ export function ShiftSwapsView() {
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Supervisor Approval Queue</span>
                 {approvalSwaps.length > 0 && (
-                  <span className="ml-1 rounded-full bg-blue-600 text-white px-1.5 py-0.2 text-[10px] font-bold">
+                  <span className="ml-1 rounded-full bg-info-subtle text-white px-1.5 py-0.2 text-xs font-bold">
                     {approvalSwaps.length}
                   </span>
                 )}
@@ -338,7 +338,7 @@ export function ShiftSwapsView() {
               return (
                 <Card
                   key={swap.id}
-                  className="overflow-hidden border-border/70 hover:border-primary/40 transition-all shadow-xs"
+                  className="overflow-hidden border-border hover:border-primary transition-all shadow-xs"
                 >
                   <CardContent className="p-4 sm:p-5">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -421,7 +421,7 @@ export function ShiftSwapsView() {
 
                         {/* Rejection Feedback */}
                         {swap.rejectionReason && (
-                          <p className="text-xs text-red-600 dark:text-red-400 bg-red-500/10 p-2 rounded-lg font-medium">
+                          <p className="text-xs text-destructive dark:text-destructive bg-destructive-subtle p-2 rounded-lg font-medium">
                             Rejection note: {swap.rejectionReason}
                           </p>
                         )}
@@ -436,7 +436,7 @@ export function ShiftSwapsView() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleDeclinePeer(swap.id)}
-                              className="text-red-600 border-red-500/30 hover:bg-red-500/10"
+                              className="text-destructive border-destructive hover:bg-destructive-subtle"
                             >
                               <XCircle className="h-4 w-4 mr-1.5" />
                               Decline
@@ -448,7 +448,7 @@ export function ShiftSwapsView() {
                               onClick={async () => {
                                 await acceptMutation.mutateAsync(swap.id);
                               }}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs"
+                              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
                             >
                               <CheckCircle2 className="h-4 w-4 mr-1.5" />
                               {acceptMutation.isPending
@@ -467,7 +467,7 @@ export function ShiftSwapsView() {
                             onClick={async () => {
                               await cancelMutation.mutateAsync(swap.id);
                             }}
-                            className="text-muted-foreground hover:text-red-600"
+                            className="text-muted-foreground hover:text-destructive"
                           >
                             <XCircle className="h-4 w-4 mr-1.5" />
                             Cancel Request
@@ -484,7 +484,7 @@ export function ShiftSwapsView() {
                                 setRejectModalSwap(swap);
                                 setRejectionReason("");
                               }}
-                              className="text-red-600 border-red-500/30 hover:bg-red-500/10"
+                              className="text-destructive border-destructive hover:bg-destructive-subtle"
                             >
                               <XCircle className="h-4 w-4 mr-1.5" />
                               Reject
@@ -499,7 +499,7 @@ export function ShiftSwapsView() {
                                   decision: "APPROVE",
                                 });
                               }}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs"
+                              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
                             >
                               <ShieldCheck className="h-4 w-4 mr-1.5" />
                               {decideMutation.isPending
@@ -526,7 +526,7 @@ export function ShiftSwapsView() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-red-600" />
+              <ShieldAlert className="h-5 w-5 text-destructive" />
               <span>Reject Shift Swap Request</span>
             </DialogTitle>
             <DialogDescription className="text-xs">

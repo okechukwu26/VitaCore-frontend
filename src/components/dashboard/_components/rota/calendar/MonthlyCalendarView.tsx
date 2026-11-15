@@ -20,7 +20,7 @@ export function MonthlyCalendarView({
   onSelectDay,
 }: MonthlyCalendarViewProps) {
   return (
-    <Card className="border shadow-xs rounded-2xl overflow-hidden">
+    <Card className="border shadow-xs rounded-lg overflow-hidden">
       <CardHeader className="p-4 border-b bg-muted/20">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <CalendarIcon className="w-4 h-4 text-primary" />
@@ -63,7 +63,7 @@ export function MonthlyCalendarView({
               <div
                 key={dateStr}
                 onClick={() => onSelectDay(dayDate)}
-                className={`min-h-[100px] p-2 rounded-xl border transition-all cursor-pointer hover:border-primary/50 flex flex-col justify-between ${isCurrentMonth
+                className={`min-h-[100px] p-2 rounded-lg border transition-all cursor-pointer hover:border-primary flex flex-col justify-between ${isCurrentMonth
                   ? "bg-card text-foreground"
                   : "bg-muted/10 text-muted-foreground opacity-50"
                   }`}
@@ -73,7 +73,7 @@ export function MonthlyCalendarView({
                   {dayShifts.length > 0 && (
                     <Badge
                       variant="secondary"
-                      className="text-[10px] px-1.5 py-0 h-4 font-bold"
+                      className="text-xs px-1.5 py-0 h-4 font-bold"
                     >
                       {dayShifts.length}
                     </Badge>
@@ -84,14 +84,14 @@ export function MonthlyCalendarView({
                   {dayShifts.slice(0, 2).map((s) => (
                     <div
                       key={s.id}
-                      className="text-[10px] p-1 rounded font-medium truncate text-white"
+                      className="text-xs p-1 rounded font-medium truncate text-white"
                       style={{ backgroundColor: s.shiftColor || "#3B82F6" }}
                     >
                       {s.staffName?.split(" ")[0]}: {s.startTime}
                     </div>
                   ))}
                   {dayShifts.length > 2 && (
-                    <div className="text-[10px] text-muted-foreground font-semibold">
+                    <div className="text-xs text-muted-foreground font-semibold">
                       +{dayShifts.length - 2} more
                     </div>
                   )}

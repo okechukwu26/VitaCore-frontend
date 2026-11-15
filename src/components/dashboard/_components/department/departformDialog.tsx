@@ -224,7 +224,7 @@ export function DepartmentFormDialog({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label>Department Images</Label>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {totalImageCount}/{MAX_IMAGES}
               </span>
             </div>
@@ -356,7 +356,7 @@ export function DepartmentFormDialog({
             />
           </div>
           {error && (
-            <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>
+            <p className="text-xs text-destructive dark:text-destructive">{error}</p>
           )}
         </div>
 

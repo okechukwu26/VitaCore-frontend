@@ -11,13 +11,13 @@ export function BloodGroupGenotypeBadges({
     <div className="flex items-center gap-1.5">
       <Badge
         variant="outline"
-        className="border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px]"
+        className="border-destructive bg-destructive-subtle text-destructive dark:text-destructive text-xs"
       >
         {bloodGroup || "O+"}
       </Badge>
       <Badge
         variant="outline"
-        className="border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300 text-[10px]"
+        className="border-primary bg-accent text-primary dark:text-primary text-xs"
       >
         {genotype || "AA"}
       </Badge>
@@ -29,7 +29,7 @@ export function PatientStatusBadge({ status }: { status?: string }) {
   return (
     <Badge
       variant="outline"
-      className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px]"
+      className="border-success bg-success-subtle text-success dark:text-success text-xs"
     >
       {status || "ACTIVE"}
     </Badge>

@@ -47,7 +47,7 @@ function AgendaRow({
                 badge: entry.item.status,
                 dates: `${fmtDay(entry.item.startDate)} → ${fmtDay(entry.item.endDate)}`,
                 right: `${entry.item.daysCount} working days`,
-                rightClass: "text-amber-700 dark:text-amber-400",
+                rightClass: "text-warning dark:text-warning",
             };
 
     const { item } = entry;
@@ -62,11 +62,11 @@ function AgendaRow({
                         : { type: "LEAVE", item: entry.item },
                 )
             }
-            className="flex w-full flex-col justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 text-left transition-all hover:bg-muted/20 sm:flex-row sm:items-center"
+            className="flex w-full flex-col justify-between gap-3 rounded-lg border border-border bg-card p-3.5 text-left transition-all hover:bg-muted/20 sm:flex-row sm:items-center"
         >
             <div className="flex items-start gap-3">
                 <div
-                    className="shrink-0 rounded-xl p-2.5 text-white"
+                    className="shrink-0 rounded-lg p-2.5 text-white"
                     style={{ backgroundColor: view.color }}
                 >
                     <view.Icon className="h-4 w-4" />
@@ -77,7 +77,7 @@ function AgendaRow({
                             {staffPrefix(mine, item.staffName, " — ")}
                             {item.title}
                         </h4>
-                        <Badge variant="outline" className="text-[10px] font-semibold">
+                        <Badge variant="outline" className="text-xs font-semibold">
                             {view.badge}
                         </Badge>
                     </div>
@@ -114,7 +114,7 @@ export function AgendaView({ shifts, leaves, year, month, mine, onSelect }: Prop
     );
 
     return (
-        <Card className="border-border/70 shadow-xs">
+        <Card className="border-border shadow-xs">
             <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-base font-bold">
                     Timeline Agenda ({MONTH_NAMES[month]} {year})

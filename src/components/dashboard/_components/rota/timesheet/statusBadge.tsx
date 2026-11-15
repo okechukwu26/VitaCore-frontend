@@ -21,19 +21,19 @@ export const STATUS_CONFIG: Record<
     SUBMITTED: {
         label: "Awaiting Review",
         className:
-            "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
+            "bg-warning-subtle text-warning dark:text-warning border-warning",
         icon: Clock3,
     },
     APPROVED: {
         label: "Approved",
         className:
-            "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+            "bg-success-subtle text-success dark:text-success border-success",
         icon: CheckCircle2,
     },
     REJECTED: {
         label: "Rejected",
         className:
-            "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
+            "bg-destructive-subtle text-destructive dark:text-destructive border-destructive",
         icon: XCircle,
     },
 };

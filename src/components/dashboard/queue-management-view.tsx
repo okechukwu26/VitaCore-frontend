@@ -208,7 +208,7 @@ export function QueueManagementView() {
           </Button>
           <Button
             onClick={handleOpenWalkIn}
-            className="gap-2 bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20 text-xs h-9"
+            className="gap-2 bg-primary text-white text-xs h-9"
           >
             <Ticket className="size-4" />
             Generate Walk-in Ticket
@@ -217,20 +217,20 @@ export function QueueManagementView() {
       </div>
 
       {/* Filter Toolbar */}
-      <Card className="glass-card border-border/60 bg-card/60 p-3">
+      <Card className="border-border bg-card p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {/* Location Filter */}
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <Building2 className="size-3.5 text-sky-500" />
+                <Building2 className="size-3.5 text-info" />
                 Facility:
               </span>
               <Select
                 value={selectedLocationId}
                 onValueChange={setSelectedLocationId}
               >
-                <SelectTrigger className="w-[180px] h-8 text-xs bg-background/60">
+                <SelectTrigger className="w-[180px] h-8 text-xs bg-background">
                   <SelectValue placeholder="All Facilities" />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,11 +247,11 @@ export function QueueManagementView() {
             {/* Department Filter */}
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <Filter className="size-3.5 text-teal-500" />
+                <Filter className="size-3.5 text-primary" />
                 Department:
               </span>
               <Select value={selectedDeptId} onValueChange={setSelectedDeptId}>
-                <SelectTrigger className="w-[180px] h-8 text-xs bg-background/60">
+                <SelectTrigger className="w-[180px] h-8 text-xs bg-background">
                   <SelectValue placeholder="All Departments" />
                 </SelectTrigger>
                 <SelectContent>
@@ -270,7 +270,7 @@ export function QueueManagementView() {
             <span>Active in queue:</span>
             <Badge
               variant="outline"
-              className="font-mono bg-primary/10 text-primary border-primary/30"
+              className="font-mono bg-accent text-primary border-primary"
             >
               {queue.length} Patients
             </Badge>
@@ -308,49 +308,49 @@ export function QueueManagementView() {
 
       {/* KPI Overview */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="glass-card border-border/60 bg-sky-500/5 border-l-4 border-l-sky-500">
+        <Card className="border-border bg-info-subtle border-l-4 border-l-sky-500">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+              <p className="text-xs font-semibold uppercase tracking-wider text-info dark:text-info">
                 1. Waiting / Reception
               </p>
-              <p className="text-3xl font-extrabold text-foreground mt-1">
+              <p className="text-3xl font-semibold text-foreground mt-1">
                 {waitingPatients.length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info">
               <Clock className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card border-border/60 bg-amber-500/5 border-l-4 border-l-amber-500">
+        <Card className="border-border bg-warning-subtle border-l-4 border-l-amber-500">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <p className="text-xs font-semibold uppercase tracking-wider text-warning dark:text-warning">
                 2. Nurse Triage & Vitals
               </p>
-              <p className="text-3xl font-extrabold text-foreground mt-1">
+              <p className="text-3xl font-semibold text-foreground mt-1">
                 {triagePatients.length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-warning-subtle text-warning">
               <Activity className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card border-border/60 bg-emerald-500/5 border-l-4 border-l-emerald-500">
+        <Card className="border-border bg-success-subtle border-l-4 border-l-emerald-500">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <p className="text-xs font-semibold uppercase tracking-wider text-success dark:text-success">
                 3. With Doctor (Consulting)
               </p>
-              <p className="text-3xl font-extrabold text-foreground mt-1">
+              <p className="text-3xl font-semibold text-foreground mt-1">
                 {withDoctorPatients.length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-success-subtle text-success">
               <Stethoscope className="size-5" />
             </div>
           </CardContent>
@@ -360,16 +360,16 @@ export function QueueManagementView() {
       {/* 3-Column Live Queue Board */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Column 1: Waiting */}
-        <Card className="glass-card border-border/60 bg-card/60">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3 border-b border-border/40">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Clock className="size-4 text-sky-600" />
+                <Clock className="size-4 text-info" />
                 Waiting Area
               </CardTitle>
               <Badge
                 variant="outline"
-                className="bg-sky-500/10 text-sky-600 font-mono"
+                className="bg-info-subtle text-info font-mono"
               >
                 {waitingPatients.length}
               </Badge>
@@ -395,11 +395,11 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-xl border border-border/60 bg-card/80 p-3 shadow-xs space-y-2 hover:border-primary/50 transition-colors"
+                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-primary transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="text-[10px] font-mono font-bold text-primary">
+                        <span className="text-xs font-mono font-bold text-primary">
                           {apt.queueNumber
                             ? `Ticket #${apt.queueNumber}`
                             : `Slot #${idx + 1}`}
@@ -407,13 +407,13 @@ export function QueueManagementView() {
                         <p className="font-semibold text-xs text-foreground">
                           {patientName}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           MRN: {apt.patient?.medicalRecordNo || "N/A"}
                         </p>
                       </div>
                       <Badge
                         variant="outline"
-                        className="text-[9px] border-sky-500/30 text-sky-600 bg-sky-500/10"
+                        className="text-xs border-info text-info bg-info-subtle"
                       >
                         {apt.department?.name ||
                           apt.location?.name ||
@@ -421,7 +421,7 @@ export function QueueManagementView() {
                       </Badge>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {apt.reason || "Outpatient Consult"}
                     </p>
 
@@ -429,7 +429,7 @@ export function QueueManagementView() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 px-2 text-[10px] gap-1 text-sky-600 hover:text-sky-700 hover:bg-sky-500/10"
+                        className="h-6 px-2 text-xs gap-1 text-info hover:text-info hover:bg-info-subtle"
                         onClick={() => callPatientAudio(apt)}
                       >
                         <Volume2 className="size-3" />
@@ -437,7 +437,7 @@ export function QueueManagementView() {
                       </Button>
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-[10px] ml-auto gap-1 bg-amber-600 hover:bg-amber-700 text-white"
+                        className="h-6 px-2 text-xs ml-auto gap-1 bg-warning-subtle hover:bg-warning-subtle text-white"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "CHECKED_IN")}
                       >
@@ -453,16 +453,16 @@ export function QueueManagementView() {
         </Card>
 
         {/* Column 2: In Triage */}
-        <Card className="glass-card border-border/60 bg-card/60">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3 border-b border-border/40">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Activity className="size-4 text-amber-600" />
+                <Activity className="size-4 text-warning" />
                 Nurse Triage & Vitals
               </CardTitle>
               <Badge
                 variant="outline"
-                className="bg-amber-500/10 text-amber-600 font-mono"
+                className="bg-warning-subtle text-warning font-mono"
               >
                 {triagePatients.length}
               </Badge>
@@ -471,7 +471,7 @@ export function QueueManagementView() {
           <CardContent className="p-3 space-y-3 min-h-[300px]">
             {isLoading ? (
               <div className="py-12 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
-                <Loader2 className="size-5 animate-spin text-amber-500" />
+                <Loader2 className="size-5 animate-spin text-warning" />
                 <span>Loading triage queue...</span>
               </div>
             ) : triagePatients.length === 0 ? (
@@ -487,31 +487,31 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-xl border border-border/60 bg-card/80 p-3 shadow-xs space-y-2 hover:border-amber-500/50 transition-colors"
+                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-warning transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         {apt.queueNumber && (
-                          <span className="text-[10px] font-mono font-bold text-amber-600 block">
+                          <span className="text-xs font-mono font-bold text-warning block">
                             Ticket #{apt.queueNumber}
                           </span>
                         )}
                         <p className="font-semibold text-xs text-foreground">
                           {patientName}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           MRN: {apt.patient?.medicalRecordNo || "N/A"}
                         </p>
                       </div>
                       <Badge
                         variant="outline"
-                        className="text-[9px] bg-amber-500/10 text-amber-600 border-amber-500/30"
+                        className="text-xs bg-warning-subtle text-warning border-warning"
                       >
                         In Triage
                       </Badge>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {apt.reason || "Vitals Assessment"}
                     </p>
 
@@ -519,7 +519,7 @@ export function QueueManagementView() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 px-2 text-[10px] gap-1 text-amber-600 hover:text-amber-700 hover:bg-amber-500/10"
+                        className="h-6 px-2 text-xs gap-1 text-warning hover:text-warning hover:bg-warning-subtle"
                         onClick={() => callPatientAudio(apt)}
                       >
                         <Volume2 className="size-3" />
@@ -527,7 +527,7 @@ export function QueueManagementView() {
                       </Button>
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-[10px] ml-auto gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="h-6 px-2 text-xs ml-auto gap-1 bg-success-subtle hover:bg-success-subtle text-white"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "IN_PROGRESS")}
                       >
@@ -543,16 +543,16 @@ export function QueueManagementView() {
         </Card>
 
         {/* Column 3: With Doctor */}
-        <Card className="glass-card border-border/60 bg-card/60">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3 border-b border-border/40">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Stethoscope className="size-4 text-emerald-600" />
+                <Stethoscope className="size-4 text-success" />
                 With Doctor
               </CardTitle>
               <Badge
                 variant="outline"
-                className="bg-emerald-500/10 text-emerald-600 font-mono"
+                className="bg-success-subtle text-success font-mono"
               >
                 {withDoctorPatients.length}
               </Badge>
@@ -561,7 +561,7 @@ export function QueueManagementView() {
           <CardContent className="p-3 space-y-3 min-h-[300px]">
             {isLoading ? (
               <div className="py-12 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
-                <Loader2 className="size-5 animate-spin text-emerald-500" />
+                <Loader2 className="size-5 animate-spin text-success" />
                 <span>Loading consulting rooms...</span>
               </div>
             ) : withDoctorPatients.length === 0 ? (
@@ -577,38 +577,38 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-xl border border-border/60 bg-card/80 p-3 shadow-xs space-y-2 hover:border-emerald-500/50 transition-colors"
+                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-success transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         {apt.queueNumber && (
-                          <span className="text-[10px] font-mono font-bold text-emerald-600 block">
+                          <span className="text-xs font-mono font-bold text-success block">
                             Ticket #{apt.queueNumber}
                           </span>
                         )}
                         <p className="font-semibold text-xs text-foreground">
                           {patientName}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           MRN: {apt.patient?.medicalRecordNo || "N/A"}
                         </p>
                       </div>
                       <Badge
                         variant="outline"
-                        className="text-[9px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                        className="text-xs bg-success-subtle text-success border-success"
                       >
                         Consulting
                       </Badge>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {apt.reason || "Clinical Consultation"}
                     </p>
 
                     <div className="flex items-center gap-1.5 pt-1">
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-[10px] w-full gap-1 bg-primary hover:bg-primary/90 text-white"
+                        className="h-6 px-2 text-xs w-full gap-1 bg-primary hover:bg-primary/90 text-white"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "COMPLETED")}
                       >

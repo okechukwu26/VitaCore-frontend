@@ -150,28 +150,28 @@ export function AutoGenerateRotaModal({
                   {
                     key: "slotsMorning",
                     label: "Morning",
-                    color: "text-blue-600",
+                    color: "text-info",
                   },
                   {
                     key: "slotsAfternoon",
                     label: "Afternoon",
-                    color: "text-amber-600",
+                    color: "text-warning",
                   },
                   {
                     key: "slotsNight",
                     label: "Night",
-                    color: "text-purple-600",
+                    color: "text-info",
                   },
                   {
                     key: "slotsOnCall",
                     label: "On-Call",
-                    color: "text-emerald-600",
+                    color: "text-success",
                   },
                 ] as const
               ).map((slot) => (
                 <div
                   key={slot.key}
-                  className="p-3 bg-muted/40 rounded-xl border space-y-1 text-center"
+                  className="p-3 bg-muted/40 rounded-lg border space-y-1 text-center"
                 >
                   <div className={`text-xs font-bold ${slot.color}`}>
                     {slot.label}
@@ -218,7 +218,7 @@ export function AutoGenerateRotaModal({
             </Select>
           </div>
 
-          <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl border">
+          <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border">
             <input
               type="checkbox"
               id="notifyStaffCheckbox"

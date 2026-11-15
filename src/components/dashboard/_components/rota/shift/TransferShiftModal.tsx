@@ -87,7 +87,7 @@ export function TransferShiftModal({
 
         <div className="space-y-4 py-2">
           {/* Shift summary banner */}
-          <div className="rounded-xl border border-border/80 bg-muted/40 p-3.5 space-y-2 text-xs">
+          <div className="rounded-lg border border-border bg-muted/40 p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between font-semibold text-foreground">
               <span>{shift.shiftTemplateName || shift.shiftType}</span>
               <span className="text-muted-foreground">Currently: {shift.staffName || "Assigned Staff"}</span>
@@ -146,7 +146,7 @@ export function TransferShiftModal({
                           <span className="font-semibold text-foreground">
                             {displayName}
                           </span>
-                          <span className="text-muted-foreground text-[11px]">
+                          <span className="text-muted-foreground text-xs">
                             • {member.role || "Clinical Staff"}
                             {member.departmentName ? ` (${member.departmentName})` : ""}
                           </span>
@@ -174,7 +174,7 @@ export function TransferShiftModal({
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg bg-amber-500/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 border border-amber-500/20">
+          <div className="flex items-start gap-2 rounded-lg bg-warning-subtle p-2.5 text-xs text-warning dark:text-warning border border-warning">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <p>
               Once transferred, the shift will immediately appear on the recipient's roster as their active duty entry without requiring acceptance.

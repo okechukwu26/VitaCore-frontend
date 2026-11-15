@@ -26,17 +26,22 @@ export interface InsuranceClaim {
 }
 
 export const InsuranceApi = {
-  async getProviders(): Promise<HmoProvider[]> {
+  async getProviders(params?: { search?: string }): Promise<HmoProvider[]> {
     try {
-      return await unwrapApiResponse<HmoProvider[]>(apiClient.get("/insurance/providers"));
+      const queryParams: Record<string, any> = {};
+      if (params?.search) queryParams.search = params.search.trim();
+      return await unwrapApiResponse<HmoProvider[]>(apiClient.get("/insurance/providers", { params: queryParams }));
     } catch {
       return [];
     }
   },
 
-  async getClaims(): Promise<InsuranceClaim[]> {
+  async getClaims(params?: { search?: string; status?: string }): Promise<InsuranceClaim[]> {
     try {
-      return await unwrapApiResponse<InsuranceClaim[]>(apiClient.get("/insurance/claims"));
+      const queryParams: Record<string, any> = {};
+      if (params?.search) queryParams.search = params.search.trim();
+      if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+      return await unwrapApiResponse<InsuranceClaim[]>(apiClient.get("/insurance/claims", { params: queryParams }));
     } catch {
       return [];
     }

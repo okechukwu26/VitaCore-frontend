@@ -41,10 +41,10 @@ interface PortalAccountDetailsDialogProps {
 }
 
 const STATUS_BADGE_CLASSES: Record<PatientAccountStatus, string> = {
-  ACTIVE: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
-  PENDING: "bg-amber-500/10 text-amber-600 border-amber-500/30",
-  LOCKED: "bg-orange-500/10 text-orange-600 border-orange-500/30",
-  SUSPENDED: "bg-rose-500/10 text-rose-600 border-rose-500/30",
+  ACTIVE: "bg-success-subtle text-success border-success",
+  PENDING: "bg-warning-subtle text-warning border-warning",
+  LOCKED: "bg-warning-subtle text-warning border-orange-500/30",
+  SUSPENDED: "bg-destructive-subtle text-destructive border-destructive",
   DISABLED: "bg-slate-500/10 text-slate-600 border-slate-500/30",
 };
 
@@ -87,12 +87,12 @@ export function PortalAccountDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-border/70 shadow-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 rounded-lg border-border shadow-lg">
         {/* Banner Header */}
-        <div className="bg-gradient-to-r from-primary via-sky-600 to-teal-600 p-6 text-white">
+        <div className="bg-primary p-6 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-xl font-bold text-white shadow-inner border border-white/30">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-white/20 text-xl font-bold text-white shadow-inner border border-white/30">
                 <Radio className="size-7" />
               </div>
               <div>
@@ -102,14 +102,12 @@ export function PortalAccountDetailsDialog({
                   </h2>
                   <Badge
                     variant="outline"
-                    className="bg-white/20 text-white border-white/40 font-mono text-[11px]"
+                    className="bg-white/20 text-white border-white/40 font-mono text-xs"
                   >
                     {patient.medicalRecordNo}
                   </Badge>
                 </div>
-                <p className="text-xs text-white/80 mt-1">
-                  Portal Account ID: <span className="font-mono">{account.id}</span>
-                </p>
+
               </div>
             </div>
 
@@ -126,35 +124,35 @@ export function PortalAccountDetailsDialog({
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Account Credentials & Status */}
-            <div className="p-4 rounded-xl border border-border/70 bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <KeyRound className="size-4 text-sky-500" />
+                <KeyRound className="size-4 text-info" />
                 Portal Access Status
               </h3>
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Authorized Email</span>
+                  <span className="text-muted-foreground block text-xs">Authorized Email</span>
                   <span className="font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
-                    <Mail className="size-3.5 text-sky-500" />
+                    <Mail className="size-3.5 text-info" />
                     {patient.email}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Email Verification</span>
+                  <span className="text-muted-foreground block text-xs">Email Verification</span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     {account.emailVerified ? (
-                      <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px]">
+                      <Badge variant="outline" className="bg-success-subtle text-success border-success text-xs">
                         <CheckCircle2 className="size-3 mr-1" /> Verified
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-[10px]">
+                      <Badge variant="outline" className="bg-warning-subtle text-warning border-warning text-xs">
                         Pending Verification
                       </Badge>
                     )}
                   </div>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Created / Enrolled On</span>
+                  <span className="text-muted-foreground block text-xs">Created / Enrolled On</span>
                   <span className="font-medium text-foreground flex items-center gap-1.5 mt-0.5">
                     <Clock className="size-3.5 text-muted-foreground" />
                     {account.createdAt
@@ -166,27 +164,27 @@ export function PortalAccountDetailsDialog({
             </div>
 
             {/* Linked Patient Profile */}
-            <div className="p-4 rounded-xl border border-border/70 bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <User className="size-4 text-teal-500" />
+                <User className="size-4 text-primary" />
                 Linked Patient Profile
               </h3>
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Phone Number</span>
+                  <span className="text-muted-foreground block text-xs">Phone Number</span>
                   <span className="font-medium text-foreground flex items-center gap-1.5 mt-0.5">
                     <Phone className="size-3.5 text-muted-foreground" />
                     {patient.phone || "—"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Facility Location</span>
+                  <span className="text-muted-foreground block text-xs">Facility Location</span>
                   <span className="font-medium text-foreground">
                     {patient.primaryLocation?.name || "Main Hospital"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Address</span>
+                  <span className="text-muted-foreground block text-xs">Address</span>
                   <span className="font-medium text-foreground flex items-center gap-1.5 mt-0.5">
                     <MapPin className="size-3.5 text-muted-foreground shrink-0" />
                     {formatAddress()}
@@ -197,7 +195,7 @@ export function PortalAccountDetailsDialog({
           </div>
 
           {/* Quick Action Status Toolbar */}
-          <div className="p-4 rounded-xl border border-border/70 bg-muted/20 space-y-3">
+          <div className="p-4 rounded-lg border border-border bg-muted/20 space-y-3">
             <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Shield className="size-4 text-primary" />
               Manage Account Access & Security
@@ -206,7 +204,7 @@ export function PortalAccountDetailsDialog({
               {account.status === "PENDING" && (
                 <Button
                   size="sm"
-                  className="rounded-xl text-xs bg-gradient-to-r from-primary to-sky-600 text-white font-semibold gap-1.5 shadow-xs"
+                  className="rounded-lg text-xs bg-primary text-white font-semibold gap-1.5 shadow-xs"
                   disabled={resendInviteMutation.isPending}
                   onClick={() => resendInviteMutation.mutate(account.id)}
                 >
@@ -219,7 +217,7 @@ export function PortalAccountDetailsDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20 font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-success-subtle text-success border-success hover:bg-success-subtle font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleAction("reactivate")}
                 >
@@ -232,7 +230,7 @@ export function PortalAccountDetailsDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl text-xs bg-amber-500/10 text-amber-600 border-amber-500/30 hover:bg-amber-500/20 font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-warning-subtle text-warning border-warning hover:bg-warning-subtle font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleAction("suspend")}
                 >
@@ -245,7 +243,7 @@ export function PortalAccountDetailsDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl text-xs bg-orange-500/10 text-orange-600 border-orange-500/30 hover:bg-orange-500/20 font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-warning-subtle text-warning border-orange-500/30 hover:bg-warning-subtle font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleAction("unlock")}
                 >
@@ -258,7 +256,7 @@ export function PortalAccountDetailsDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl text-xs bg-slate-500/10 text-slate-600 border-slate-500/30 hover:bg-slate-500/20 font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-slate-500/10 text-slate-600 border-slate-500/30 hover:bg-slate-500/20 font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleAction("disable")}
                 >
@@ -271,7 +269,7 @@ export function PortalAccountDetailsDialog({
                 <Button
                   size="sm"
                   variant="destructive"
-                  className="rounded-xl text-xs bg-rose-600 hover:bg-rose-700 font-semibold gap-1.5 ml-auto"
+                  className="rounded-lg text-xs bg-destructive-subtle hover:bg-destructive-subtle font-semibold gap-1.5 ml-auto"
                   onClick={() => onDelete(account)}
                 >
                   <Trash2 className="size-3.5" />

@@ -142,7 +142,7 @@ export function BulkInviteDialog({
     results?.filter((r) => r.status === "success").length ?? 0;
   const errorResults = results?.filter((r) => r.status === "error") ?? [];
 
-  const errorInputClass = "border-red-300 focus-visible:ring-red-200";
+  const errorInputClass = "border-destructive focus-visible:ring-red-200";
 
   return (
     <Dialog
@@ -155,7 +155,7 @@ export function BulkInviteDialog({
             type="button"
             disabled
             variant="outline"
-            className="h-10 gap-2 rounded-xl px-4"
+            className="h-10 gap-2 rounded-lg px-4"
           >
             <Upload className="h-4 w-4" />
             Bulk upload
@@ -166,7 +166,7 @@ export function BulkInviteDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-10 gap-2 rounded-xl px-4"
+            className="h-10 gap-2 rounded-lg px-4"
           >
             <Upload className="h-4 w-4" />
             Bulk upload
@@ -174,10 +174,10 @@ export function BulkInviteDialog({
         </DialogTrigger>
       )}
 
-      <DialogContent className="w-[95vw] sm:max-w-[75vw] lg:max-w-[1100px] overflow-hidden rounded-2xl p-0">
+      <DialogContent className="w-[95vw] sm:max-w-[75vw] lg:max-w-[1100px] overflow-hidden rounded-lg p-0">
         <DialogHeader className="border-b bg-muted/20 px-6 py-5">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <Users className="h-5 w-5" />
             </div>
             <div>
@@ -198,7 +198,7 @@ export function BulkInviteDialog({
               type="button"
               variant="outline"
               onClick={handleDownloadTemplate}
-              className="h-10 gap-2 rounded-xl"
+              className="h-10 gap-2 rounded-lg"
             >
               <Download className="h-4 w-4" />
               Download template
@@ -215,7 +215,7 @@ export function BulkInviteDialog({
             <Button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="h-10 gap-2 rounded-xl"
+              className="h-10 gap-2 rounded-lg"
             >
               <Upload className="h-4 w-4" />
               Upload filled template
@@ -229,28 +229,28 @@ export function BulkInviteDialog({
             )}
 
             {rows.length > 0 && (
-              <span className="ml-auto rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <span className="ml-auto rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
                 {rows.length}/{MAX_BULK_ROWS} rows
               </span>
             )}
           </div>
 
           {fileError && (
-            <div className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2 rounded-lg bg-destructive-subtle px-4 py-3 text-sm text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {fileError}
             </div>
           )}
 
           {rows.length === 0 && !fileError && !results && (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
               <FileSpreadsheet className="h-8 w-8 text-muted-foreground/60" />
               No file uploaded yet — download the template to get started.
             </div>
           )}
 
           {rows.length > 0 && !results && (
-            <div className="overflow-hidden rounded-xl border">
+            <div className="overflow-hidden rounded-lg border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/40 text-left text-xs font-medium text-muted-foreground">
                   <tr>
@@ -281,7 +281,7 @@ export function BulkInviteDialog({
                           )}
                         />
                         {row.errors.firstName && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-1 text-xs text-destructive">
                             {row.errors.firstName}
                           </p>
                         )}
@@ -298,7 +298,7 @@ export function BulkInviteDialog({
                           )}
                         />
                         {row.errors.lastName && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-1 text-xs text-destructive">
                             {row.errors.lastName}
                           </p>
                         )}
@@ -315,7 +315,7 @@ export function BulkInviteDialog({
                           )}
                         />
                         {row.errors.email && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-1 text-xs text-destructive">
                             {row.errors.email}
                           </p>
                         )}
@@ -344,7 +344,7 @@ export function BulkInviteDialog({
                           </SelectContent>
                         </Select>
                         {row.errors.roleId && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-1 text-xs text-destructive">
                             {row.errors.roleId}
                           </p>
                         )}
@@ -373,7 +373,7 @@ export function BulkInviteDialog({
                           </SelectContent>
                         </Select>
                         {row.errors.type && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-1 text-xs text-destructive">
                             {row.errors.type}
                           </p>
                         )}
@@ -382,7 +382,7 @@ export function BulkInviteDialog({
                         <button
                           type="button"
                           onClick={() => removeRow(row.id)}
-                          className="rounded-md p-1.5 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive-subtle hover:text-destructive"
                           aria-label="Remove row"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -396,18 +396,18 @@ export function BulkInviteDialog({
           )}
 
           {results && (
-            <div className="space-y-3 rounded-xl border p-4 text-sm">
-              <div className="flex items-center gap-2 font-medium text-emerald-600">
+            <div className="space-y-3 rounded-lg border p-4 text-sm">
+              <div className="flex items-center gap-2 font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" />
                 {successCount} invite{successCount === 1 ? "" : "s"} sent
               </div>
               {errorResults.length > 0 && (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 font-medium text-red-600">
+                  <div className="flex items-center gap-2 font-medium text-destructive">
                     <AlertCircle className="h-4 w-4" />
                     {errorResults.length} failed
                   </div>
-                  <ul className="space-y-1 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <ul className="space-y-1 rounded-lg bg-destructive-subtle px-3 py-2 text-xs text-destructive">
                     {errorResults.map((r) => (
                       <li key={r.email}>
                         <span className="font-medium">{r.email}</span> —{" "}

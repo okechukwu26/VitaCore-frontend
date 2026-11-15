@@ -105,7 +105,7 @@ export function ScheduleShiftModal({
             <div className="flex items-center justify-between">
               <Label className="text-xs font-semibold">
                 Shift Definition (Governs Shift Hours){" "}
-                <span className="text-red-500">*</span>
+                <span className="text-destructive">*</span>
               </Label>
               {shiftTemplates.length === 0 && (
                 <button
@@ -120,7 +120,7 @@ export function ScheduleShiftModal({
             </div>
 
             {shiftTemplates.length === 0 ? (
-              <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-700 dark:text-amber-400 flex items-center justify-between">
+              <div className="p-3.5 bg-warning-subtle border border-warning rounded-lg text-xs text-warning dark:text-warning flex items-center justify-between">
                 <span>
                   No shift definitions found. Seed standard shifts to proceed.
                 </span>
@@ -171,7 +171,7 @@ export function ScheduleShiftModal({
           {/* Clinical Staff Member */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              Clinical Staff Member <span className="text-red-500">*</span>
+              Clinical Staff Member <span className="text-destructive">*</span>
             </Label>
             <Select
               value={shiftForm.userId}
@@ -220,7 +220,7 @@ export function ScheduleShiftModal({
               <Label className="text-xs font-semibold flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
                 <span>Facility Location</span>
-                <span className="text-red-500">*</span>
+                <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={shiftForm.locationId || ""}
@@ -233,7 +233,7 @@ export function ScheduleShiftModal({
                 }
               >
                 <SelectTrigger
-                  className={`bg-muted/30 ${!shiftForm.locationId ? "border-amber-500/50" : ""
+                  className={`bg-muted/30 ${!shiftForm.locationId ? "border-warning" : ""
                     }`}
                 >
                   <SelectValue placeholder="Select required location..." />
@@ -252,7 +252,7 @@ export function ScheduleShiftModal({
               <Label className="text-xs font-semibold flex items-center gap-1">
                 <Building2 className="w-3.5 h-3.5 text-primary" />
                 <span>Department</span>
-                <span className="text-red-500">*</span>
+                <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={shiftForm.departmentId || ""}
@@ -265,7 +265,7 @@ export function ScheduleShiftModal({
                 }
               >
                 <SelectTrigger
-                  className={`bg-muted/30 ${!shiftForm.departmentId ? "border-amber-500/50" : ""
+                  className={`bg-muted/30 ${!shiftForm.departmentId ? "border-warning" : ""
                     }`}
                 >
                   <SelectValue
@@ -290,7 +290,7 @@ export function ScheduleShiftModal({
           {/* Duty Date */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              Duty Date (Date Specific) <span className="text-red-500">*</span>
+              Duty Date (Date Specific) <span className="text-destructive">*</span>
             </Label>
             <Input
               type="date"
@@ -304,8 +304,8 @@ export function ScheduleShiftModal({
           </div>
 
           {calculatedDatetime && (
-            <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-1.5">
-              <div className="text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center justify-between">
+            <div className="p-3.5 rounded-lg bg-info-subtle border border-info space-y-1.5">
+              <div className="text-xs font-semibold text-info dark:text-info flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   <span>Combined Datetime Window:</span>
@@ -318,7 +318,7 @@ export function ScheduleShiftModal({
                       selectedTemplate.color,
                     )}
                   {calculatedDatetime.isOvernight && (
-                    <Badge className="bg-purple-500 text-white text-[10px] px-1.5 py-0">
+                    <Badge className="bg-info-subtle text-white text-xs px-1.5 py-0">
                       Overnight (+1 day)
                     </Badge>
                   )}
@@ -337,7 +337,7 @@ export function ScheduleShiftModal({
           )}
 
           {potentialOverlapWarning && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2 text-red-600 dark:text-red-400 text-xs">
+            <div className="p-3.5 rounded-lg bg-destructive-subtle border border-destructive flex items-start gap-2 text-destructive dark:text-destructive text-xs">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{potentialOverlapWarning}</span>
             </div>

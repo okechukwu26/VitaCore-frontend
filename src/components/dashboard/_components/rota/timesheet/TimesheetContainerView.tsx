@@ -97,7 +97,7 @@ export function TimesheetContainerView({
 
   if (isLoadingContainer) {
     return (
-      <Card className="p-8 text-center border-border/70 text-sm text-muted-foreground">
+      <Card className="p-8 text-center border-border text-sm text-muted-foreground">
         Loading active pay period container...
       </Card>
     );
@@ -105,7 +105,7 @@ export function TimesheetContainerView({
 
   if (!container) {
     return (
-      <Card className="p-8 text-center border-dashed border-border/70 text-sm text-muted-foreground">
+      <Card className="p-8 text-center border-dashed border-border text-sm text-muted-foreground">
         <Layers className="mx-auto h-8 w-8 text-muted-foreground/60 mb-2" />
         <p className="font-semibold text-foreground">No Active Period Container</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -132,7 +132,7 @@ export function TimesheetContainerView({
   return (
     <div className="space-y-6">
       {/* Container Period Banner */}
-      <Card className="border-border/70 shadow-xs overflow-hidden">
+      <Card className="border-border shadow-xs overflow-hidden">
         <div className="h-1.5 bg-primary" />
         <CardHeader className="p-5 pb-3">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -140,18 +140,18 @@ export function TimesheetContainerView({
               <div className="flex items-center gap-2">
                 <Badge
                   variant="outline"
-                  className="bg-primary/10 text-primary border-primary/30 text-[10px] font-bold uppercase tracking-wider"
+                  className="bg-accent text-primary border-primary text-xs font-bold uppercase tracking-wider"
                 >
                   {container.periodType} CYCLE
                 </Badge>
                 <Badge
                   variant="outline"
-                  className={`text-[10px] font-bold uppercase tracking-wider ${
+                  className={`text-xs font-bold uppercase tracking-wider ${
                     container.status === "APPROVED"
-                      ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                      ? "bg-success-subtle text-success border-success"
                       : container.status === "LOCKED"
                         ? "bg-muted text-muted-foreground"
-                        : "bg-blue-500/10 text-blue-700 border-blue-500/30"
+                        : "bg-info-subtle text-info border-info"
                   }`}
                 >
                   {container.status}
@@ -206,9 +206,9 @@ export function TimesheetContainerView({
 
         {/* Aggregated Totals Strip */}
         <CardContent className="p-5 pt-2">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-border/60">
-            <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-border">
+            <div className="rounded-lg border bg-muted/20 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-primary" />
                 Total Hours Worked
               </p>
@@ -217,9 +217,9 @@ export function TimesheetContainerView({
               </p>
             </div>
 
-            <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Coffee className="h-3.5 w-3.5 text-amber-600" />
+            <div className="rounded-lg border bg-muted/20 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Coffee className="h-3.5 w-3.5 text-warning" />
                 Total Break Time
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground tabular-nums">
@@ -227,19 +227,19 @@ export function TimesheetContainerView({
               </p>
             </div>
 
-            <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <TrendingUp className="h-3.5 w-3.5 text-rose-600" />
+            <div className="rounded-lg border bg-muted/20 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <TrendingUp className="h-3.5 w-3.5 text-destructive" />
                 Total Overtime
               </p>
-              <p className="mt-1 text-2xl font-bold text-rose-600 tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-destructive tabular-nums">
                 {fmtSecondsToHMS(container.totalOvertimeSeconds)}
               </p>
             </div>
 
-            <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5 text-blue-600" />
+            <div className="rounded-lg border bg-muted/20 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Layers className="h-3.5 w-3.5 text-info" />
                 Total Entries Logged
               </p>
               <p className="mt-1 text-2xl font-bold text-foreground tabular-nums">
@@ -252,7 +252,7 @@ export function TimesheetContainerView({
 
       {/* Tabs Switcher: Staff Breakdown vs All Container Entries */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+        <div className="flex items-center justify-between border-b border-border pb-2">
           <div className="flex items-center gap-2">
             <Button
               variant={activeTab === "staff" ? "default" : "ghost"}
@@ -278,7 +278,7 @@ export function TimesheetContainerView({
 
         {activeTab === "staff" ? (
           /* Staff Breakdown Table */
-          <Card className="border-border/70 shadow-xs overflow-hidden">
+          <Card className="border-border shadow-xs overflow-hidden">
             <Table>
               <TableHeader className="bg-muted/40">
                 <TableRow>
@@ -311,7 +311,7 @@ export function TimesheetContainerView({
                             <p className="font-semibold text-foreground">
                               {staff.staffName || "Staff Member"}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               {staff.staffEmail}
                             </p>
                           </div>
@@ -326,7 +326,7 @@ export function TimesheetContainerView({
                       <TableCell className="text-muted-foreground tabular-nums">
                         {fmtSecondsToHMS(staff.totalBreakSeconds)}
                       </TableCell>
-                      <TableCell className="text-rose-600 font-semibold tabular-nums">
+                      <TableCell className="text-destructive font-semibold tabular-nums">
                         {staff.totalOvertimeSeconds > 0
                           ? fmtSecondsToHMS(staff.totalOvertimeSeconds)
                           : "—"}
@@ -339,7 +339,7 @@ export function TimesheetContainerView({
           </Card>
         ) : (
           /* Detailed Entries Ledger */
-          <Card className="border-border/70 shadow-xs overflow-hidden">
+          <Card className="border-border shadow-xs overflow-hidden">
             <Table>
               <TableHeader className="bg-muted/40">
                 <TableRow>
@@ -387,7 +387,7 @@ export function TimesheetContainerView({
                             <span className="font-bold text-foreground">
                               {entryDate}
                             </span>
-                            <p className="text-[11px] text-muted-foreground font-medium">
+                            <p className="text-xs text-muted-foreground font-medium">
                               {entry.staffName || "Staff"}
                             </p>
                           </div>
@@ -401,7 +401,7 @@ export function TimesheetContainerView({
                         <TableCell className="text-muted-foreground tabular-nums">
                           {fmtSecondsToHMS(entry.breakSeconds)}
                         </TableCell>
-                        <TableCell className="text-rose-600 font-medium tabular-nums">
+                        <TableCell className="text-destructive font-medium tabular-nums">
                           {entry.overtimeSeconds > 0
                             ? fmtSecondsToHMS(entry.overtimeSeconds)
                             : "—"}
@@ -409,7 +409,7 @@ export function TimesheetContainerView({
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className="text-[10px] uppercase font-semibold"
+                            className="text-xs uppercase font-semibold"
                           >
                             {entry.isManual ? "Manual Entry" : "Attendance Sync"}
                           </Badge>
@@ -417,12 +417,12 @@ export function TimesheetContainerView({
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={`text-[10px] font-bold uppercase ${
+                            className={`text-xs font-bold uppercase ${
                               entry.status === "APPROVED"
-                                ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                                ? "bg-success-subtle text-success border-success"
                                 : entry.status === "REJECTED"
-                                  ? "bg-rose-500/10 text-rose-700 border-rose-500/30"
-                                  : "bg-amber-500/10 text-amber-700 border-amber-500/30"
+                                  ? "bg-destructive-subtle text-destructive border-destructive"
+                                  : "bg-warning-subtle text-warning border-warning"
                             }`}
                           >
                             {entry.status}
@@ -438,7 +438,7 @@ export function TimesheetContainerView({
                                   handleReviewEntry(entry.id, "APPROVE")
                                 }
                                 disabled={reviewMutation.isPending}
-                                className="h-7 px-2 text-emerald-600 hover:bg-emerald-50 text-[11px]"
+                                className="h-7 px-2 text-success hover:bg-success-subtle text-xs"
                               >
                                 <Check className="h-3 w-3 mr-1" />
                                 Approve
@@ -450,14 +450,14 @@ export function TimesheetContainerView({
                                   handleReviewEntry(entry.id, "REJECT")
                                 }
                                 disabled={reviewMutation.isPending}
-                                className="h-7 px-2 text-destructive hover:bg-rose-50 text-[11px]"
+                                className="h-7 px-2 text-destructive hover:bg-destructive-subtle text-xs"
                               >
                                 <X className="h-3 w-3 mr-1" />
                                 Reject
                               </Button>
                             </div>
                           ) : (
-                            <span className="text-muted-foreground text-[11px]">
+                            <span className="text-muted-foreground text-xs">
                               —
                             </span>
                           )}

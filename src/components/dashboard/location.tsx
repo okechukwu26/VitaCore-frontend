@@ -13,7 +13,7 @@ export function LocationsDepartmentsView() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
           Locations & Departments
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
@@ -21,7 +21,7 @@ export function LocationsDepartmentsView() {
         </p>
       </div>
 
-      <div className="inline-flex rounded-xl border border-border/60 bg-muted/40 p-1">
+      <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
         <button
           type="button"
           onClick={() => setTab("locations")}

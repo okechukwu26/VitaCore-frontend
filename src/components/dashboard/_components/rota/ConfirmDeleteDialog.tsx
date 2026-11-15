@@ -36,7 +36,7 @@ export function ConfirmDeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-base font-bold text-red-600">
+          <DialogTitle className="text-base font-bold text-destructive">
             {title}
           </DialogTitle>
           <DialogDescription className="text-xs">

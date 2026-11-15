@@ -20,7 +20,7 @@ export function TimesheetPagination({
     const strong = "font-semibold text-foreground";
 
     return (
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row">
             <span>
                 Showing <span className={strong}>{(page - 1) * pageSize + 1}</span> to{" "}
                 <span className={strong}>{Math.min(page * pageSize, total)}</span> of{" "}

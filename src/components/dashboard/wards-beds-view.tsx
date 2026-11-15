@@ -247,7 +247,7 @@ export function WardsBedsView() {
           <Button
             size="sm"
             onClick={() => setIsCreateBedOpen(true)}
-            className="gap-1.5 bg-gradient-to-r from-primary to-sky-600 text-white shadow-md shadow-primary/20"
+            className="gap-1.5 bg-primary text-white"
           >
             <Plus className="size-4" />
             Add Bed
@@ -264,7 +264,7 @@ export function WardsBedsView() {
       />
 
       <Tabs defaultValue="wards" className="space-y-4">
-        <TabsList className="h-11 rounded-xl bg-muted/60 p-1">
+        <TabsList className="h-11 rounded-lg bg-muted/60 p-1">
           <TabsTrigger value="wards" className="rounded-lg px-4">
             Wards ({wardTotal})
           </TabsTrigger>
@@ -289,7 +289,7 @@ export function WardsBedsView() {
             onOpenHistory={openBedHistory}
           />
           {wardPages > 1 && (
-            <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
+            <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
               <p className="text-xs text-muted-foreground">
                 Page {wardQuery.page} of {wardPages} · {wardTotal} wards
               </p>

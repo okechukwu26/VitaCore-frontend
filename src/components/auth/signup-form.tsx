@@ -138,12 +138,12 @@ export function SignupForm() {
   };
 
   return (
-    <Card className="w-full max-w-lg border-border/80 bg-card/80 shadow-2xl backdrop-blur-xl rounded-2xl glow-cyan">
+    <Card className="w-full max-w-lg border-border bg-card/80 shadow-lg rounded-lg">
       <CardHeader className="text-center pb-2">
-        <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-600 to-teal-500 text-white shadow-md">
+        <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-white">
           <Building2 className="size-5" />
         </div>
-        <CardTitle className="text-2xl font-extrabold tracking-tight">
+        <CardTitle className="text-2xl font-semibold tracking-tight">
           Create your organization
         </CardTitle>
         <CardDescription className="text-xs">
@@ -153,7 +153,7 @@ export function SignupForm() {
 
         <div className="mt-3 flex items-center justify-center text-xs">
           <div
-            className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs"
             aria-live="polite"
           >
             {isChecking ? (
@@ -169,16 +169,16 @@ export function SignupForm() {
 
       <CardContent className="pt-4">
         {phase === "unsupported" && (
-          <div className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-left">
+          <div className="mb-6 rounded-lg border border-warning bg-warning-subtle p-4 text-left">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="size-5 text-warning dark:text-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                <p className="text-sm font-bold text-warning dark:text-warning">
                   {location
                     ? `No pricing available for ${location.countryName}`
                     : "We couldn't determine your region"}
                 </p>
-                <p className="text-xs text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
+                <p className="text-xs text-warning/90 dark:text-warning/90 leading-relaxed">
                   VitalCore does not currently support automated organization
                   registrations or localized billing for your region.
                   Self-service signup is not available here.
@@ -187,7 +187,7 @@ export function SignupForm() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="border-amber-500/40 bg-amber-500/20 text-amber-950 dark:text-amber-100 hover:bg-amber-500/30 text-xs font-semibold"
+                    className="border-warning bg-warning-subtle text-warning dark:text-warning hover:bg-warning-subtle text-xs font-semibold"
                     asChild
                   >
                     <Link href="mailto:sales@vitalcore.health?subject=Inquiry%20from%20Unsupported%20Region">
@@ -287,7 +287,7 @@ export function SignupForm() {
                 {form.formState.errors.ownerPassword.message}
               </p>
             ) : (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Must include uppercase, lowercase, and a number.
               </p>
             )}
@@ -295,7 +295,7 @@ export function SignupForm() {
 
           <Button
             type="submit"
-            className="w-full h-10 rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md hover:shadow-lg mt-2 gap-2"
+            className="w-full h-10 rounded-lg bg-primary text-white font-semibold mt-2 gap-2"
             disabled={fieldsDisabled}
           >
             {(isChecking || isSubmitting) && (

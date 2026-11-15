@@ -102,11 +102,11 @@ export function RotaControlsBar({
       onValueChange={(val) => onViewModeChange(val as ViewMode)}
       className="w-full min-w-0"
     >
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs">
+      <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-xs">
         {/* Header: current period + navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {EYEBROW[viewMode]}
             </p>
             <h2 className="truncate text-lg font-semibold leading-tight text-foreground sm:text-xl">
@@ -150,7 +150,7 @@ export function RotaControlsBar({
 
         {/* Toolbar: calendar views + pages */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="inline-flex h-auto shrink-0 gap-0.5 rounded-xl p-1">
+          <TabsList className="inline-flex h-auto shrink-0 gap-0.5 rounded-lg p-1">
             {CALENDAR_VIEWS.map(({ value, icon: Icon, label }) => (
               <TabsTrigger
                 key={value}
@@ -173,7 +173,7 @@ export function RotaControlsBar({
                 <Icon className="h-4 w-4 shrink-0" />
                 {label}
                 {value === "MY_SHIFTS" && (
-                  <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold leading-5 text-muted-foreground group-data-[state=active]:bg-background/20">
+                  <span className="rounded-full bg-muted px-1.5 text-xs font-semibold leading-5 text-muted-foreground group-data-[state=active]:bg-background/20">
                     {myShiftsCount}
                   </span>
                 )}

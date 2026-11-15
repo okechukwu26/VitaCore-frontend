@@ -42,7 +42,7 @@ export function TimesheetList({
     onDetails,
 }: Props) {
     return (
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between p-4 pb-3">
                 <CardTitle className="text-base font-bold text-foreground">
                     {mine ? "Historical Pay Period Records" : "Staff Timesheet Records"}
@@ -73,7 +73,7 @@ export function TimesheetList({
                         Loading timesheets…
                     </div>
                 ) : timesheets.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 py-16 text-center text-sm text-muted-foreground">
+                    <div className="rounded-lg border border-dashed p-8 py-16 text-center text-sm text-muted-foreground">
                         <FileSpreadsheet className="mx-auto h-8 w-8 text-muted-foreground/60" />
                         <p className="mt-3 font-semibold text-foreground">No timesheets found</p>
                         <p className="mt-1 text-xs">

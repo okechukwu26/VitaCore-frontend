@@ -68,7 +68,7 @@ export function InviteActions({
 
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="gap-2 text-red-600 focus:text-red-600"
+            className="gap-2 text-destructive focus:text-destructive"
             onClick={onCancel}
           >
             <XCircle className="h-4 w-4" />

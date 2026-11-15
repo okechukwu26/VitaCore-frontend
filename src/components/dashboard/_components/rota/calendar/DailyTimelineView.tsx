@@ -48,7 +48,7 @@ export function DailyTimelineView({
         })}
       </div>
 
-      <Card className="border shadow-xs rounded-2xl">
+      <Card className="border shadow-xs rounded-lg">
         <CardHeader className="p-4 border-b">
           <CardTitle className="text-base font-bold flex items-center gap-2">
             <Clock className="w-4 h-4 text-primary" />
@@ -69,7 +69,7 @@ export function DailyTimelineView({
               <div
                 key={shift.id}
                 onClick={() => onSelectShift(shift)}
-                className="p-4 rounded-xl border bg-card hover:bg-muted/30 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer shadow-xs"
+                className="p-4 rounded-lg border bg-card hover:bg-muted/30 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer shadow-xs"
                 style={{
                   borderLeftColor: shift.shiftColor || "#3b82f6",
                   borderLeftWidth: "6px",
@@ -121,7 +121,7 @@ export function DailyTimelineView({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                    className="text-destructive hover:text-destructive hover:bg-destructive-subtle"
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteShift(shift.id);

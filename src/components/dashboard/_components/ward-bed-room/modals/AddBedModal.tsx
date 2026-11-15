@@ -117,7 +117,7 @@ export function AddBedModal({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Choose a room only when this ward uses rooms.
               </p>
             </div>

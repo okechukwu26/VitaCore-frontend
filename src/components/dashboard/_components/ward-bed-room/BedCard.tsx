@@ -28,13 +28,13 @@ export function BedCard({
 
   return (
     <Card
-      className={`glass-card transition-all duration-200 hover:shadow-md border-l-4 ${
+      className={`transition-all duration-200 border-l-4 ${
         isAvailable
-          ? "border-l-emerald-500 hover:border-emerald-500/80 bg-card/70"
+          ? "border-l-emerald-500 hover:border-success bg-card/70"
           : isOccupied
-            ? "border-l-rose-500 hover:border-rose-500/80 bg-rose-500/5"
+            ? "border-l-rose-500 hover:border-destructive bg-destructive-subtle"
             : isMaintenance
-              ? "border-l-amber-500 hover:border-amber-500/80 bg-amber-500/5"
+              ? "border-l-amber-500 hover:border-warning bg-warning-subtle"
               : "border-l-purple-500 hover:border-purple-500/80 bg-card/70"
       }`}
     >
@@ -44,7 +44,7 @@ export function BedCard({
             <span className="font-mono text-sm font-bold text-foreground">
               {bed.code}
             </span>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {bed.ward?.name || bed.room?.ward?.name || "Ward"} •{" "}
               {bed.room?.code || "Direct ward bed"}
             </p>
@@ -55,7 +55,7 @@ export function BedCard({
               <Button
                 variant="ghost"
                 size="sm"
-                className="size-6 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                className="size-6 p-0 text-muted-foreground hover:text-primary hover:bg-accent transition-colors"
                 onClick={() => onOpenHistory(bed)}
                 title="View bed stay history"
               >
@@ -65,14 +65,14 @@ export function BedCard({
 
             <Badge
               variant="outline"
-              className={`text-[9px] px-1.5 font-bold uppercase ${
+              className={`text-xs px-1.5 font-bold uppercase ${
                 isAvailable
-                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                  ? "bg-success-subtle text-success border-success"
                   : isOccupied
-                    ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
+                    ? "bg-destructive-subtle text-destructive border-destructive"
                     : isMaintenance
-                      ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
-                      : "bg-purple-500/10 text-purple-600 border-purple-500/30"
+                      ? "bg-warning-subtle text-warning border-warning"
+                      : "bg-info-subtle text-info border-purple-500/30"
               }`}
             >
               {bed.status}
@@ -88,16 +88,16 @@ export function BedCard({
                   ? `${occupant.firstName} ${occupant.lastName}`
                   : "Occupied by Inpatient"}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-xs text-muted-foreground font-mono">
                 {occupant?.medicalRecordNo || "MRN-ACTIVE"}
               </p>
             </div>
           ) : isAvailable ? (
-            <p className="text-muted-foreground text-[11px] italic">
+            <p className="text-muted-foreground text-xs italic">
               Ready for patient check-in
             </p>
           ) : (
-            <p className="text-muted-foreground text-[11px] italic">
+            <p className="text-muted-foreground text-xs italic">
               Under routine maintenance / sanitation
             </p>
           )}
@@ -107,7 +107,7 @@ export function BedCard({
           {isAvailable && (
             <Button
               size="sm"
-              className="w-full h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+              className="w-full h-7 text-xs bg-success-subtle hover:bg-success-subtle text-white gap-1"
               onClick={() => onCheckIn(bed)}
             >
               <UserCheck className="size-3" />
@@ -120,7 +120,7 @@ export function BedCard({
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 h-7 text-[11px] px-1 gap-1"
+                className="flex-1 h-7 text-xs px-1 gap-1"
                 onClick={() => onTransfer(bed)}
               >
                 <ArrowRightLeft className="size-3" />
@@ -129,7 +129,7 @@ export function BedCard({
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 h-7 text-[11px] px-1 gap-1 border-rose-500/30 text-rose-600 hover:bg-rose-500/10"
+                className="flex-1 h-7 text-xs px-1 gap-1 border-destructive text-destructive hover:bg-destructive-subtle"
                 onClick={() => onCheckOut(bed)}
               >
                 <LogOut className="size-3" />
@@ -145,7 +145,7 @@ export function BedCard({
               className="w-full h-7 text-xs gap-1"
               onClick={() => onSetAvailable(bed)}
             >
-              <CheckCircle2 className="size-3 text-emerald-600" />
+              <CheckCircle2 className="size-3 text-success" />
               Set Available
             </Button>
           )}

@@ -14,7 +14,7 @@ export function PatientTableRow({ patient: p }: { patient: PatientRecord }) {
         <div className="font-bold text-foreground text-sm">
           {p.firstName} {p.lastName} {p.otherNames ? `(${p.otherNames})` : ""}
         </div>
-        <div className="font-mono text-[11px] text-sky-600 dark:text-sky-400 font-semibold">
+        <div className="font-mono text-xs text-info dark:text-info font-semibold">
           {p.medicalRecordNo}
         </div>
       </td>
@@ -48,7 +48,7 @@ export function PatientTableRow({ patient: p }: { patient: PatientRecord }) {
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 rounded-lg text-xs font-semibold text-primary hover:bg-primary/10"
+          className="h-8 rounded-lg text-xs font-semibold text-primary hover:bg-accent"
           onClick={() =>
             toast.info(`Viewing EHR record for ${p.firstName} ${p.lastName}`)
           }

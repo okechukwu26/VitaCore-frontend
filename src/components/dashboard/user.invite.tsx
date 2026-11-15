@@ -61,8 +61,8 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
 
   return (
     <div className="min-h-screen">
-      <div className="rounded-3xl p-3 sm:p-5">
-        <div className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-lg p-3 sm:p-5">
+        <div className="rounded-lg border border-black/5 bg-white p-4 shadow-sm sm:p-6">
           <SubscriptionUsageCard
             subscription={subscription}
             usage={seatUsage}
@@ -73,7 +73,7 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
             onValueChange={(e) => setTab(e as "users" | "invites")}
           >
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <TabsList className="rounded-xl bg-slate-100 p-1">
+              <TabsList className="rounded-lg bg-slate-100 p-1">
                 <TabsTrigger value="users" className="rounded-lg px-4">
                   Users
                 </TabsTrigger>

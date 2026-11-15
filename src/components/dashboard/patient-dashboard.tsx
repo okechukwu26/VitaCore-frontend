@@ -99,18 +99,18 @@ export function PatientDashboardView() {
   return (
     <div className="space-y-8 pb-10">
       {/* Patient Profile Card & Identification Bar */}
-      <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-background p-6 sm:p-8 backdrop-blur-xl shadow-xl">
+      <div className="rounded-lg border border-success bg-primary p-6 sm:p-8 shadow-lg">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-lg">
+            <div className="flex size-14 items-center justify-center rounded-lg bg-primary text-white shadow-lg">
               <HeartHandshake className="size-7" />
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   {profile ? `${profile.firstName} ${profile.lastName}` : "Loading profile…"}
                 </h1>
-                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold">
+                <Badge className="bg-success-subtle text-success dark:text-success border-success font-bold">
                   {profile?.status || "Patient"}
                 </Badge>
               </div>
@@ -123,14 +123,14 @@ export function PatientDashboardView() {
 
           {/* Clinical Demographic Badges */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl border border-border/60 bg-background/60 px-3.5 py-2 text-center backdrop-blur-md">
-              <p className="text-[10px] uppercase font-bold text-muted-foreground">Blood Group</p>
-              <p className="text-sm font-extrabold text-primary">{profile?.bloodGroup || "—"}</p>
+            <div className="rounded-lg border border-border bg-background px-3.5 py-2 text-center">
+              <p className="text-xs uppercase font-bold text-muted-foreground">Blood Group</p>
+              <p className="text-sm font-semibold text-primary">{profile?.bloodGroup || "—"}</p>
             </div>
 
-            <div className="rounded-xl border border-border/60 bg-background/60 px-3.5 py-2 text-center backdrop-blur-md">
-              <p className="text-[10px] uppercase font-bold text-muted-foreground">Genotype</p>
-              <p className="text-sm font-extrabold text-foreground">{profile?.genotype || "—"}</p>
+            <div className="rounded-lg border border-border bg-background px-3.5 py-2 text-center">
+              <p className="text-xs uppercase font-bold text-muted-foreground">Genotype</p>
+              <p className="text-sm font-semibold text-foreground">{profile?.genotype || "—"}</p>
             </div>
 
           </div>
@@ -144,36 +144,36 @@ export function PatientDashboardView() {
             title: "Next Appointment",
             value: nextAppointment?.date || "No upcoming appointment",
             sub: nextAppointment ? `${nextAppointment.doctor} • ${nextAppointment.time}` : "Contact your clinic to arrange a visit",
-            icon: CalendarDays, color: "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400",
+            icon: CalendarDays, color: "from-sky-500/20 to-blue-500/10 text-info dark:text-info",
           },
           {
             title: "Active Prescriptions",
             value: `${prescriptions.filter((item) => item.status === "ACTIVE").length} medications`,
             sub: prescriptions.length ? "Prescriptions in your record" : "No prescriptions on record",
-            icon: Pill, color: "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400",
+            icon: Pill, color: "from-emerald-500/20 to-teal-500/10 text-success dark:text-success",
           },
           {
             title: "Diagnostic Reports", value: `${labReports.length} available`,
             sub: labReports.length ? "Reported laboratory results" : "No reported results yet",
-            icon: Microscope, color: "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400",
+            icon: Microscope, color: "from-violet-500/20 to-purple-500/10 text-info dark:text-info",
           },
           {
             title: "Outstanding Billing", value: billingAmount,
             sub: billing?.invoiceCount ? `${billing.invoiceCount} unpaid invoice${billing.invoiceCount === 1 ? "" : "s"}` : "No outstanding invoices",
-            icon: CreditCard, color: "from-teal-500/20 to-emerald-500/10 text-teal-600 dark:text-teal-400",
+            icon: CreditCard, color: "from-teal-500/20 to-emerald-500/10 text-primary dark:text-primary",
           },
         ].map((m) => {
           const Icon = m.icon;
           return (
-            <Card key={m.title} className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+            <Card key={m.title} className="border-border bg-card/70">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
-                <div className={`flex size-8 items-center justify-center rounded-lg bg-gradient-to-br ${m.color}`}>
+                <div className="flex size-8 items-center justify-center rounded-md bg-muted">
                   <Icon className="size-4" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-xl font-extrabold text-foreground truncate">{m.value}</div>
+                <div className="text-xl font-semibold text-foreground truncate">{m.value}</div>
                 <p className="mt-1 text-xs text-muted-foreground">{m.sub}</p>
               </CardContent>
             </Card>
@@ -184,7 +184,7 @@ export function PatientDashboardView() {
       {/* Main Grid: Appointments & Active Prescriptions */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Appointments */}
-        <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+        <Card className="border-border bg-card/70">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -200,20 +200,20 @@ export function PatientDashboardView() {
           </CardHeader>
           <CardContent className="space-y-3">
             {upcomingAppointments.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
+              <p className="rounded-lg border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
                 You have no upcoming appointments.
               </p>
             ) : upcomingAppointments.map((apt) => (
               <div
                 key={apt.id}
-                className="rounded-2xl border border-border/50 bg-background/50 p-4 space-y-2 hover:border-primary/40 transition-colors"
+                className="rounded-lg border border-border/50 bg-background p-4 space-y-2 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-xs text-foreground">{apt.doctor}</p>
-                    <p className="text-[11px] text-muted-foreground">{apt.specialty} • {apt.room}</p>
+                    <p className="text-xs text-muted-foreground">{apt.specialty} • {apt.room}</p>
                   </div>
-                  <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="rounded-md bg-success-subtle px-2 py-0.5 text-xs font-bold text-success dark:text-success">
                     {apt.status}
                   </span>
                 </div>
@@ -227,7 +227,7 @@ export function PatientDashboardView() {
                       <button
                         type="button"
                         onClick={() => openChangeRequest(apt)}
-                        className="font-bold text-primary hover:underline text-[11px]"
+                        className="font-bold text-primary hover:underline text-xs"
                       >
                         Request new time
                       </button>
@@ -235,7 +235,7 @@ export function PatientDashboardView() {
                         type="button"
                         onClick={() => cancelAppointmentMutation.mutate({ appointmentId: apt.id })}
                         disabled={cancelAppointmentMutation.isPending}
-                        className="font-bold text-rose-600 hover:underline text-[11px] disabled:opacity-50"
+                        className="font-bold text-destructive hover:underline text-xs disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -243,7 +243,7 @@ export function PatientDashboardView() {
                   )}
                 </div>
                 {apt.pendingChangeRequest?.proposedBy === "CLINICIAN" && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-[11px]">
+                  <div className="rounded-lg border border-warning bg-warning-subtle p-3 text-xs">
                     <p className="font-semibold text-foreground">
                       Your clinician proposed {new Date(apt.pendingChangeRequest.proposedAt).toLocaleString()}.
                     </p>
@@ -253,7 +253,7 @@ export function PatientDashboardView() {
                     <div className="mt-2 flex gap-2">
                       <Button
                         size="sm"
-                        className="h-7 text-[11px]"
+                        className="h-7 text-xs"
                         disabled={respondToChangeMutation.isPending}
                         onClick={() => respondToChangeMutation.mutate({
                           appointmentId: apt.id,
@@ -266,7 +266,7 @@ export function PatientDashboardView() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-[11px]"
+                        className="h-7 text-xs"
                         disabled={respondToChangeMutation.isPending}
                         onClick={() => respondToChangeMutation.mutate({
                           appointmentId: apt.id,
@@ -280,7 +280,7 @@ export function PatientDashboardView() {
                   </div>
                 )}
                 {apt.pendingChangeRequest?.proposedBy === "PATIENT" && (
-                  <p className="rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
+                  <p className="rounded-lg bg-muted/50 p-2.5 text-xs text-muted-foreground">
                     Your proposed new time is awaiting your clinician&apos;s response.
                   </p>
                 )}
@@ -290,7 +290,7 @@ export function PatientDashboardView() {
         </Card>
 
         {/* My Prescriptions */}
-        <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+        <Card className="border-border bg-card/70">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -306,22 +306,22 @@ export function PatientDashboardView() {
           </CardHeader>
           <CardContent className="space-y-3">
             {prescriptions.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
+              <p className="rounded-lg border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
                 No prescriptions have been added to your record.
               </p>
             ) : prescriptions.map((rx) => (
               <div
                 key={rx.id}
-                className="rounded-2xl border border-border/50 bg-background/50 p-4 space-y-1.5 hover:border-primary/40 transition-colors"
+                className="rounded-lg border border-border/50 bg-background p-4 space-y-1.5 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <p className="font-bold text-xs text-foreground">{rx.name}</p>
-                  <span className="rounded-md bg-violet-500/10 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">
+                  <span className="rounded-md bg-info-subtle px-2 py-0.5 text-xs font-bold text-info dark:text-info">
                     {rx.status}
                   </span>
                 </div>
                 <p className="text-xs text-primary font-medium">{rx.dosage}</p>
-                <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+                <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs text-muted-foreground">
                   <span>Prescribed by {rx.doctor}</span>
                   <span>Refills: {rx.refills}</span>
                 </div>
@@ -332,7 +332,7 @@ export function PatientDashboardView() {
       </div>
 
       {/* Diagnostic Reports Download Center */}
-      <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+      <Card className="border-border bg-card/70">
         <CardHeader>
           <CardTitle className="text-sm font-bold">Laboratory Test Results</CardTitle>
           <CardDescription className="text-xs">
@@ -340,7 +340,7 @@ export function PatientDashboardView() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/40 bg-background/40">
+          <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border/40 bg-background/40">
             {labReports.length === 0 ? (
               <p className="p-6 text-center text-xs text-muted-foreground">
                 No laboratory results are available yet.
@@ -348,12 +348,12 @@ export function PatientDashboardView() {
             ) : labReports.map((rep) => (
               <div key={rep.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 gap-2 text-xs hover:bg-muted/20 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary shrink-0">
                     <Microscope className="size-4" />
                   </div>
                   <div>
                     <p className="font-bold text-foreground text-xs">{rep.test}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Ordered by {rep.doctor} • {rep.date}
                     </p>
                     <p className="text-xs text-primary font-medium mt-0.5">{rep.result}</p>
@@ -370,7 +370,7 @@ export function PatientDashboardView() {
         open={Boolean(appointmentForChange)}
         onOpenChange={(open) => !open && setAppointmentForChange(null)}
       >
-        <DialogContent className="max-w-md rounded-2xl">
+        <DialogContent className="max-w-md rounded-lg">
           <form onSubmit={submitChangeRequest} className="space-y-4">
             <DialogHeader>
               <DialogTitle>Request a different appointment time</DialogTitle>

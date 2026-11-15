@@ -25,6 +25,7 @@ import {
   Check,
   ChevronRight,
   ClipboardList,
+  Microscope,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -65,6 +66,8 @@ import {
   useRecordEncounterDiagnosisMutation,
 } from "@/hooks/mutation/encounters";
 import { getApiErrorMessage } from "@/lib/api/client";
+import { PrescriptionModal } from "@/components/dashboard/_components/doctor/prescription-modal";
+import { DiagnosticOrderModal } from "@/components/dashboard/_components/doctor/diagnostic-order-modal";
 
 interface ConsultationSessionModalProps {
   isOpen: boolean;
@@ -218,6 +221,10 @@ export function ConsultationSessionModal({
 
   // End Session Confirmation
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+
+  // Clinical Order Modals
+  const [isPrescriptionOpen, setIsPrescriptionOpen] = useState(false);
+  const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
 
   // Sync encounter data into state when loaded, or restore local draft notes
   useEffect(() => {
@@ -513,13 +520,13 @@ export function ConsultationSessionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-6xl max-w-6xl w-[95vw] max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-2xl border border-border/80 shadow-2xl bg-card">
+      <DialogContent className="sm:max-w-6xl max-w-6xl w-[95vw] max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-lg border border-border shadow-lg bg-card">
         {/* Top Header Banner */}
-        <div className="bg-gradient-to-r from-sky-600/10 via-teal-600/10 to-indigo-600/10 border-b border-border/60 p-5 shrink-0">
+        <div className="bg-primary border-b border-border p-5 shrink-0">
           <div className="flex flex-wrap items-start justify-between gap-4">
             {/* Patient Identity */}
             <div className="flex items-center gap-3.5">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-teal-600 text-white font-bold text-base shadow-md ring-2 ring-white/20">
+              <div className="flex size-12 items-center justify-center rounded-lg bg-primary text-white font-bold text-base ring-2">
                 {patientInitials}
               </div>
               <div>
@@ -529,7 +536,7 @@ export function ConsultationSessionModal({
                   </h3>
                   <Badge
                     variant="outline"
-                    className="font-mono text-[11px] font-semibold bg-background/80"
+                    className="font-mono text-xs font-semibold bg-background/80"
                   >
                     MRN: {patient?.medicalRecordNo || "N/A"}
                   </Badge>
@@ -545,7 +552,7 @@ export function ConsultationSessionModal({
                   )}
                   {patient?.phone && <span>Tel: {patient.phone}</span>}
                   <span className="flex items-center gap-1 text-foreground font-medium">
-                    <MapPin className="size-3 text-sky-500" />
+                    <MapPin className="size-3 text-info" />
                     {appointment?.location?.name || "Main Clinic"}
                     {appointment?.department?.name && ` • ${appointment.department.name}`}
                   </span>
@@ -556,13 +563,13 @@ export function ConsultationSessionModal({
             {/* Session Timer & Status */}
             <div className="flex items-center gap-2.5">
               {!isEncounterClosed ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-warning-subtle border border-warning text-warning dark:text-warning">
                   <span className="relative flex size-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full size-2.5 bg-amber-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning-subtle opacity-75"></span>
+                    <span className="relative inline-flex rounded-full size-2.5 bg-warning-subtle"></span>
                   </span>
                   <div className="text-left">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider leading-none">
+                    <span className="block text-xs font-semibold uppercase tracking-wider leading-none">
                       In Session
                     </span>
                     <span className="text-xs font-mono font-bold">
@@ -573,7 +580,7 @@ export function ConsultationSessionModal({
               ) : (
                 <Badge
                   variant="outline"
-                  className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-semibold px-3 py-1 text-xs gap-1"
+                  className="bg-success-subtle text-success dark:text-success border-success font-semibold px-3 py-1 text-xs gap-1"
                 >
                   <CheckCircle2 className="size-3.5" />
                   Encounter Completed
@@ -583,7 +590,7 @@ export function ConsultationSessionModal({
               {!isEncounterClosed && (
                 <Button
                   size="sm"
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-sm gap-1.5 h-9 rounded-xl"
+                  className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs shadow-sm gap-1.5 h-9 rounded-lg"
                   onClick={() => setShowEndConfirm(true)}
                 >
                   <CheckCircle2 className="size-3.5" />
@@ -601,7 +608,7 @@ export function ConsultationSessionModal({
             onValueChange={(val) => setActiveTab(val as any)}
             className="w-full"
           >
-            <TabsList className="grid grid-cols-4 w-full h-11 bg-muted/60 p-1 rounded-xl">
+            <TabsList className="grid grid-cols-4 w-full h-11 bg-muted/60 p-1 rounded-lg">
               <TabsTrigger
                 value="soap"
                 className="rounded-lg text-xs font-semibold gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
@@ -638,7 +645,7 @@ export function ConsultationSessionModal({
                 {/* Chief Complaint */}
                 <div className="space-y-1.5 md:col-span-2">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Sparkles className="size-3.5 text-sky-500" />
+                    <Sparkles className="size-3.5 text-info" />
                     Chief Complaint / Reason for Visit
                   </Label>
                   <Input
@@ -646,14 +653,14 @@ export function ConsultationSessionModal({
                     value={chiefComplaint}
                     disabled={isEncounterClosed}
                     onChange={(e) => setChiefComplaint(e.target.value)}
-                    className="h-9 text-xs rounded-xl"
+                    className="h-9 text-xs rounded-lg"
                   />
                 </div>
 
                 {/* Subjective */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold px-1.5 py-0.5 text-[10px]">
+                    <span className="rounded bg-info-subtle text-info dark:text-info font-bold px-1.5 py-0.5 text-xs">
                       S
                     </span>
                     Subjective (History of Present Illness)
@@ -664,14 +671,14 @@ export function ConsultationSessionModal({
                     value={history}
                     disabled={isEncounterClosed}
                     onChange={(e) => setHistory(e.target.value)}
-                    className="text-xs rounded-xl resize-none"
+                    className="text-xs rounded-lg resize-none"
                   />
                 </div>
 
                 {/* Objective */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-teal-500/20 text-teal-700 dark:text-teal-300 font-bold px-1.5 py-0.5 text-[10px]">
+                    <span className="rounded bg-accent text-primary dark:text-primary font-bold px-1.5 py-0.5 text-xs">
                       O
                     </span>
                     Objective (Physical Examination)
@@ -682,14 +689,14 @@ export function ConsultationSessionModal({
                     value={examinationNotes}
                     disabled={isEncounterClosed}
                     onChange={(e) => setExaminationNotes(e.target.value)}
-                    className="text-xs rounded-xl resize-none"
+                    className="text-xs rounded-lg resize-none"
                   />
                 </div>
 
                 {/* Assessment */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold px-1.5 py-0.5 text-[10px]">
+                    <span className="rounded bg-info-subtle text-info dark:text-info font-bold px-1.5 py-0.5 text-xs">
                       A
                     </span>
                     Assessment (Clinical Impression)
@@ -700,14 +707,14 @@ export function ConsultationSessionModal({
                     value={assessment}
                     disabled={isEncounterClosed}
                     onChange={(e) => setAssessment(e.target.value)}
-                    className="text-xs rounded-xl resize-none"
+                    className="text-xs rounded-lg resize-none"
                   />
                 </div>
 
                 {/* Plan */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold px-1.5 py-0.5 text-[10px]">
+                    <span className="rounded bg-success-subtle text-success dark:text-success font-bold px-1.5 py-0.5 text-xs">
                       P
                     </span>
                     Plan & Recommendations
@@ -718,14 +725,14 @@ export function ConsultationSessionModal({
                     value={plan}
                     disabled={isEncounterClosed}
                     onChange={(e) => setPlan(e.target.value)}
-                    className="text-xs rounded-xl resize-none"
+                    className="text-xs rounded-lg resize-none"
                   />
                 </div>
 
                 {/* Follow up Date */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-sky-500" />
+                    <Calendar className="size-3.5 text-info" />
                     Recommended Follow-up Date
                   </Label>
                   <Input
@@ -733,17 +740,39 @@ export function ConsultationSessionModal({
                     value={followUpDate}
                     disabled={isEncounterClosed}
                     onChange={(e) => setFollowUpDate(e.target.value)}
-                    className="h-9 text-xs rounded-xl"
+                    className="h-9 text-xs rounded-lg"
                   />
                 </div>
               </div>
 
               {!isEncounterClosed && (
-                <div className="flex justify-end pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setIsPrescriptionOpen(true)}
+                      className="text-xs rounded-lg font-semibold border-violet-500/40 text-info dark:text-info hover:bg-info-subtle gap-1.5"
+                    >
+                      <Pill className="size-3.5" />
+                      Add Medication (Rx)
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setIsDiagnosticOpen(true)}
+                      className="text-xs rounded-lg font-semibold border-warning text-warning dark:text-warning hover:bg-warning-subtle gap-1.5"
+                    >
+                      <Microscope className="size-3.5" />
+                      Order Lab / X-Ray
+                    </Button>
+                  </div>
                   <Button
                     onClick={handleSaveNotes}
                     disabled={updateNotesMutation.isPending}
-                    className="bg-sky-600 hover:bg-sky-700 text-white text-xs gap-1.5 h-9 rounded-xl shadow-xs"
+                    className="bg-info-subtle hover:bg-info-subtle text-white text-xs gap-1.5 h-9 rounded-lg shadow-xs"
                   >
                     <Save className="size-3.5" />
                     {updateNotesMutation.isPending ? "Saving..." : "Save Clinical Notes"}
@@ -756,18 +785,18 @@ export function ConsultationSessionModal({
             <TabsContent value="vitals" className="space-y-4 pt-3">
               {/* Record Form */}
               {!isEncounterClosed && (
-                <Card className="rounded-xl border border-border/70 bg-muted/20">
+                <Card className="rounded-lg border border-border bg-muted/20">
                   <CardContent className="p-4">
                     <form onSubmit={handleRecordVitals} className="space-y-3">
                       <div className="flex items-center justify-between pb-2 border-b border-border/40">
                         <span className="font-bold text-xs uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                          <Activity className="size-4 text-teal-500" />
+                          <Activity className="size-4 text-primary" />
                           Record Clinical Vitals
                         </span>
                         {calculatedBmi && (
                           <Badge
                             variant="outline"
-                            className="bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30 text-xs font-mono font-bold"
+                            className="bg-accent text-primary dark:text-primary border-primary text-xs font-mono font-bold"
                           >
                             Calculated BMI: {calculatedBmi} kg/m²
                           </Badge>
@@ -776,7 +805,7 @@ export function ConsultationSessionModal({
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Pulse (bpm)
                           </Label>
                           <Input
@@ -789,7 +818,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             BP (Systolic / Diastolic)
                           </Label>
                           <div className="flex items-center gap-1">
@@ -812,7 +841,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Temp (°C)
                           </Label>
                           <Input
@@ -826,7 +855,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Respiration (/min)
                           </Label>
                           <Input
@@ -839,7 +868,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             SpO2 (%)
                           </Label>
                           <Input
@@ -852,7 +881,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Weight (kg)
                           </Label>
                           <Input
@@ -866,7 +895,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Height (cm)
                           </Label>
                           <Input
@@ -883,7 +912,7 @@ export function ConsultationSessionModal({
                             type="submit"
                             size="sm"
                             disabled={recordVitalsMutation.isPending}
-                            className="w-full h-8 bg-teal-600 hover:bg-teal-700 text-white text-xs rounded-lg gap-1 shadow-xs"
+                            className="w-full h-8 bg-accent hover:bg-accent text-white text-xs rounded-lg gap-1 shadow-xs"
                           >
                             <Plus className="size-3" />
                             {recordVitalsMutation.isPending ? "Adding..." : "Add Vitals"}
@@ -902,13 +931,13 @@ export function ConsultationSessionModal({
                 </span>
 
                 {vitalSignsList.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border/80 p-6 text-center text-xs text-muted-foreground">
+                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
                     No vital signs recorded for this consultation yet. Use the form above to record readings.
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-border/70 overflow-hidden bg-card/50">
+                  <div className="rounded-lg border border-border overflow-hidden bg-card/50">
                     <table className="w-full text-xs text-left">
-                      <thead className="bg-muted/50 text-[11px] text-muted-foreground uppercase border-b border-border/60">
+                      <thead className="bg-muted/50 text-xs text-muted-foreground uppercase border-b border-border">
                         <tr>
                           <th className="px-3 py-2">Time</th>
                           <th className="px-3 py-2">Pulse</th>
@@ -967,17 +996,17 @@ export function ConsultationSessionModal({
             <TabsContent value="diagnoses" className="space-y-4 pt-3">
               {/* Add Diagnosis Form */}
               {!isEncounterClosed && (
-                <Card className="rounded-xl border border-border/70 bg-muted/20">
+                <Card className="rounded-lg border border-border bg-muted/20">
                   <CardContent className="p-4">
                     <form onSubmit={handleRecordDiagnosis} className="space-y-3">
                       <span className="font-bold text-xs uppercase tracking-wider text-foreground flex items-center gap-1.5 pb-2 border-b border-border/40">
-                        <Stethoscope className="size-4 text-sky-500" />
+                        <Stethoscope className="size-4 text-info" />
                         Add Clinical Diagnosis
                       </span>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1 sm:col-span-2">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Diagnosis Description / Title *
                           </Label>
                           <Input
@@ -990,7 +1019,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             ICD Code (Optional)
                           </Label>
                           <Input
@@ -1002,7 +1031,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Classification
                           </Label>
                           <Select
@@ -1020,7 +1049,7 @@ export function ConsultationSessionModal({
                         </div>
 
                         <div className="space-y-1 sm:col-span-2">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-xs text-muted-foreground">
                             Notes / Severity
                           </Label>
                           <Input
@@ -1051,7 +1080,7 @@ export function ConsultationSessionModal({
                           type="submit"
                           size="sm"
                           disabled={recordDiagnosisMutation.isPending}
-                          className="h-8 bg-sky-600 hover:bg-sky-700 text-white text-xs rounded-lg gap-1 shadow-xs"
+                          className="h-8 bg-info-subtle hover:bg-info-subtle text-white text-xs rounded-lg gap-1 shadow-xs"
                         >
                           <Plus className="size-3" />
                           {recordDiagnosisMutation.isPending ? "Adding..." : "Add Diagnosis"}
@@ -1069,7 +1098,7 @@ export function ConsultationSessionModal({
                 </span>
 
                 {diagnosesList.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border/80 p-6 text-center text-xs text-muted-foreground">
+                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
                     No diagnoses attached to this encounter yet.
                   </div>
                 ) : (
@@ -1077,7 +1106,7 @@ export function ConsultationSessionModal({
                     {diagnosesList.map((d, i) => (
                       <Card
                         key={d.id || i}
-                        className="rounded-xl border border-border/70 bg-card p-3 shadow-2xs"
+                        className="rounded-lg border border-border bg-card p-3 shadow-2xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -1086,24 +1115,24 @@ export function ConsultationSessionModal({
                                 {d.name || d.diagnosisName}
                               </h5>
                               {d.isPrimary && (
-                                <Badge className="bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-500/30 text-[9px] px-1.5 py-0 rounded">
+                                <Badge className="bg-info-subtle text-info dark:text-info border-info text-xs px-1.5 py-0 rounded">
                                   Primary
                                 </Badge>
                               )}
                               <Badge
                                 variant="outline"
-                                className="text-[9px] px-1.5 py-0 rounded"
+                                className="text-xs px-1.5 py-0 rounded"
                               >
                                 {d.type || "PROVISIONAL"}
                               </Badge>
                             </div>
                             {(d.code || d.diagnosisCode) && (
-                              <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
+                              <p className="font-mono text-xs text-muted-foreground mt-0.5">
                                 ICD Code: {d.code || d.diagnosisCode}
                               </p>
                             )}
                             {d.notes && (
-                              <p className="text-[11px] text-muted-foreground mt-1 bg-muted/30 p-1.5 rounded-md">
+                              <p className="text-xs text-muted-foreground mt-1 bg-muted/30 p-1.5 rounded-md">
                                 {d.notes}
                               </p>
                             )}
@@ -1118,7 +1147,7 @@ export function ConsultationSessionModal({
 
             {/* TAB 4: SUMMARY REVIEW */}
             <TabsContent value="summary" className="space-y-3 pt-3">
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-3">
+              <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
                 <h4 className="font-bold text-xs uppercase tracking-wider text-foreground">
                   Consultation Summary
                 </h4>
@@ -1165,12 +1194,12 @@ export function ConsultationSessionModal({
         </div>
 
         {/* Footer */}
-        <div className="bg-muted/40 border-t border-border/60 p-4 flex items-center justify-between gap-3 shrink-0">
+        <div className="bg-muted/40 border-t border-border p-4 flex items-center justify-between gap-3 shrink-0">
           <Button
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs rounded-xl h-9"
+            className="text-xs rounded-lg h-9"
           >
             {isEncounterClosed ? "Close" : "Minimize / Keep in Session"}
           </Button>
@@ -1178,7 +1207,7 @@ export function ConsultationSessionModal({
           {!isEncounterClosed && (
             <Button
               size="sm"
-              className="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl h-9 gap-1.5 shadow-sm"
+              className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs rounded-lg h-9 gap-1.5 shadow-sm"
               onClick={() => setShowEndConfirm(true)}
             >
               <CheckCircle2 className="size-4" />
@@ -1189,10 +1218,10 @@ export function ConsultationSessionModal({
 
         {/* Confirmation Modal to End Session */}
         {showEndConfirm && (
-          <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4">
-            <Card className="max-w-md w-full rounded-2xl border border-border shadow-2xl p-5 space-y-4 animate-in fade-in zoom-in-95">
+          <div className="absolute inset-0 z-50 bg-background/80 flex items-center justify-center p-4">
+            <Card className="max-w-md w-full rounded-lg border border-border shadow-lg p-5 space-y-4 animate-in fade-in zoom-in-95">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-destructive-subtle text-destructive">
                   <CheckCircle2 className="size-5" />
                 </div>
                 <div>
@@ -1205,7 +1234,7 @@ export function ConsultationSessionModal({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-muted/40 p-3 text-xs space-y-1 text-muted-foreground">
+              <div className="rounded-lg bg-muted/40 p-3 text-xs space-y-1 text-muted-foreground">
                 <p>• Patient: <strong className="text-foreground">{patientName}</strong></p>
                 <p>• Total Elapsed Duration: <strong className="text-foreground font-mono">{formattedDuration}</strong></p>
                 <p>• Diagnoses Attached: <strong className="text-foreground">{diagnosesList.length}</strong></p>
@@ -1217,7 +1246,7 @@ export function ConsultationSessionModal({
                   size="sm"
                   disabled={closeEncounterMutation.isPending}
                   onClick={() => setShowEndConfirm(false)}
-                  className="rounded-xl text-xs h-8"
+                  className="rounded-lg text-xs h-8"
                 >
                   Cancel
                 </Button>
@@ -1225,7 +1254,7 @@ export function ConsultationSessionModal({
                   size="sm"
                   disabled={closeEncounterMutation.isPending}
                   onClick={handleEndSession}
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl h-8 gap-1.5 shadow-xs"
+                  className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs rounded-lg h-8 gap-1.5 shadow-xs"
                 >
                   {closeEncounterMutation.isPending ? "Ending Session..." : "Confirm & Complete"}
                 </Button>
@@ -1234,6 +1263,24 @@ export function ConsultationSessionModal({
           </div>
         )}
       </DialogContent>
+
+      {/* e-Prescription Modal */}
+      <PrescriptionModal
+        isOpen={isPrescriptionOpen}
+        onClose={() => setIsPrescriptionOpen(false)}
+        encounterId={activeEncounterId}
+        patientName={patientName}
+        patientMrn={patient?.medicalRecordNo}
+      />
+
+      {/* Diagnostic Order Modal */}
+      <DiagnosticOrderModal
+        isOpen={isDiagnosticOpen}
+        onClose={() => setIsDiagnosticOpen(false)}
+        encounterId={activeEncounterId}
+        patientName={patientName}
+        patientMrn={patient?.medicalRecordNo}
+      />
     </Dialog>
   );
 }

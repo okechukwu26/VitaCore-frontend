@@ -28,7 +28,7 @@ const passwordRules = [
 
 const VitalCoreMark = ({ size = 36 }: { size?: number }) => (
   <div
-    className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500"
+    className="flex shrink-0 items-center justify-center rounded-lg bg-primary"
     style={{ width: size, height: size }}
   >
     <Activity size={size * 0.55} className="text-white" strokeWidth={2.5} />
@@ -119,9 +119,9 @@ const ResetPassword = () => {
   const canSubmit = codeComplete && rulesPassed && passwordsMatch && !isPending;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-emerald-50">
+    <div className="min-h-screen bg-primary">
       {/* top accent bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-purple-600" />
+      <div className="h-1 w-full bg-primary" />
 
       {/* header */}
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
@@ -140,10 +140,10 @@ const ResetPassword = () => {
 
       {/* card */}
       <main className="flex items-start justify-center px-4 pb-16 pt-12 sm:pt-20">
-        <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-blue-900/5 sm:p-10">
+        <div className="w-full max-w-md rounded-lg border border-gray-100 bg-white p-8 shadow-lg sm:p-10">
           {done ? (
             <div className="text-center">
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-emerald-500">
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
                 <CheckCircle2 size={28} className="text-white" />
               </div>
               <h1 className="text-2xl font-bold text-gray-900">
@@ -155,7 +155,7 @@ const ResetPassword = () => {
 
               <a
                 href="/login?tab=staff"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-opacity hover:opacity-90"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90"
               >
                 Back to sign in
               </a>
@@ -163,7 +163,7 @@ const ResetPassword = () => {
           ) : (
             <>
               <div className="mb-8 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-emerald-500">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-primary">
                   <Activity
                     size={26}
                     className="text-white"
@@ -197,13 +197,13 @@ const ResetPassword = () => {
                       onChange={(e) => handleOtpChange(i, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(i, e)}
                       onPaste={handleOtpPaste}
-                      className="h-12 w-12 rounded-xl border border-gray-200 bg-white text-center text-base font-semibold text-gray-800 outline-none transition-colors focus:border-emerald-400"
+                      className="h-12 w-12 rounded-lg border border-gray-200 bg-white text-center text-base font-semibold text-gray-800 outline-none transition-colors focus:border-success"
                       aria-label={`Digit ${i + 1} of verification code`}
                     />
                   ))}
                 </div>
                 {touched && !codeComplete && (
-                  <p className="mb-4 text-xs text-red-500">
+                  <p className="mb-4 text-xs text-destructive">
                     Enter the full {OTP_LENGTH}-digit code
                   </p>
                 )}
@@ -223,7 +223,7 @@ const ResetPassword = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your new password"
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors focus:border-emerald-400"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 pr-10 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors focus:border-success"
                   />
                   <button
                     type="button"
@@ -245,7 +245,7 @@ const ResetPassword = () => {
                         <li
                           key={rule.label}
                           className={`flex items-center gap-1.5 text-xs ${
-                            passed ? "text-emerald-600" : "text-gray-400"
+                            passed ? "text-success" : "text-gray-400"
                           }`}
                         >
                           <CheckCircle2
@@ -275,18 +275,18 @@ const ResetPassword = () => {
                   onBlur={() => setTouched(true)}
                   placeholder="Re-enter your new password"
                   aria-invalid={!!confirmError}
-                  className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors ${
+                  className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors ${
                     confirmError
-                      ? "border-red-300 focus:border-red-400"
-                      : "border-gray-200 focus:border-emerald-400"
+                      ? "border-destructive focus:border-destructive"
+                      : "border-gray-200 focus:border-success"
                   }`}
                 />
                 {confirmError && (
-                  <p className="mt-1.5 text-xs text-red-500">{confirmError}</p>
+                  <p className="mt-1.5 text-xs text-destructive">{confirmError}</p>
                 )}
 
                 {error && (
-                  <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+                  <p className="mt-3 rounded-lg bg-destructive-subtle px-3 py-2 text-xs text-destructive">
                     {error}
                   </p>
                 )}
@@ -294,7 +294,7 @@ const ResetPassword = () => {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPending && <Loader2 size={16} className="animate-spin" />}
                   {isPending ? "Resetting..." : "Reset Password"}

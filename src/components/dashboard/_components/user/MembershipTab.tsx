@@ -64,7 +64,7 @@ export function MembersTab({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search users..."
-            className="rounded-xl border-slate-200 bg-white pl-9"
+            className="rounded-lg border-slate-200 bg-white pl-9"
           />
         </div>
         <div className="flex gap-2">
@@ -74,7 +74,7 @@ export function MembersTab({
               updateQuery({ roleId: v === "all" ? undefined : v, page: 1 })
             }
           >
-            <SelectTrigger className="w-full rounded-xl border-slate-200 sm:w-36">
+            <SelectTrigger className="w-full rounded-lg border-slate-200 sm:w-36">
               <SelectValue placeholder="All roles" />
             </SelectTrigger>
             <SelectContent>
@@ -92,7 +92,7 @@ export function MembersTab({
               updateQuery({ status: v === "all" ? undefined : v, page: 1 })
             }
           >
-            <SelectTrigger className="w-full rounded-xl border-slate-200 sm:w-40">
+            <SelectTrigger className="w-full rounded-lg border-slate-200 sm:w-40">
               <SelectValue placeholder="All status" />
             </SelectTrigger>
             <SelectContent>

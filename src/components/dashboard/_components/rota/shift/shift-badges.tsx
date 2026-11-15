@@ -26,28 +26,28 @@ export function getShiftTypeBadge(
   switch (type) {
     case "MORNING":
       return (
-        <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 gap-1 font-semibold">
+        <Badge className="bg-info-subtle text-info dark:text-info border border-info gap-1 font-semibold">
           <Sun className="w-3 h-3" />
           {customName || "Morning"}
         </Badge>
       );
     case "AFTERNOON":
       return (
-        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 gap-1 font-semibold">
+        <Badge className="bg-warning-subtle text-warning dark:text-warning border border-warning gap-1 font-semibold">
           <Sunset className="w-3 h-3" />
           {customName || "Afternoon"}
         </Badge>
       );
     case "NIGHT":
       return (
-        <Badge className="bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 gap-1 font-semibold">
+        <Badge className="bg-info-subtle text-info dark:text-info border border-purple-500/30 gap-1 font-semibold">
           <Moon className="w-3 h-3" />
           {customName || "Night"}
         </Badge>
       );
     case "ON_CALL":
       return (
-        <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 gap-1 font-semibold">
+        <Badge className="bg-success-subtle text-success dark:text-success border border-success gap-1 font-semibold">
           <Clock className="w-3 h-3" />
           {customName || "On-Call"}
         </Badge>
@@ -61,19 +61,19 @@ export function getStatusBadge(status: ShiftStatus) {
   switch (status) {
     case "CONFIRMED":
       return (
-        <Badge className="bg-emerald-500/20 text-emerald-600 border border-emerald-500/30">
+        <Badge className="bg-success-subtle text-success border border-success">
           Confirmed
         </Badge>
       );
     case "SCHEDULED":
       return (
-        <Badge className="bg-blue-500/20 text-blue-600 border border-blue-500/30">
+        <Badge className="bg-info-subtle text-info border border-info">
           Scheduled
         </Badge>
       );
     case "SWAP_REQUESTED":
       return (
-        <Badge className="bg-amber-500/20 text-amber-600 border border-amber-500/30">
+        <Badge className="bg-warning-subtle text-warning border border-warning">
           Swap Requested
         </Badge>
       );
@@ -85,13 +85,13 @@ export function getStatusBadge(status: ShiftStatus) {
       );
     case "ABSENT":
       return (
-        <Badge className="bg-red-500/20 text-red-600 border border-red-500/30">
+        <Badge className="bg-destructive-subtle text-destructive border border-destructive">
           Absent
         </Badge>
       );
     case "CANCELLED":
       return (
-        <Badge className="bg-red-500/15 text-red-500 border border-red-500/20">
+        <Badge className="bg-destructive-subtle text-destructive border border-destructive">
           Cancelled
         </Badge>
       );

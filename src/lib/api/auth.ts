@@ -48,6 +48,13 @@ export type LoginResult = {
     defaultCountry?: string;
     defaultTimezone?: string;
     logoUrl?: string | null;
+    currentSubscription?: {
+      id: string;
+      planCode?: string;
+      status: string;
+      trialEndsAt?: string | null;
+      currentPeriodEndsAt?: string | null;
+    } | null;
   };
   member: {
     id: string;

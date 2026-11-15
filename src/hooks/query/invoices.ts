@@ -1,7 +1,12 @@
 "use client";
 
+import { PaginatedDataRes } from "@/interface/http";
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
-import { InvoicesApi, type Invoice, type InvoiceStats } from "@/lib/api/invoices";
+import {
+  InvoicesApi,
+  type Invoice,
+  type InvoiceStats,
+} from "@/lib/api/invoices";
 
 export const invoiceQueryKeys = {
   all: (params?: Record<string, any>) => ["invoices", params] as const,
@@ -10,10 +15,19 @@ export const invoiceQueryKeys = {
 };
 
 export function useInvoicesQuery(
-  params?: { status?: string; patientId?: string; page?: number; limit?: number },
-  options?: Omit<UseQueryOptions<Invoice[], Error>, "queryKey" | "queryFn">
+  params?: {
+    status?: string;
+    patientId?: string;
+    page?: number;
+    limit?: number;
+    search?: string;
+  },
+  options?: Omit<
+    UseQueryOptions<PaginatedDataRes<Invoice>, Error>,
+    "queryKey" | "queryFn"
+  >,
 ) {
-  return useQuery<Invoice[], Error>({
+  return useQuery<PaginatedDataRes<Invoice>, Error>({
     queryKey: invoiceQueryKeys.all(params),
     queryFn: () => InvoicesApi.getInvoices(params),
     staleTime: 30 * 1000,
@@ -22,7 +36,7 @@ export function useInvoicesQuery(
 }
 
 export function useInvoiceStatsQuery(
-  options?: Omit<UseQueryOptions<InvoiceStats, Error>, "queryKey" | "queryFn">
+  options?: Omit<UseQueryOptions<InvoiceStats, Error>, "queryKey" | "queryFn">,
 ) {
   return useQuery<InvoiceStats, Error>({
     queryKey: invoiceQueryKeys.stats(),
@@ -34,7 +48,7 @@ export function useInvoiceStatsQuery(
 
 export function useInvoiceByIdQuery(
   id: string,
-  options?: Omit<UseQueryOptions<Invoice, Error>, "queryKey" | "queryFn">
+  options?: Omit<UseQueryOptions<Invoice, Error>, "queryKey" | "queryFn">,
 ) {
   return useQuery<Invoice, Error>({
     queryKey: invoiceQueryKeys.detail(id),

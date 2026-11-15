@@ -16,9 +16,12 @@ export interface SurgerySchedule {
 }
 
 export const TheatreApi = {
-  async getSchedules(): Promise<SurgerySchedule[]> {
+  async getSchedules(params?: { search?: string; status?: string }): Promise<SurgerySchedule[]> {
     try {
-      return await unwrapApiResponse<SurgerySchedule[]>(apiClient.get("/theatre/schedules"));
+      const queryParams: Record<string, any> = {};
+      if (params?.search) queryParams.search = params.search.trim();
+      if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+      return await unwrapApiResponse<SurgerySchedule[]>(apiClient.get("/theatre/schedules", { params: queryParams }));
     } catch {
       return [];
     }

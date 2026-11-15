@@ -111,12 +111,12 @@ export function RegisterPatientDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <Card className="w-full max-w-4xl border-border/80 bg-card shadow-2xl rounded-2xl overflow-hidden max-h-[92vh] flex flex-col">
-        <CardHeader className="border-b border-border/60 flex flex-row items-center justify-between pb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+      <Card className="w-full max-w-4xl border-border bg-card shadow-lg rounded-lg overflow-hidden max-h-[92vh] flex flex-col">
+        <CardHeader className="border-b border-border flex flex-row items-center justify-between pb-4">
           <div>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <UserPlus className="size-5 text-sky-500" />
+              <UserPlus className="size-5 text-info" />
               In-Facility Patient Intake
             </CardTitle>
             <CardDescription className="text-xs">
@@ -148,7 +148,7 @@ export function RegisterPatientDialog({
                 placeholder="e.g. Chinedu"
                 value={newPatient.firstName}
                 onChange={(e) => set("firstName", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -161,7 +161,7 @@ export function RegisterPatientDialog({
                 placeholder="e.g. Okeke"
                 value={newPatient.lastName}
                 onChange={(e) => set("lastName", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
           </div>
@@ -176,7 +176,7 @@ export function RegisterPatientDialog({
                 placeholder="Middle name / alias"
                 value={newPatient.otherNames}
                 onChange={(e) => set("otherNames", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -189,10 +189,10 @@ export function RegisterPatientDialog({
                   set("sex", value as NewPatientForm["sex"])
                 }
               >
-                <SelectTrigger id="sex" className="h-9 rounded-xl text-xs">
+                <SelectTrigger id="sex" className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Select sex" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="UNKNOWN">Unknown / not disclosed</SelectItem>
                   <SelectItem value="FEMALE">Female</SelectItem>
                   <SelectItem value="MALE">Male</SelectItem>
@@ -210,10 +210,10 @@ export function RegisterPatientDialog({
                   set("gender", val as NewPatientForm["gender"])
                 }
               >
-                <SelectTrigger id="gender" className="h-9 rounded-xl text-xs">
+                <SelectTrigger id="gender" className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Select gender" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="FEMALE">Female</SelectItem>
                   <SelectItem value="MALE">Male</SelectItem>
                   <SelectItem value="OTHER">Other</SelectItem>
@@ -233,7 +233,7 @@ export function RegisterPatientDialog({
                 placeholder="e.g. +234 801 234 5678"
                 value={newPatient.phone}
                 onChange={(e) => set("phone", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -246,7 +246,7 @@ export function RegisterPatientDialog({
                 placeholder="patient@example.com"
                 value={newPatient.email}
                 onChange={(e) => set("email", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
           </div>
@@ -261,7 +261,7 @@ export function RegisterPatientDialog({
                 type="date"
                 value={newPatient.dateOfBirth}
                 onChange={(e) => set("dateOfBirth", e.target.value)}
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -274,11 +274,11 @@ export function RegisterPatientDialog({
               >
                 <SelectTrigger
                   id="bloodGroup"
-                  className="h-9 rounded-xl text-xs"
+                  className="h-9 rounded-lg text-xs"
                 >
                   <SelectValue placeholder="Blood Group" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {BLOOD_GROUPS.map((bg) => (
                     <SelectItem key={bg} value={bg}>
                       {bg}
@@ -295,10 +295,10 @@ export function RegisterPatientDialog({
                 value={newPatient.genotype}
                 onValueChange={(val) => set("genotype", val)}
               >
-                <SelectTrigger id="genotype" className="h-9 rounded-xl text-xs">
+                <SelectTrigger id="genotype" className="h-9 rounded-lg text-xs">
                   <SelectValue placeholder="Genotype" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {GENOTYPES.map((g) => (
                     <SelectItem key={g} value={g}>
                       {g}
@@ -318,57 +318,57 @@ export function RegisterPatientDialog({
               placeholder="Street, City, State"
               value={newPatient.address}
               onChange={(e) => set("address", e.target.value)}
-              className="h-9 rounded-xl text-xs"
+              className="h-9 rounded-lg text-xs"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="maritalStatus" className="text-xs font-semibold">Marital Status</Label>
-              <Input id="maritalStatus" placeholder="e.g. Single" value={newPatient.maritalStatus} onChange={(e) => set("maritalStatus", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="maritalStatus" placeholder="e.g. Single" value={newPatient.maritalStatus} onChange={(e) => set("maritalStatus", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="nationality" className="text-xs font-semibold">Nationality</Label>
-              <Input id="nationality" placeholder="e.g. Nigerian" value={newPatient.nationality} onChange={(e) => set("nationality", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="nationality" placeholder="e.g. Nigerian" value={newPatient.nationality} onChange={(e) => set("nationality", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="language" className="text-xs font-semibold">Preferred Language</Label>
-              <Input id="language" placeholder="e.g. English" value={newPatient.language} onChange={(e) => set("language", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="language" placeholder="e.g. English" value={newPatient.language} onChange={(e) => set("language", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="religion" className="text-xs font-semibold">Religion</Label>
-              <Input id="religion" placeholder="Optional" value={newPatient.religion} onChange={(e) => set("religion", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="religion" placeholder="Optional" value={newPatient.religion} onChange={(e) => set("religion", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="city" className="text-xs font-semibold">City</Label>
-              <Input id="city" value={newPatient.city} onChange={(e) => set("city", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="city" value={newPatient.city} onChange={(e) => set("city", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="stateProvince" className="text-xs font-semibold">State / Province</Label>
-              <Input id="stateProvince" value={newPatient.stateProvince} onChange={(e) => set("stateProvince", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="stateProvince" value={newPatient.stateProvince} onChange={(e) => set("stateProvince", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="country" className="text-xs font-semibold">Country</Label>
-              <Input id="country" value={newPatient.country} onChange={(e) => set("country", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="country" value={newPatient.country} onChange={(e) => set("country", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="postalCode" className="text-xs font-semibold">Postal Code</Label>
-              <Input id="postalCode" value={newPatient.postalCode} onChange={(e) => set("postalCode", e.target.value)} className="h-9 rounded-xl text-xs" />
+              <Input id="postalCode" value={newPatient.postalCode} onChange={(e) => set("postalCode", e.target.value)} className="h-9 rounded-lg text-xs" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="patientImage" className="text-xs font-semibold">
                 Patient Photo
               </Label>
-              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
+              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
                 {isUploadingImage ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
                 ) : (
@@ -388,7 +388,7 @@ export function RegisterPatientDialog({
                 <img
                   src={newPatient.patientImage}
                   alt="Selected patient"
-                  className="mt-2 size-16 rounded-xl border border-border object-cover"
+                  className="mt-2 size-16 rounded-lg border border-border object-cover"
                 />
               )}
             </div>
@@ -407,11 +407,11 @@ export function RegisterPatientDialog({
             >
               <SelectTrigger
                 id="primaryLocationId"
-                className="h-9 rounded-xl text-xs"
+                className="h-9 rounded-lg text-xs"
               >
                 <SelectValue placeholder="Select a location" />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
+              <SelectContent className="rounded-lg">
                 {locations?.map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.name}
@@ -421,13 +421,13 @@ export function RegisterPatientDialog({
             </Select>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-border/60">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               Cancel
             </Button>
@@ -435,7 +435,7 @@ export function RegisterPatientDialog({
               type="submit"
               size="sm"
               disabled={createPatientMutation.isPending}
-              className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold"
+              className="rounded-lg bg-primary text-white font-semibold"
             >
               {createPatientMutation.isPending
                 ? "Generating MRN..."

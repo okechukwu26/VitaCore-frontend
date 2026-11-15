@@ -80,7 +80,7 @@ export function ReviewTimesheetDialog({
                                 variant={decision === "APPROVED" ? "default" : "outline"}
                                 className={
                                     decision === "APPROVED"
-                                        ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                        ? "bg-success-subtle text-white hover:bg-success-subtle"
                                         : ""
                                 }
                                 onClick={() => setDecision("APPROVED")}
@@ -93,7 +93,7 @@ export function ReviewTimesheetDialog({
                                 variant={decision === "REJECTED" ? "default" : "outline"}
                                 className={
                                     decision === "REJECTED"
-                                        ? "bg-rose-600 text-white hover:bg-rose-700"
+                                        ? "bg-destructive-subtle text-white hover:bg-destructive-subtle"
                                         : ""
                                 }
                                 onClick={() => setDecision("REJECTED")}

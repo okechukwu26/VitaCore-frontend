@@ -24,11 +24,11 @@ function DepartmentCardImpl({
   onDeactivate,
 }: DepartmentCardProps) {
   return (
-    <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+    <Card className="border-border bg-card/70">
       <CardContent className="p-4 space-y-2.5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-destructive-subtle text-destructive dark:text-destructive">
               <Building2 className="size-4" />
             </div>
             <div>
@@ -37,9 +37,9 @@ function DepartmentCardImpl({
               </p>
               <Badge
                 variant="outline"
-                className={`mt-0.5 text-[10px] ${
+                className={`mt-0.5 text-xs ${
                   department.status === "ACTIVE"
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    ? "border-success bg-success-subtle text-success dark:text-success"
                     : "border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400"
                 }`}
               >
@@ -61,7 +61,7 @@ function DepartmentCardImpl({
               {department.status === "ACTIVE" && (
                 <DropdownMenuItem
                   onClick={() => onDeactivate(department)}
-                  className="text-rose-600 dark:text-rose-400"
+                  className="text-destructive dark:text-destructive"
                 >
                   Deactivate
                 </DropdownMenuItem>
@@ -76,7 +76,7 @@ function DepartmentCardImpl({
           </p>
         )}
 
-        <div className="flex sm:direction-column items-center gap-3 pt-1 text-[11px] text-muted-foreground">
+        <div className="flex sm:direction-column items-center gap-3 pt-1 text-xs text-muted-foreground">
           <span className="flex items-center min-w-0 truncate">
             <MapPin className="size-3 mr-1 shrink-0 opacity-70" />
             <span className="truncate">
@@ -92,7 +92,7 @@ function DepartmentCardImpl({
         </div>
         <Badge
           variant="outline"
-          className="shrink-0 border-sky-500/30 bg-sky-500/10 text-[10px] font-medium capitalize text-sky-600 dark:text-sky-400"
+          className="shrink-0 border-info bg-info-subtle text-xs font-medium capitalize text-info dark:text-info"
         >
           {department.location.type.toLowerCase()}
         </Badge>

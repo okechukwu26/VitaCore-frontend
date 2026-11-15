@@ -25,7 +25,7 @@ function DashboardHeaderImpl({
         <div className="flex items-center gap-2">
           <Badge
             variant="outline"
-            className="border-primary/40 bg-primary/10 text-primary"
+            className="border-primary bg-accent text-primary"
           >
             <Stethoscope className="size-3.5 mr-1" />
             Executive Administrator Workspace
@@ -34,7 +34,7 @@ function DashboardHeaderImpl({
             Facility ID: {facilityId}
           </span>
         </div>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
           Hospital Operations & Multi-Tenant Control
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
@@ -47,7 +47,7 @@ function DashboardHeaderImpl({
         <Button
           size="sm"
           variant="outline"
-          className="rounded-xl border-border/80 text-xs"
+          className="rounded-lg border-border text-xs"
           onClick={handleExport}
         >
           <Download className="size-3.5 mr-1.5" />
@@ -56,7 +56,7 @@ function DashboardHeaderImpl({
 
         <Button
           size="sm"
-          className="rounded-xl bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white font-semibold shadow-md text-xs"
+          className="rounded-lg bg-primary text-white font-semibold text-xs"
           onClick={onInviteStaff}
         >
           <UserPlus className="size-3.5 mr-1.5" />

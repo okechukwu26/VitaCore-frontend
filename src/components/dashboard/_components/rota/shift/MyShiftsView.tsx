@@ -24,7 +24,7 @@ export function MyShiftsView({
   onRequestSwap,
 }: MyShiftsViewProps) {
   return (
-    <Card className="border shadow-xs rounded-2xl">
+    <Card className="border shadow-xs rounded-lg">
       <CardHeader className="p-5 border-b flex flex-row items-center justify-between">
         <div>
           <CardTitle className="text-base font-bold flex items-center gap-2">

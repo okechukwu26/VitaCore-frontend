@@ -8,6 +8,7 @@ import type {
   PatientLoginResult,
   PatientRegisterResult,
 } from "@/lib/api/auth";
+import { isTrialExpired as checkTrialExpired } from "@/lib/subscription-utils";
 
 type AuthUser = LoginResult["user"];
 type AuthTenant = LoginResult["tenant"];
@@ -53,6 +54,7 @@ export type AuthState = {
 
   updatePatientAccount: () => void;
   updateUser: () => void;
+  updateTenantSubscription: (subscription: any) => void;
   setPreviewRoleId: (roleId: string | null, permissions: string[]) => void;
   clearSession: () => void;
   isActive: boolean;
@@ -64,6 +66,7 @@ export type AuthState = {
   hasAnyPermission: (permissionCodes: string[]) => boolean;
   isOwner: () => boolean;
   isOwnerOrAdmin: () => boolean;
+  isTrialExpired: () => boolean;
   setTokens: (accessToken: string, refreshToken?: string) => void;
   clearAuth: () => void;
 };
@@ -160,6 +163,12 @@ export const useAuthStore = create<AuthState>()(
             ? { ...state.user, hasChangePassword: true }
             : state.user,
         })),
+      updateTenantSubscription: (subscription: any) =>
+        set((state) => ({
+          tenant: state.tenant
+            ? { ...state.tenant, currentSubscription: subscription }
+            : state.tenant,
+        })),
 
       setPreviewRoleId: (roleId, permissions) =>
         set({
@@ -228,6 +237,13 @@ export const useAuthStore = create<AuthState>()(
         if (permissionCodes.length === 0) return true;
         if (state.member?.type === "OWNER") return true;
         return permissionCodes.some((code) => state.permissions.has(code));
+      },
+
+      isTrialExpired: (): boolean => {
+        const state = get();
+        // Patients never have a trial subscription blocker
+        if (state.account || state.patient) return false;
+        return checkTrialExpired(state.tenant?.currentSubscription);
       },
     }),
     {

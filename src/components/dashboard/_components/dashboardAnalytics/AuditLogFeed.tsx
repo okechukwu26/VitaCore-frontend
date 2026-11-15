@@ -27,7 +27,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
   const handleFilterClick = useCallback((f: AuditFilter) => setFilter(f), []);
 
   return (
-    <Card className="glass-card border-border/60 bg-card/70 backdrop-blur-md">
+    <Card className="border-border bg-card/70">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -39,7 +39,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
               and financial transactions
             </CardDescription>
           </div>
-          <div className="inline-flex rounded-xl border border-border/60 bg-muted/40 p-1">
+          <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
             {FILTERS.map((f) => (
               <button
                 key={f}
@@ -58,7 +58,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/40 bg-background/40">
+        <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border/40 bg-background/40">
           {filteredLogs.length === 0 && (
             <p className="p-4 text-center text-xs text-muted-foreground">
               No events for this filter.
@@ -70,12 +70,12 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
               className="flex items-center justify-between p-3 text-xs hover:bg-muted/20 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="flex size-7 items-center justify-center rounded-lg bg-accent text-primary">
                   <Activity className="size-3.5" />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">{log.action}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     by{" "}
                     <span className="font-medium text-foreground">
                       {log.actorName}
@@ -85,10 +85,10 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
                 </div>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground">
-                <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground uppercase">
+                <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground uppercase">
                   {log.module}
                 </span>
-                <span className="flex items-center text-[11px]">
+                <span className="flex items-center text-xs">
                   <Clock className="size-3 mr-1 opacity-70" />
                   {new Date(log.occurredAt).toLocaleString()}
                 </span>

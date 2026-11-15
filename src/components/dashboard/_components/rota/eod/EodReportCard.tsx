@@ -45,28 +45,28 @@ import {
 import { BreakList } from "../attendance/BreakList";
 
 const SEVERITY_TONE: Record<string, string> = {
-  LOW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300",
+  LOW: "bg-warning-subtle text-warning dark:bg-warning-subtle dark:text-warning",
   MEDIUM:
-    "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-  HIGH: "bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300",
-  CRITICAL: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
+    "bg-warning-subtle text-warning dark:bg-warning-subtle dark:text-warning",
+  HIGH: "bg-warning-subtle text-warning dark:bg-warning-subtle dark:text-warning",
+  CRITICAL: "bg-destructive-subtle text-destructive dark:bg-destructive-subtle dark:text-destructive",
 };
 
 const REVIEW_BADGES: Record<string, { label: string; className: string }> = {
   PENDING: {
     label: "Awaiting Review",
     className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
+      "bg-warning-subtle text-warning dark:text-warning border-warning",
   },
   CHANGES_REQUESTED: {
     label: "Changes Requested",
     className:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
+      "bg-destructive-subtle text-destructive dark:text-destructive border-destructive",
   },
   APPROVED: {
     label: "Approved",
     className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+      "bg-success-subtle text-success dark:text-success border-success",
   },
 };
 
@@ -75,7 +75,7 @@ const fullName = (p?: { firstName: string; lastName: string } | null) =>
 
 const Stat = ({ title, value }: { title: string; value: string }) => (
   <div className="rounded-lg border bg-background px-2.5 py-1.5">
-    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
       {title}
     </p>
     <p className="text-sm font-semibold text-foreground">{value}</p>
@@ -85,7 +85,7 @@ const Stat = ({ title, value }: { title: string; value: string }) => (
 const Field = ({ title, value }: { title: string; value?: string | null }) =>
   value ? (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {title}
       </p>
       <p className="mt-0.5 whitespace-pre-wrap text-xs leading-5 text-foreground">
@@ -180,7 +180,7 @@ export function EodReportCard({
   console.log(r.reviewStatus);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs transition-all hover:border-border">
+    <article className="overflow-hidden rounded-lg border border-border bg-card shadow-xs transition-all hover:border-border">
       <div className="space-y-3 p-3 sm:p-4">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -222,7 +222,7 @@ export function EodReportCard({
             {incidents.map((inc, i) => (
               <span
                 key={inc.id || i}
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   SEVERITY_TONE[inc.severity] ??
                   "bg-muted text-muted-foreground"
                 }`}
@@ -232,7 +232,7 @@ export function EodReportCard({
             ))}
             <Badge
               variant="outline"
-              className={`px-2 py-0.5 text-[10px] font-bold ${badgeConfig.className}`}
+              className={`px-2 py-0.5 text-xs font-bold ${badgeConfig.className}`}
             >
               {badgeConfig.label}
             </Badge>
@@ -330,8 +330,8 @@ export function EodReportCard({
           <div
             className={`rounded-lg border p-3 ${
               r.reviewStatus === "CHANGES_REQUESTED"
-                ? "border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-200"
-                : "border-border/80 bg-muted/30"
+                ? "border-destructive bg-destructive-subtle text-destructive dark:border-destructive dark:bg-destructive-subtle dark:text-destructive"
+                : "border-border bg-muted/30"
             }`}
           >
             <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -361,7 +361,7 @@ export function EodReportCard({
                 </span>
               )}
               {r.reviewStatus === "APPROVED" && (
-                <span className="inline-flex items-center gap-1 text-emerald-600">
+                <span className="inline-flex items-center gap-1 text-success">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Approved by {reviewer || "Supervisor"}
                 </span>
@@ -385,7 +385,7 @@ export function EodReportCard({
             <div className="space-y-3 border-t p-3 animate-in fade-in slide-in-from-top-1 sm:p-4">
               {breaks.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Breaks
                   </p>
                   <BreakList breaks={breaks} />
@@ -408,17 +408,17 @@ export function EodReportCard({
               )}
 
               {incidents.length > 0 && (
-                <div className="space-y-2 rounded-lg border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900 dark:bg-rose-950/20">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <div className="space-y-2 rounded-lg border border-destructive bg-destructive-subtle p-3 dark:border-destructive dark:bg-destructive-subtle">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-destructive dark:text-destructive">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     Incidents Logged ({incidents.length})
                   </p>
                   {incidents.map((inc, i) => (
                     <div
                       key={inc.id || i}
-                      className="rounded-md border border-rose-200/60 bg-background/80 p-2.5 text-xs"
+                      className="rounded-md border border-destructive bg-background/80 p-2.5 text-xs"
                     >
-                      <p className="font-semibold text-rose-800 dark:text-rose-200">
+                      <p className="font-semibold text-destructive dark:text-destructive">
                         Severity: {label(inc.severity)}
                       </p>
                       <Field title="Description" value={inc.description} />
@@ -458,7 +458,7 @@ export function EodReportCard({
                   }
                   className={
                     reviewDecision === "APPROVED"
-                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      ? "bg-success-subtle text-white hover:bg-success-subtle"
                       : ""
                   }
                   onClick={() => setReviewDecision("APPROVED")}
@@ -475,7 +475,7 @@ export function EodReportCard({
                   }
                   className={
                     reviewDecision === "CHANGES_REQUESTED"
-                      ? "bg-rose-600 text-white hover:bg-rose-700"
+                      ? "bg-destructive-subtle text-white hover:bg-destructive-subtle"
                       : ""
                   }
                   onClick={() => setReviewDecision("CHANGES_REQUESTED")}

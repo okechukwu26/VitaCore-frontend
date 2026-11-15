@@ -77,7 +77,7 @@ export function ShiftTemplateModal({
         <form onSubmit={onSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              Shift Name <span className="text-red-500">*</span>
+              Shift Name <span className="text-destructive">*</span>
             </Label>
             <Input
               value={templateForm.name}
@@ -140,7 +140,7 @@ export function ShiftTemplateModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
-                Start Time (HH:mm) <span className="text-red-500">*</span>
+                Start Time (HH:mm) <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="time"
@@ -158,7 +158,7 @@ export function ShiftTemplateModal({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
-                End Time (HH:mm) <span className="text-red-500">*</span>
+                End Time (HH:mm) <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="time"

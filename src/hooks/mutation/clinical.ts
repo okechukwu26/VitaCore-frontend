@@ -26,6 +26,8 @@ export function useRecordVitalsMutation(
     ...options,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["clinical"] });
+      queryClient.invalidateQueries({ queryKey: ["encounters"] });
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
       toast.success("Vitals recorded successfully and routed to clinician queue");
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);

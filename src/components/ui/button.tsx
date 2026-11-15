@@ -10,9 +10,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-md",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         outline:
-          "border-border/80 bg-background/60 hover:bg-muted hover:text-foreground hover:border-primary/40",
+          "border-border bg-background hover:bg-muted hover:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
@@ -25,11 +25,11 @@ const buttonVariants = cva(
         default: "h-9 gap-1.5 px-4 text-xs font-semibold rounded-lg",
         xs: "h-6 gap-1 rounded-md px-2 text-[0.6875rem]",
         sm: "h-8 gap-1.5 px-3 text-xs font-semibold rounded-lg",
-        lg: "h-11 gap-2 px-6 text-sm font-semibold rounded-xl",
+        lg: "h-11 gap-2 px-6 text-sm font-semibold rounded-lg",
         icon: "size-9 rounded-lg",
         "icon-xs": "size-6 rounded-md",
         "icon-sm": "size-7 rounded-md",
-        "icon-lg": "size-11 rounded-xl",
+        "icon-lg": "size-11 rounded-lg",
       },
     },
     defaultVariants: {

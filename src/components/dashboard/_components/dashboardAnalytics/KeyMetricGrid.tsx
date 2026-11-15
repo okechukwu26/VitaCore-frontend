@@ -35,7 +35,7 @@ function KeyMetricsGridImpl({
         trend: Number(revenue?.percentChange ?? 0) >= 0 ? "up" : "down",
         icon: CreditCard,
         iconClassName:
-          "from-emerald-500/20 to-teal-500/10 text-emerald-600 dark:text-emerald-400",
+          "from-emerald-500/20 to-teal-500/10 text-success dark:text-success",
       },
       {
         title: "Registered Patients",
@@ -44,7 +44,7 @@ function KeyMetricsGridImpl({
         trend: "up",
         icon: Users,
         iconClassName:
-          "from-sky-500/20 to-blue-500/10 text-sky-600 dark:text-sky-400",
+          "from-sky-500/20 to-blue-500/10 text-info dark:text-info",
       },
       {
         title: "Active Staff Accounts",
@@ -53,7 +53,7 @@ function KeyMetricsGridImpl({
         trend: "neutral",
         icon: UserCheck,
         iconClassName:
-          "from-violet-500/20 to-purple-500/10 text-violet-600 dark:text-violet-400",
+          "from-violet-500/20 to-purple-500/10 text-info dark:text-info",
       },
       {
         title: "Bed Occupancy Rate",
@@ -62,7 +62,7 @@ function KeyMetricsGridImpl({
         trend: "up",
         icon: BedDouble,
         iconClassName:
-          "from-amber-500/20 to-orange-500/10 text-amber-600 dark:text-amber-400",
+          "from-amber-500/20 to-orange-500/10 text-warning dark:text-warning",
       },
     ],
     [

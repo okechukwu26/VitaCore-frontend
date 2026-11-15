@@ -96,7 +96,7 @@ export function AuditLogView() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Total Audit Entries</span>
@@ -109,22 +109,22 @@ export function AuditLogView() {
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-xs">
+        <Card className="border-success bg-success-subtle shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="flex items-center justify-between text-xs text-success dark:text-success">
               <span>Clinical Operations</span>
-              <Activity className="h-4 w-4 text-emerald-600" />
+              <Activity className="h-4 w-4 text-success" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <CardTitle className="text-2xl font-bold text-success dark:text-success">
               {logs.filter((l) => l.entityType === "Theatre" || l.entityType === "MAR" || l.entityType === "Patient").length}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xs text-emerald-600/80">Surgeries, MAR, triage</div>
+            <div className="text-xs text-success/80">Surgeries, MAR, triage</div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Security & Config</span>
@@ -139,13 +139,13 @@ export function AuditLogView() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 shadow-xs">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
               <span>Integrity Verification</span>
               <UserCheck className="h-4 w-4 text-muted-foreground" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600">100%</CardTitle>
+            <CardTitle className="text-2xl font-bold text-success">100%</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">Cryptographic signature valid</div>
@@ -154,7 +154,7 @@ export function AuditLogView() {
       </div>
 
       {/* Filter and Log Table */}
-      <Card className="border-border/60 shadow-xs">
+      <Card className="border-border shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="relative w-full sm:w-80">
@@ -220,7 +220,7 @@ export function AuditLogView() {
                         {log.actor}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge variant="outline" className="font-mono text-[10px]">
+                        <Badge variant="outline" className="font-mono text-xs">
                           {log.action}
                         </Badge>
                       </td>

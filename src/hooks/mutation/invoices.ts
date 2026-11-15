@@ -20,7 +20,8 @@ export function useCreateInvoiceMutation(
     ...options,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
-      toast.success(`Invoice ${data.invoiceNumber} created successfully`);
+      const num = data.invoiceNo || data.invoiceNumber || "";
+      toast.success(`Invoice ${num} created successfully`);
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }

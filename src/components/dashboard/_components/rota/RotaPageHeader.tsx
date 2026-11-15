@@ -21,7 +21,7 @@ export function RotaPageHeader({
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div>
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-primary/10 text-primary">
+          <div className="p-2 rounded-lg bg-accent text-primary">
             <CalendarDays className="w-6 h-6" />
           </div>
           <div>
@@ -51,7 +51,7 @@ export function RotaPageHeader({
           variant="outline"
           size="sm"
           onClick={onOpenAutoGenerate}
-          className="gap-2 border-primary/30 text-primary hover:bg-primary/10 shadow-xs font-semibold"
+          className="gap-2 border-primary text-primary hover:bg-accent shadow-xs font-semibold"
         >
           <Sparkles className="w-4 h-4 text-primary animate-pulse" />
           <span>Auto-Generate Rota</span>
@@ -63,7 +63,7 @@ export function RotaPageHeader({
           onClick={onOpenNewTemplate}
           className="gap-2 shadow-xs"
         >
-          <Layers className="w-4 h-4 text-blue-500" />
+          <Layers className="w-4 h-4 text-info" />
           <span>New Shift Definition</span>
         </Button>
 

@@ -208,7 +208,7 @@ export function AppointmentsView() {
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
-              className="border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 font-semibold"
+              className="border-info bg-info-subtle text-info dark:text-info font-semibold"
             >
               <CalendarCheck className="size-3.5 mr-1" />
               Front Desk & Clinical Scheduling
@@ -217,7 +217,7 @@ export function AppointmentsView() {
               Total: {total} Bookings
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl text-foreground">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl text-foreground">
             Appointments & Consultations
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -227,7 +227,7 @@ export function AppointmentsView() {
 
         <Button
           onClick={() => setIsBookOpen(true)}
-          className="rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white font-semibold shadow-md hover:shadow-lg gap-2 self-start sm:self-auto"
+          className="rounded-lg bg-primary text-white font-semibold gap-2 self-start sm:self-auto"
         >
           <Plus className="size-4" />
           <span>Book Appointment</span>
@@ -236,65 +236,65 @@ export function AppointmentsView() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs">
+        <Card className="rounded-lg border border-border bg-card shadow-xs">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Upcoming / Pending
               </p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">
+              <p className="text-2xl font-semibold text-foreground mt-1">
                 {appointments.filter((a) => a.status === "PENDING" || a.status === "CONFIRMED").length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 border border-sky-500/20">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info border border-info">
               <Calendar className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs">
+        <Card className="rounded-lg border border-border bg-card shadow-xs">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Checked In
               </p>
-              <p className="text-2xl font-extrabold text-teal-600 mt-1">
+              <p className="text-2xl font-semibold text-primary mt-1">
                 {appointments.filter((a) => a.status === "CHECKED_IN").length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 border border-teal-500/20">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-accent text-primary border border-primary">
               <UserCheck className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs">
+        <Card className="rounded-lg border border-border bg-card shadow-xs">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 In Progress
               </p>
-              <p className="text-2xl font-extrabold text-amber-600 mt-1">
+              <p className="text-2xl font-semibold text-warning mt-1">
                 {appointments.filter((a) => a.status === "IN_PROGRESS").length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-warning-subtle text-warning border border-warning">
               <Activity className="size-5" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs">
+        <Card className="rounded-lg border border-border bg-card shadow-xs">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Completed
               </p>
-              <p className="text-2xl font-extrabold text-emerald-600 mt-1">
+              <p className="text-2xl font-semibold text-success mt-1">
                 {appointments.filter((a) => a.status === "COMPLETED").length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-success-subtle text-success border border-success">
               <CheckCircle2 className="size-5" />
             </div>
           </CardContent>
@@ -302,7 +302,7 @@ export function AppointmentsView() {
       </div>
 
       {/* Filter and Search Bar */}
-      <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs">
+      <Card className="rounded-lg border border-border bg-card shadow-xs">
         <CardContent className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {/* Search Input */}
@@ -314,7 +314,7 @@ export function AppointmentsView() {
                 onChange={(e) =>
                   updateQuery({ search: e.target.value, page: 1 })
                 }
-                className="pl-9 h-10 rounded-xl bg-background/60 text-xs shadow-xs"
+                className="pl-9 h-10 rounded-lg bg-background text-xs shadow-xs"
               />
             </div>
 
@@ -329,10 +329,10 @@ export function AppointmentsView() {
                   })
                 }
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue placeholder="All Facility Locations" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   <SelectItem value="ALL">All Facility Locations</SelectItem>
                   {locations.map((loc) => (
                     <SelectItem key={loc.id} value={loc.id}>
@@ -354,10 +354,10 @@ export function AppointmentsView() {
                   })
                 }
               >
-                <SelectTrigger size="lg" className="h-10 rounded-xl bg-background/60 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectContent className="rounded-lg">
                   {statusTabs.map((tab) => (
                     <SelectItem key={tab.value} value={tab.value}>
                       {tab.label}
@@ -386,7 +386,7 @@ export function AppointmentsView() {
                       page: 1,
                     })
                   }
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/50 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
@@ -426,7 +426,7 @@ export function AppointmentsView() {
       )}
 
       {/* Main Content Area: Responsive Table (Desktop) / Cards (Mobile) */}
-      <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xs overflow-hidden">
+      <Card className="rounded-lg border border-border bg-card shadow-xs overflow-hidden">
         {/* Desktop / Tablet Table View */}
         <div className="hidden md:block">
           <AppointmentTable
@@ -486,7 +486,7 @@ export function AppointmentsView() {
                   <SelectTrigger size="sm" className="h-7 w-16 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="5">5</SelectItem>
                     <SelectItem value="10">10</SelectItem>
                     <SelectItem value="20">20</SelectItem>

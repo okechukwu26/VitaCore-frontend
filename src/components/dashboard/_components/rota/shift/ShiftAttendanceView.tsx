@@ -312,9 +312,9 @@ export function ShiftAttendanceView() {
   return (
     <div className="space-y-6">
       {/* Visual Workflow Steps Guide */}
-      <Card className="border-border/70 bg-gradient-to-r from-card via-background to-card shadow-xs overflow-hidden">
+      <Card className="border-border bg-primary shadow-xs overflow-hidden">
         <CardContent className="p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3 mb-3">
+          <div className="flex items-center justify-between gap-2 border-b border-border pb-3 mb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-primary" />
               <span className="text-xs font-bold uppercase tracking-wider text-foreground">
@@ -329,13 +329,13 @@ export function ShiftAttendanceView() {
           <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
             {/* Step 1 */}
             <div
-              className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${currentStep === 1
-                ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs"
+              className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 1
+                ? "border-primary bg-accent text-primary font-semibold shadow-xs"
                 : "border-border/50 bg-muted/30 text-muted-foreground"
                 }`}
             >
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${currentStep === 1
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 1
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground"
                   }`}
@@ -344,7 +344,7 @@ export function ShiftAttendanceView() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">1. Shift Roster</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   Assigned duty
                 </p>
               </div>
@@ -352,13 +352,13 @@ export function ShiftAttendanceView() {
 
             {/* Step 2 */}
             <div
-              className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${currentStep === 2
-                ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs"
+              className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 2
+                ? "border-primary bg-accent text-primary font-semibold shadow-xs"
                 : "border-border/50 bg-muted/30 text-muted-foreground"
                 }`}
             >
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${currentStep === 2
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 2
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground"
                   }`}
@@ -367,7 +367,7 @@ export function ShiftAttendanceView() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">2. Clock In</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   -5m before start
                 </p>
               </div>
@@ -375,14 +375,14 @@ export function ShiftAttendanceView() {
 
             {/* Step 3 */}
             <div
-              className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${currentStep === 3
-                ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold shadow-xs"
+              className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 3
+                ? "border-success bg-success-subtle text-success dark:text-success font-semibold shadow-xs"
                 : "border-border/50 bg-muted/30 text-muted-foreground"
                 }`}
             >
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${currentStep === 3
-                  ? "bg-emerald-600 text-white"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 3
+                  ? "bg-success-subtle text-white"
                   : "bg-muted text-muted-foreground"
                   }`}
               >
@@ -390,7 +390,7 @@ export function ShiftAttendanceView() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">3. Shift & Break</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {isOnBreak ? "On Break (Paused)" : "Live active duty"}
                 </p>
               </div>
@@ -398,13 +398,13 @@ export function ShiftAttendanceView() {
 
             {/* Step 4 */}
             <div
-              className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${currentStep === 4
-                ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs"
+              className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 4
+                ? "border-primary bg-accent text-primary font-semibold shadow-xs"
                 : "border-border/50 bg-muted/30 text-muted-foreground"
                 }`}
             >
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${currentStep === 4
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 4
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground"
                   }`}
@@ -413,7 +413,7 @@ export function ShiftAttendanceView() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">4. Clock Out</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   End of shift
                 </p>
               </div>
@@ -421,14 +421,14 @@ export function ShiftAttendanceView() {
 
             {/* Step 5 */}
             <div
-              className={`flex items-center gap-2 rounded-xl p-2.5 border transition-all ${currentStep === 5
-                ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold shadow-xs"
+              className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 5
+                ? "border-warning bg-warning-subtle text-warning dark:text-warning font-semibold shadow-xs"
                 : "border-border/50 bg-muted/30 text-muted-foreground"
                 }`}
             >
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${currentStep === 5
-                  ? "bg-amber-500 text-white"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 5
+                  ? "bg-warning-subtle text-white"
                   : "bg-muted text-muted-foreground"
                   }`}
               >
@@ -436,20 +436,20 @@ export function ShiftAttendanceView() {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">5. EOD Handover</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   Clinical handover
                 </p>
               </div>
             </div>
 
             {/* Step 6 */}
-            <div className="flex items-center gap-2 rounded-xl p-2.5 border border-border/50 bg-muted/30 text-muted-foreground">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-[11px] font-bold">
+            <div className="flex items-center gap-2 rounded-lg p-2.5 border border-border/50 bg-muted/30 text-muted-foreground">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-xs font-bold">
                 6
               </div>
               <div className="min-w-0">
                 <p className="truncate font-medium">6. Timesheet</p>
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   Period clearance
                 </p>
               </div>
@@ -460,17 +460,17 @@ export function ShiftAttendanceView() {
 
       {/* Accidental Clock-out Recovery Alert */}
       {accidentalClockoutCandidate && (
-        <Card className="border-amber-500/40 bg-amber-500/10 shadow-xs">
+        <Card className="border-warning bg-warning-subtle shadow-xs">
           <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-amber-500/20 p-2.5 text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="rounded-lg bg-warning-subtle p-2.5 text-warning dark:text-warning shrink-0">
                 <RotateCcw className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="font-bold text-amber-900 dark:text-amber-200">
+                <h4 className="font-bold text-warning dark:text-warning">
                   Clocked out early by mistake?
                 </h4>
-                <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+                <p className="mt-0.5 text-xs text-warning dark:text-warning">
                   You clocked out of{" "}
                   <strong>
                     {accidentalClockoutCandidate.shiftTemplateName ||
@@ -498,7 +498,7 @@ export function ShiftAttendanceView() {
                 handleReopenAttendance(accidentalClockoutCandidate.id)
               }
               disabled={reopenAttendance.isPending}
-              className="bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 gap-1.5 shadow-sm"
+              className="bg-warning-subtle hover:bg-warning-subtle text-white font-semibold shrink-0 gap-1.5 shadow-sm"
             >
               <RotateCcw className="h-4 w-4" />
               {reopenAttendance.isPending ? "Resuming…" : "Resume Shift Session"}
@@ -510,8 +510,8 @@ export function ShiftAttendanceView() {
       {/* Main Dual-Column Panel */}
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
         {/* Navigation / Duty station */}
-        <aside className="rounded-xl border border-border/70 bg-card p-3 shadow-xs lg:self-start">
-          <div className="border-b border-border/70 px-2 pb-3">
+        <aside className="rounded-lg border border-border bg-card p-3 shadow-xs lg:self-start">
+          <div className="border-b border-border px-2 pb-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Duty Station
             </p>
@@ -549,11 +549,11 @@ export function ShiftAttendanceView() {
         {/* Action Main Area */}
         <main className="min-w-0">
           {displayedSection === "clock-in" ? (
-            <Card className="overflow-hidden border-border/70 shadow-sm">
+            <Card className="overflow-hidden border-border shadow-sm">
               <div className="h-1.5 bg-primary" />
               <CardHeader className="pb-4">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-primary/10 p-2.5 text-primary">
+                  <div className="rounded-lg bg-accent p-2.5 text-primary">
                     <LogIn className="h-5 w-5" />
                   </div>
                   <div>
@@ -571,14 +571,14 @@ export function ShiftAttendanceView() {
                     Checking your attendance status…
                   </p>
                 ) : activeAttendance ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+                  <div className="rounded-lg border border-success bg-success-subtle p-5 dark:border-success dark:bg-success-subtle">
                     <div className="flex gap-3">
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
                       <div>
-                        <p className="font-semibold text-emerald-900 dark:text-emerald-200">
+                        <p className="font-semibold text-success dark:text-success">
                           You are currently clocked in
                         </p>
-                        <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-300">
+                        <p className="mt-1 text-sm text-success dark:text-success">
                           Started at {formatTime(activeAttendance.clockInTime)}.
                           {isOnBreak && " (Shift currently paused on break)."}
                         </p>
@@ -593,7 +593,7 @@ export function ShiftAttendanceView() {
                     </Button>
                   </div>
                 ) : !targetShift || !shiftWindow ? (
-                  <div className="rounded-xl border border-dashed p-8 text-center">
+                  <div className="rounded-lg border border-dashed p-8 text-center">
                     <ClipboardCheck className="mx-auto h-8 w-8 text-muted-foreground" />
                     <p className="mt-3 font-medium">
                       No attendance due right now
@@ -605,8 +605,8 @@ export function ShiftAttendanceView() {
                   </div>
                 ) : (
                   <div
-                    className={`rounded-xl border p-5 ${shiftWindow.canClockIn
-                      ? "border-primary/30 bg-primary/5"
+                    className={`rounded-lg border p-5 ${shiftWindow.canClockIn
+                      ? "border-primary bg-accent"
                       : "border-border bg-muted/30"
                       }`}
                   >
@@ -657,7 +657,7 @@ export function ShiftAttendanceView() {
                         )}
                       </Button>
                     </div>
-                    <p className="mt-4 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                    <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
                       Clock-in opens at{" "}
                       {formatTime(shiftWindow.opensAt.toISOString())} (5 mins
                       prior to scheduled start).
@@ -667,11 +667,11 @@ export function ShiftAttendanceView() {
               </CardContent>
             </Card>
           ) : (
-            <Card className="overflow-hidden border-border/70 shadow-sm">
-              <div className="h-1.5 bg-emerald-500" />
+            <Card className="overflow-hidden border-border shadow-sm">
+              <div className="h-1.5 bg-success-subtle" />
               <CardHeader className="pb-4">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-emerald-500/10 p-2.5 text-emerald-600">
+                  <div className="rounded-lg bg-success-subtle p-2.5 text-success">
                     <LogOut className="h-5 w-5" />
                   </div>
                   <div>
@@ -687,17 +687,17 @@ export function ShiftAttendanceView() {
                 {/* Active Live Attendance Card */}
                 {activeAttendance ? (
                   <div
-                    className={`rounded-xl border p-5 transition-all ${isOnBreak
-                      ? "border-amber-400 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30"
-                      : "border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30"
+                    className={`rounded-lg border p-5 transition-all ${isOnBreak
+                      ? "border-warning bg-warning-subtle dark:border-warning dark:bg-warning-subtle"
+                      : "border-success bg-success-subtle dark:border-success dark:bg-success-subtle"
                       }`}
                   >
                     <div className="flex items-center justify-between">
                       <Badge
                         variant="outline"
                         className={`text-xs font-bold uppercase tracking-wider ${isOnBreak
-                          ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40"
-                          : "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/40"
+                          ? "bg-warning-subtle text-warning dark:text-warning border-warning"
+                          : "bg-success-subtle text-success dark:text-success border-success"
                           }`}
                       >
                         {isOnBreak ? "On Break (Timer Paused)" : "Live Duty Active"}
@@ -729,19 +729,19 @@ export function ShiftAttendanceView() {
                                 liveWorkedSeconds(activeAttendance, now),
                               )}
                             </p>
-                            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                               Net Worked Time
                             </p>
                           </div>
 
                           {isOnBreak && (
-                            <div className="border-l border-amber-300 dark:border-amber-800 pl-4">
-                              <p className="text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                            <div className="border-l border-warning dark:border-warning pl-4">
+                              <p className="text-2xl font-bold tabular-nums text-warning dark:text-warning">
                                 {formatDurationHMS(
                                   liveBreakSeconds(activeAttendance, now),
                                 )}
                               </p>
-                              <p className="text-[11px] font-medium uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1">
+                              <p className="text-xs font-medium uppercase tracking-wider text-warning dark:text-warning flex items-center gap-1">
                                 <Coffee className="h-3 w-3" />
                                 Current Break
                               </p>
@@ -751,7 +751,7 @@ export function ShiftAttendanceView() {
 
                         {!isOnBreak && (
                           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Coffee className="h-3.5 w-3.5 text-amber-600" />
+                            <Coffee className="h-3.5 w-3.5 text-warning" />
                             <span>
                               {activeAttendance.totalBreakSeconds != null
                                 ? `${formatDurationHMS(activeAttendance.totalBreakSeconds)} total breaks recorded`
@@ -770,7 +770,7 @@ export function ShiftAttendanceView() {
                             startBreak.isPending || endBreak.isPending
                           }
                           className={`font-semibold shadow-xs ${isOnBreak
-                            ? "bg-amber-600 hover:bg-amber-700 text-white"
+                            ? "bg-warning-subtle hover:bg-warning-subtle text-white"
                             : "border-border hover:bg-muted"
                             }`}
                         >
@@ -792,7 +792,7 @@ export function ShiftAttendanceView() {
                         <Button
                           onClick={() => setShowClockOutModal(true)}
                           disabled={isOnBreak || clockOut.isPending}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs"
+                          className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
                         >
                           {clockOut.isPending ? (
                             "Clocking out…"
@@ -807,7 +807,7 @@ export function ShiftAttendanceView() {
                     </div>
 
                     {isOnBreak && (
-                      <p className="mt-3 text-xs text-amber-800 dark:text-amber-300 font-medium">
+                      <p className="mt-3 text-xs text-warning dark:text-warning font-medium">
                         * You are currently on break. Click "Resume Shift" when
                         returning to duty before you can clock out.
                       </p>
@@ -816,11 +816,11 @@ export function ShiftAttendanceView() {
                 ) : currentAttendance ? (
                   /* Completed Attendance Card with EOD Modal Button & Resumption */
                   <div className="space-y-4">
-                    <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border/60 pb-3">
+                    <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-3">
                         <div className="flex items-center gap-2.5">
                           <div className="rounded-lg bg-muted p-2 text-muted-foreground">
-                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                            <CheckCircle2 className="h-5 w-5 text-success" />
                           </div>
                           <div>
                             <h3 className="font-bold text-base text-foreground">
@@ -847,7 +847,7 @@ export function ShiftAttendanceView() {
                       {/* Timestamps & Totals */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 text-xs">
                         <div className="rounded-lg border bg-muted/20 p-2.5">
-                          <p className="text-muted-foreground text-[10px] font-semibold uppercase">
+                          <p className="text-muted-foreground text-xs font-semibold uppercase">
                             Clock In
                           </p>
                           <p className="text-sm font-semibold mt-0.5">
@@ -855,7 +855,7 @@ export function ShiftAttendanceView() {
                           </p>
                         </div>
                         <div className="rounded-lg border bg-muted/20 p-2.5">
-                          <p className="text-muted-foreground text-[10px] font-semibold uppercase">
+                          <p className="text-muted-foreground text-xs font-semibold uppercase">
                             Clock Out
                           </p>
                           <p className="text-sm font-semibold mt-0.5">
@@ -863,7 +863,7 @@ export function ShiftAttendanceView() {
                           </p>
                         </div>
                         <div className="rounded-lg border bg-muted/20 p-2.5">
-                          <p className="text-muted-foreground text-[10px] font-semibold uppercase">
+                          <p className="text-muted-foreground text-xs font-semibold uppercase">
                             Worked Total
                           </p>
                           <p className="text-sm font-semibold mt-0.5 text-primary">
@@ -873,7 +873,7 @@ export function ShiftAttendanceView() {
                           </p>
                         </div>
                         <div className="rounded-lg border bg-muted/20 p-2.5">
-                          <p className="text-muted-foreground text-[10px] font-semibold uppercase">
+                          <p className="text-muted-foreground text-xs font-semibold uppercase">
                             Breaks Total
                           </p>
                           <p className="text-sm font-semibold mt-0.5 text-muted-foreground">
@@ -885,7 +885,7 @@ export function ShiftAttendanceView() {
                       </div>
 
                       {/* EOD Status & Action Bar */}
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-border/60">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-border">
                         <div className="flex items-center gap-2">
                           <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
                           <div className="text-xs">
@@ -901,7 +901,7 @@ export function ShiftAttendanceView() {
                                 </strong>
                               </span>
                             ) : (
-                              <span className="text-amber-700 dark:text-amber-400 font-medium">
+                              <span className="text-warning dark:text-warning font-medium">
                                 Handover report not yet submitted for this attendance.
                               </span>
                             )}
@@ -916,7 +916,7 @@ export function ShiftAttendanceView() {
                               size="sm"
                               onClick={() => handleReopenAttendance(currentAttendance.id)}
                               disabled={reopenAttendance.isPending}
-                              className="font-semibold gap-1.5 border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
+                              className="font-semibold gap-1.5 border-warning text-warning dark:text-warning hover:bg-warning-subtle"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               {reopenAttendance.isPending ? "Resuming…" : "Resume Shift"}
@@ -951,7 +951,7 @@ export function ShiftAttendanceView() {
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                  <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
                     <ClipboardCheck className="mx-auto h-8 w-8 text-muted-foreground/60" />
                     <p className="mt-3 font-medium text-foreground">
                       No active duty session
@@ -998,7 +998,7 @@ export function ShiftAttendanceView() {
       >
         <AlertDialogContent className="sm:max-w-[440px]">
           <AlertDialogHeader className="text-center sm:text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-subtle text-success dark:bg-success-subtle dark:text-success">
               <LogOut className="h-6 w-6" />
             </div>
             <AlertDialogTitle className="text-lg font-bold">
@@ -1018,7 +1018,7 @@ export function ShiftAttendanceView() {
                 await handleClockOut();
               }}
               disabled={clockOut.isPending}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold"
             >
               {clockOut.isPending ? "Clocking out…" : "Yes, Clock Out"}
             </AlertDialogAction>
