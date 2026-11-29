@@ -25,7 +25,7 @@ export function InviteStatusBadge({ status }: { status: string }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1 whitespace-nowrap rounded-full border-slate-200 bg-destructive-subtle px-2.5 py-1 font-medium text-white"
+        className="gap-1 whitespace-nowrap rounded-full border-slate-200 bg-destructive-subtle px-2.5 py-1 font-medium text-destructive"
       >
         <ShieldOff className="h-3 w-3" />
         {s}

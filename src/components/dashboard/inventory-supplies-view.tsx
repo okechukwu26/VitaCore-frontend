@@ -249,7 +249,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
       <PharmacySupplyTabsNav activeTab="inventory" onSelectTab={onSelectTab} />
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
         <div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-warning bg-warning-subtle text-warning dark:text-warning">
@@ -295,7 +295,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
               });
               setIsAddItemOpen(true);
             }}
-            className="rounded-lg bg-primary text-white font-semibold text-xs"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
           >
             <Plus className="size-3.5 mr-1.5" />
             <span>Add Stock Item</span>
@@ -430,7 +430,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3">Item Name</th>
@@ -464,7 +464,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
                       locations.find((l) => l.id === item.locationId)?.name || "Central Store";
 
                     return (
-                      <tr key={item.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={item.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-mono font-bold text-foreground">{item.sku}</td>
                         <td className="px-4 py-3 font-semibold text-foreground">{item.name}</td>
                         <td className="px-4 py-3 text-muted-foreground">{item.category}</td>
@@ -501,7 +501,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
                               variant={isLow ? "default" : "outline"}
                               className={`h-7 px-2.5 text-xs gap-1 font-semibold ${
                                 isLow
-                                  ? "bg-warning-subtle hover:bg-warning-subtle text-white"
+                                  ? "bg-warning-subtle hover:bg-warning-subtle text-warning"
                                   : "border-border hover:bg-muted text-foreground"
                               }`}
                               onClick={() => handleOpenReorder(item)}
@@ -533,7 +533,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
             </table>
           </div>
           {totalItemsCount > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
               <span>
                 Showing {Math.min((currentPage - 1) * pageSize + 1, totalItemsCount)} to{" "}
                 {Math.min(currentPage * pageSize, totalItemsCount)} of {totalItemsCount} items
@@ -650,7 +650,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
                     type="number"
                     value={0}
                     disabled
-                    className="text-xs bg-muted/60 text-muted-foreground font-mono cursor-not-allowed"
+                    className="text-xs bg-muted text-muted-foreground font-mono cursor-not-allowed"
                   />
                   <p className="text-xs text-muted-foreground">Increases upon PO receipt</p>
                 </div>
@@ -694,7 +694,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
               <Button type="button" variant="outline" onClick={() => setIsAddItemOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createItemMutation.isPending} className="bg-primary text-white font-semibold">
+              <Button type="submit" disabled={createItemMutation.isPending} className="bg-primary text-primary-foreground font-semibold">
                 {createItemMutation.isPending ? "Saving SKU..." : "Save SKU to Catalog"}
               </Button>
             </DialogFooter>
@@ -717,7 +717,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
             </DialogHeader>
 
             <div className="space-y-4 py-3 text-xs">
-              <div className="p-3 rounded-lg bg-muted/40 border border-border/40 grid grid-cols-2 gap-2">
+              <div className="p-3 rounded-lg bg-muted border border-border grid grid-cols-2 gap-2">
                 <div>
                   <span className="text-muted-foreground">SKU / Code:</span>
                   <p className="font-mono font-bold text-foreground">{selectedItem?.sku}</p>
@@ -807,7 +807,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Estimated Cost</Label>
-                  <div className="h-9 flex items-center px-3 rounded-md bg-muted/50 border border-border/50 font-mono font-bold text-foreground">
+                  <div className="h-9 flex items-center px-3 rounded-md bg-muted/50 border border-border font-mono font-bold text-foreground">
                     ₦{((Number(reorderForm.quantity) || 0) * (Number(reorderForm.unitPrice) || 0)).toLocaleString()}
                   </div>
                 </div>
@@ -818,7 +818,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
               <Button type="button" variant="outline" onClick={() => setIsReorderOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createPOMutation.isPending} className="bg-warning-subtle hover:bg-warning-subtle text-white font-semibold">
+              <Button type="submit" disabled={createPOMutation.isPending} className="bg-warning-subtle hover:bg-warning-subtle text-warning font-semibold">
                 {createPOMutation.isPending ? "Logging Requisition..." : "Submit PO Requisition"}
               </Button>
             </DialogFooter>
@@ -891,7 +891,7 @@ export function InventorySuppliesView({ onSelectTab }: InventorySuppliesViewProp
               <Button type="button" variant="outline" onClick={() => setIsAdjustOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={adjustStockMutation.isPending} className="bg-primary text-white font-semibold">
+              <Button type="submit" disabled={adjustStockMutation.isPending} className="bg-primary text-primary-foreground font-semibold">
                 {adjustStockMutation.isPending ? "Recording..." : "Save Audit Adjustment"}
               </Button>
             </DialogFooter>

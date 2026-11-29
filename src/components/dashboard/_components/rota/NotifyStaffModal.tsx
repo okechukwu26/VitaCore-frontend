@@ -44,7 +44,7 @@ export function NotifyStaffModal({
         </DialogHeader>
 
         <div className="space-y-4 pt-2">
-          <div className="p-3 bg-muted/30 rounded-lg border text-xs space-y-1">
+          <div className="p-3 bg-muted rounded-lg border text-xs space-y-1">
             <div className="font-semibold text-foreground">
               Period: {dateRange.start} to {dateRange.end}
             </div>

@@ -252,7 +252,7 @@ export function BulkInviteDialog({
           {rows.length > 0 && !results && (
             <div className="overflow-hidden rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-xs font-medium text-muted-foreground">
+                <thead className="bg-muted text-left text-xs font-medium text-muted-foreground">
                   <tr>
                     <th className="w-10 px-4 py-3">#</th>
                     <th className="px-3 py-3">First name</th>

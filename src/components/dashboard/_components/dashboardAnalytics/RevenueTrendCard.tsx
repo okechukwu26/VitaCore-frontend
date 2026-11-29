@@ -37,7 +37,7 @@ function RevenueTrendChartImpl({
   );
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-sm font-bold">Revenue Trend</CardTitle>
         <CardDescription className="text-xs">

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/50 bg-primary">
+    <footer className="border-t border-border bg-primary">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {/* Main Footer Grid */}
         <div className="grid gap-10 lg:grid-cols-5">
@@ -16,7 +16,7 @@ export function Footer() {
               className="flex items-center gap-2.5 font-bold tracking-tight"
               aria-label={`${siteConfig.name} home`}
             >
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-white shadow-sm">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
                 <Activity className="size-4" aria-hidden="true" />
               </div>
               <span className="text-xl font-semibold text-foreground">{siteConfig.name}</span>

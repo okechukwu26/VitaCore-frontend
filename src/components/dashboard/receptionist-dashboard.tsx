@@ -106,7 +106,7 @@ export function ReceptionistDashboardView() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            className="rounded-lg bg-primary text-white font-semibold text-xs"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
             onClick={() => toast.info("Opening Patient Intake Modal...")}
           >
             <UserPlus className="size-3.5 mr-1.5" />
@@ -125,7 +125,7 @@ export function ReceptionistDashboardView() {
         ].map((m) => {
           const Icon = m.icon;
           return (
-            <Card key={m.title} className="border-border bg-card/70">
+            <Card key={m.title} className="border-border bg-card">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
                 <div className="flex size-8 items-center justify-center rounded-md bg-muted">
@@ -144,7 +144,7 @@ export function ReceptionistDashboardView() {
       {/* Main Grid: Patient Check-In / Dispatcher & POS Invoicing Terminal */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Check-In & Queue Dispatcher */}
-        <Card className="border-border bg-card/70 lg:col-span-2">
+        <Card className="border-border bg-card lg:col-span-2">
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -168,7 +168,7 @@ export function ReceptionistDashboardView() {
             {checkInList.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border/50 bg-background p-4 hover:border-primary transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border bg-background p-4 hover:border-primary transition-colors"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export function ReceptionistDashboardView() {
 
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-primary text-white font-semibold text-xs shadow-xs"
+                    className="h-8 rounded-lg bg-primary text-primary-foreground font-semibold text-xs shadow-xs"
                     disabled={!selectedDocs[p.id]}
                     onClick={() => {
                       const doctorRoom = selectedDocs[p.id];
@@ -218,7 +218,7 @@ export function ReceptionistDashboardView() {
         </Card>
 
         {/* Doctor Room Rostering & Availability */}
-        <Card className="border-border bg-card/70 lg:col-span-1">
+        <Card className="border-border bg-card lg:col-span-1">
           <CardHeader>
             <CardTitle className="text-sm font-bold">Doctor Roster Status</CardTitle>
             <CardDescription className="text-xs">
@@ -229,7 +229,7 @@ export function ReceptionistDashboardView() {
             {doctorsOnDuty.map((doc) => (
               <div
                 key={doc.name}
-                className="rounded-lg border border-border/50 bg-background p-3 space-y-1 hover:border-primary transition-colors"
+                className="rounded-lg border border-border bg-background p-3 space-y-1 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-xs text-foreground">{doc.name}</p>
@@ -252,7 +252,7 @@ export function ReceptionistDashboardView() {
       </div>
 
       {/* POS Invoicing & Cashier Terminal */}
-      <Card className="border-border bg-card/70">
+      <Card className="border-border bg-card">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -271,7 +271,7 @@ export function ReceptionistDashboardView() {
             {billingQueue.map((inv) => (
               <div
                 key={inv.id}
-                className="rounded-lg border border-border/50 bg-background p-4 space-y-2 hover:border-primary transition-colors"
+                className="rounded-lg border border-border bg-background p-4 space-y-2 hover:border-primary transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-foreground">{inv.patient}</span>
@@ -280,11 +280,11 @@ export function ReceptionistDashboardView() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">{inv.items}</p>
-                <div className="flex items-center justify-between pt-2 border-t border-border/40">
+                <div className="flex items-center justify-between pt-2 border-t border-border">
                   <span className="text-sm font-semibold text-foreground">{inv.amount}</span>
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-primary text-white font-semibold text-xs shadow-xs"
+                    className="h-8 rounded-lg bg-primary text-primary-foreground font-semibold text-xs shadow-xs"
                     onClick={() => handleCollectPayment(inv.id, inv.patient, inv.amount)}
                   >
                     <Receipt className="size-3 mr-1" />

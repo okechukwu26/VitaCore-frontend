@@ -24,7 +24,7 @@ function StaffByRoleCardImpl({ byRole, activeCount }: StaffByRoleCardProps) {
   );
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-sm font-bold">Staff by Role</CardTitle>
         <CardDescription className="text-xs">
@@ -41,7 +41,7 @@ function StaffByRoleCardImpl({ byRole, activeCount }: StaffByRoleCardProps) {
               <span className="font-semibold text-foreground">{r.role}</span>
               <span className="text-muted-foreground">{r.count}</span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-muted/60 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full rounded-full bg-info-subtle"
                 style={{ width: `${r.percent}%` }}

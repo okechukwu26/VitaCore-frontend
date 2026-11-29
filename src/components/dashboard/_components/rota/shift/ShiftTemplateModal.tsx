@@ -86,7 +86,7 @@ export function ShiftTemplateModal({
               }
               placeholder="e.g. Morning Clinical Shift, ICU Night Duty"
               required
-              className="bg-muted/30"
+              className="bg-muted"
             />
           </div>
 
@@ -102,7 +102,7 @@ export function ShiftTemplateModal({
                   }))
                 }
               >
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -152,7 +152,7 @@ export function ShiftTemplateModal({
                   }))
                 }
                 required
-                className="bg-muted/30"
+                className="bg-muted"
               />
             </div>
 
@@ -170,7 +170,7 @@ export function ShiftTemplateModal({
                   }))
                 }
                 required
-                className="bg-muted/30"
+                className="bg-muted"
               />
             </div>
           </div>
@@ -187,7 +187,7 @@ export function ShiftTemplateModal({
                   }))
                 }
               >
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue placeholder="Select location..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -214,7 +214,7 @@ export function ShiftTemplateModal({
                   }))
                 }
               >
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue placeholder="Select department..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -240,7 +240,7 @@ export function ShiftTemplateModal({
                 }))
               }
               placeholder="Details on handover, ward routine, etc."
-              className="bg-muted/30"
+              className="bg-muted"
             />
           </div>
 

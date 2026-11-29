@@ -41,7 +41,7 @@ export function RotaPageHeader({
           variant="outline"
           size="sm"
           onClick={onOpenNotify}
-          className="gap-2 bg-background hover:bg-muted/80 shadow-xs"
+          className="gap-2 bg-background hover:bg-muted shadow-xs"
         >
           <Mail className="w-4 h-4 text-primary" />
           <span>Email Roster</span>

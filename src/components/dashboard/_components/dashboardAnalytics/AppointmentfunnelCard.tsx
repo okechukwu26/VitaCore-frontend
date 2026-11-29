@@ -17,7 +17,7 @@ function AppointmentFunnelCardImpl({
   appointments,
 }: AppointmentFunnelCardProps) {
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-sm font-bold">
           Today's Appointments
@@ -27,7 +27,7 @@ function AppointmentFunnelCardImpl({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-center justify-between rounded-lg bg-background border border-border/40 p-2.5">
+        <div className="flex items-center justify-between rounded-lg bg-background border border-border p-2.5">
           <span className="flex items-center text-xs font-medium text-foreground">
             <CalendarClock className="size-3.5 mr-1.5 text-info" />
             Total Today
@@ -36,7 +36,7 @@ function AppointmentFunnelCardImpl({
             {appointments.todayTotal}
           </span>
         </div>
-        <div className="flex items-center justify-between rounded-lg bg-background border border-border/40 p-2.5">
+        <div className="flex items-center justify-between rounded-lg bg-background border border-border p-2.5">
           <span className="flex items-center text-xs font-medium text-foreground">
             <CheckCircle2 className="size-3.5 mr-1.5 text-success" />
             Completed
@@ -45,7 +45,7 @@ function AppointmentFunnelCardImpl({
             {appointments.todayCompleted}
           </span>
         </div>
-        <div className="flex items-center justify-between rounded-lg bg-background border border-border/40 p-2.5">
+        <div className="flex items-center justify-between rounded-lg bg-background border border-border p-2.5">
           <span className="flex items-center text-xs font-medium text-foreground">
             <Clock className="size-3.5 mr-1.5 text-warning" />
             Pending

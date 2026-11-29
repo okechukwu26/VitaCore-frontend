@@ -74,7 +74,7 @@ export function ChangePatientStatusDialog({
             className={`cursor-pointer p-3.5 rounded-lg border transition-all flex items-center justify-between ${
               selectedStatus === "ACTIVE"
                 ? "border-success bg-success-subtle text-success dark:text-success"
-                : "border-border hover:bg-muted/40"
+                : "border-border hover:bg-muted"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -98,7 +98,7 @@ export function ChangePatientStatusDialog({
             className={`cursor-pointer p-3.5 rounded-lg border transition-all flex items-center justify-between ${
               selectedStatus === "INACTIVE"
                 ? "border-warning bg-warning-subtle text-warning dark:text-warning"
-                : "border-border hover:bg-muted/40"
+                : "border-border hover:bg-muted"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -122,7 +122,7 @@ export function ChangePatientStatusDialog({
             className={`cursor-pointer p-3.5 rounded-lg border transition-all flex items-center justify-between ${
               selectedStatus === "DECEASED"
                 ? "border-destructive bg-destructive-subtle text-destructive dark:text-destructive"
-                : "border-border hover:bg-muted/40"
+                : "border-border hover:bg-muted"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -157,7 +157,7 @@ export function ChangePatientStatusDialog({
             size="sm"
             disabled={statusMutation.isPending}
             onClick={handleSave}
-            className="rounded-lg bg-primary text-white font-semibold"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold"
           >
             {statusMutation.isPending ? "Updating..." : "Update Status"}
           </Button>

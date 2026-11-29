@@ -190,7 +190,7 @@ export function AttendanceLeaveView() {
                     </tr>
                   ) : (
                     filteredLeaves.map((req) => (
-                      <tr key={req.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={req.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3">
                           <div className="font-semibold text-foreground">{req.staffName}</div>
                           <div className="text-xs text-muted-foreground">{req.role}</div>
@@ -227,7 +227,7 @@ export function AttendanceLeaveView() {
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 size="sm"
-                                className="h-7 text-xs bg-success-subtle hover:bg-success-subtle text-white"
+                                className="h-7 text-xs bg-success-subtle hover:bg-success-subtle text-success"
                                 onClick={() => handleUpdateLeaveStatus(req.id, "APPROVED")}
                               >
                                 Approve

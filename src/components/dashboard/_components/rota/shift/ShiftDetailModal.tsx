@@ -63,7 +63,7 @@ export function ShiftDetailModal({
 
         {shift && (
           <div className="space-y-4 pt-2 text-sm">
-            <div className="p-4 bg-muted/30 rounded-lg border space-y-2">
+            <div className="p-4 bg-muted rounded-lg border space-y-2">
               <div className="flex justify-between">
                 <span className="text-muted-foreground text-xs">Staff:</span>
                 <span className="font-bold text-foreground">

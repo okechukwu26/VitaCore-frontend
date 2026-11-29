@@ -53,7 +53,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-saturate-150 supports-[backdrop-filter]:bg-background">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background backdrop-saturate-150 supports-[backdrop-filter]:bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <Link
@@ -61,7 +61,7 @@ export function Navbar() {
           className="group flex items-center gap-2.5 font-bold tracking-tight transition-transform active:scale-95"
           aria-label={`${siteConfig.name} home`}
         >
-          <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary text-white group-hover:shadow-lg group-hover:shadow-sky-500/30 transition-all duration-300">
+          <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground group-hover:shadow-lg group-hover:shadow-sky-500/30 transition-all duration-300">
             <Activity className="size-5 transition-transform" aria-hidden="true" />
             <span className="absolute -top-0.5 -right-0.5 flex size-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-subtle opacity-75"></span>
@@ -85,7 +85,7 @@ export function Navbar() {
 
         {/* Center Desktop Navigation Links */}
         <nav
-          className="hidden items-center gap-1 rounded-full border border-border/50 bg-muted/40 px-3 py-1 md:flex"
+          className="hidden items-center gap-1 rounded-full border border-border bg-muted px-3 py-1 md:flex"
           aria-label="Primary navigation"
         >
           {navLinks.map((link) => (
@@ -109,7 +109,7 @@ export function Navbar() {
 
           <Button
             size="sm"
-            className="group relative overflow-hidden bg-primary font-semibold text-white hover:shadow-sky-600/30 transition-all rounded-lg"
+            className="group relative overflow-hidden bg-primary font-semibold text-primary-foreground hover:shadow-sky-600/30 transition-all rounded-lg"
             asChild
           >
             <Link href="/signup">
@@ -176,7 +176,7 @@ export function Navbar() {
                 </Button>
 
                 <Button
-                  className="w-full justify-center bg-primary text-white shadow-sm"
+                  className="w-full justify-center bg-primary text-primary-foreground shadow-sm"
                   onClick={() => setIsOpen(false)}
                   asChild
                 >

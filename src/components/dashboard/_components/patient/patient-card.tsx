@@ -58,7 +58,7 @@ export function PatientCard({
           className={`flex items-center gap-3 min-w-0 ${transferredOut ? "" : "cursor-pointer"}`}
           onClick={transferredOut ? undefined : () => onView?.(patient)}
         >
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
             {getInitials(patient)}
           </div>
           <div className="min-w-0">

@@ -34,7 +34,7 @@ function SubscriptionQuotaCardImpl({
   }, []);
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-bold">
@@ -68,7 +68,7 @@ function SubscriptionQuotaCardImpl({
                 {l.current ?? "—"} / {l.max ?? "—"} ({l.percent ?? 0}%)
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-muted/60 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full rounded-full bg-info-subtle transition-all duration-500"
                 style={{ width: `${Math.min(l.percent ?? 0, 100)}%` }}
@@ -76,7 +76,7 @@ function SubscriptionQuotaCardImpl({
             </div>
           </div>
         ))}
-        <div className="pt-3 border-t border-border/40">
+        <div className="pt-3 border-t border-border">
           <Button
             variant="outline"
             size="sm"

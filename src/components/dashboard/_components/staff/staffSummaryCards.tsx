@@ -72,7 +72,6 @@ export function StaffSummaryCards({
   staff: StaffProfile[];
   total: number;
 }) {
-  console.log(staff);
   const active = staff.filter((s) => s.isActive).length;
   const unassigned = staff.filter(
     (s) => !staffLocation(s) || !staffDepartment(s),

@@ -151,7 +151,7 @@ export function TheatreSurgeryView() {
 
         <Button
           onClick={() => setIsBookModalOpen(true)}
-          className="gap-2 bg-primary text-white"
+          className="gap-2 bg-primary text-primary-foreground"
         >
           <Plus className="size-4" />
           Book Surgery
@@ -205,7 +205,7 @@ export function TheatreSurgeryView() {
 
       {/* Table & Controls */}
       <Card className="border-border bg-card">
-        <CardHeader className="pb-3 border-b border-border/40">
+        <CardHeader className="pb-3 border-b border-border">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle className="text-base font-semibold">Theatre Schedule & Surgeries</CardTitle>
@@ -253,7 +253,7 @@ export function TheatreSurgeryView() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">Patient & MRN</th>
                   <th className="px-4 py-3">Procedure</th>
@@ -280,7 +280,7 @@ export function TheatreSurgeryView() {
                   </tr>
                 ) : (
                   paginatedSchedules.map((surg) => (
-                    <tr key={surg.id} className="hover:bg-muted/30 transition-colors">
+                    <tr key={surg.id} className="hover:bg-muted transition-colors">
                       <td className="px-4 py-3 font-semibold text-foreground">
                         {surg.patientName}
                         <span className="block text-xs text-muted-foreground font-mono">{surg.mrn}</span>
@@ -349,7 +349,7 @@ export function TheatreSurgeryView() {
             </table>
           </div>
           {totalItems > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
               <span>
                 Showing {Math.min((currentPage - 1) * pageSize + 1, totalItems)} to{" "}
                 {Math.min(currentPage * pageSize, totalItems)} of {totalItems} entries

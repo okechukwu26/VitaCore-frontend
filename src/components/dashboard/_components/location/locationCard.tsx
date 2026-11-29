@@ -24,7 +24,7 @@ function LocationCardImpl({
   onDeactivate,
 }: LocationCardProps) {
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardContent className="p-4 space-y-2.5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">

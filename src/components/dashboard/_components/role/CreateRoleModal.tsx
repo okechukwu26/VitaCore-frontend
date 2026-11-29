@@ -187,7 +187,7 @@ export function CreateRoleModal({
                       return (
                         <label
                           key={p.id}
-                          className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted/40 cursor-pointer text-xs"
+                          className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted cursor-pointer text-xs"
                         >
                           <input
                             type="checkbox"
@@ -223,7 +223,7 @@ export function CreateRoleModal({
               type="submit"
               size="sm"
               disabled={isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {isPending ? "Creating..." : "Save Role"}
             </Button>

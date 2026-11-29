@@ -153,7 +153,7 @@ export function BedOccupancyHistoryPanel() {
             variant="default"
             size="sm"
             onClick={() => refetch()}
-            className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
+            className="h-8 text-xs bg-primary hover:bg-accent text-primary-foreground gap-1.5"
           >
             Refresh Data
           </Button>
@@ -346,7 +346,7 @@ export function BedOccupancyHistoryPanel() {
       <Card className="border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-muted/40">
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent border-border">
                 <TableHead className="w-[200px] text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Patient
@@ -418,7 +418,7 @@ export function BedOccupancyHistoryPanel() {
                   return (
                     <TableRow
                       key={occupancy.id}
-                      className="hover:bg-muted/30 border-border/50 transition-colors"
+                      className="hover:bg-muted border-border transition-colors"
                     >
                       {/* Patient */}
                       <TableCell className="align-top py-3">
@@ -460,7 +460,7 @@ export function BedOccupancyHistoryPanel() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-foreground/90 font-medium">
+                          <p className="text-xs text-muted-foreground font-medium">
                             {ward?.name || "Direct ward"}
                             {occupancy.bed?.room?.code ? ` • Room ${occupancy.bed.room.code}` : ""}
                           </p>
@@ -544,19 +544,19 @@ export function BedOccupancyHistoryPanel() {
                         <div className="space-y-1">
                           {occupancy.notes && (
                             <p className="text-muted-foreground line-clamp-2">
-                              <span className="font-semibold text-foreground/80">Notes:</span>{" "}
+                              <span className="font-semibold text-muted-foreground">Notes:</span>{" "}
                               {occupancy.notes}
                             </p>
                           )}
                           {occupancy.dischargeNote && (
                             <p className="text-muted-foreground line-clamp-2">
-                              <span className="font-semibold text-foreground/80">Discharge:</span>{" "}
+                              <span className="font-semibold text-muted-foreground">Discharge:</span>{" "}
                               {occupancy.dischargeNote}
                             </p>
                           )}
                           {occupancy.transferReason && (
                             <p className="text-muted-foreground line-clamp-2">
-                              <span className="font-semibold text-foreground/80">Transfer:</span>{" "}
+                              <span className="font-semibold text-muted-foreground">Transfer:</span>{" "}
                               {occupancy.transferReason}
                             </p>
                           )}

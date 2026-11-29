@@ -14,7 +14,7 @@ interface DepartmentsGridProps {
 
 function DepartmentsGridImpl({ departments }: DepartmentsGridProps) {
   return (
-    <Card className="border-border bg-card/70 lg:col-span-2">
+    <Card className="border-border bg-card lg:col-span-2">
       <CardHeader>
         <CardTitle className="text-sm font-bold">
           Clinical Departments
@@ -28,7 +28,7 @@ function DepartmentsGridImpl({ departments }: DepartmentsGridProps) {
           {departments.map((dept) => (
             <div
               key={dept.name}
-              className="rounded-lg border border-border/50 bg-background p-3.5 space-y-1 hover:border-primary transition-colors"
+              className="rounded-lg border border-border bg-background p-3.5 space-y-1 hover:border-primary transition-colors"
             >
               <div className="flex items-center justify-between">
                 <p className="font-semibold text-xs text-foreground">

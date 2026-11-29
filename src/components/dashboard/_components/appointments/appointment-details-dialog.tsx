@@ -148,7 +148,7 @@ export function AppointmentDetailsDialog({
 
         <div className="space-y-4 pt-2">
           {/* Patient Card */}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-3.5">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-muted p-3.5">
             <div className="flex items-center gap-3">
               <div className="flex size-11 items-center justify-center rounded-lg bg-primary text-foreground font-bold text-sm border border-info">
                 {initials}
@@ -256,7 +256,7 @@ export function AppointmentDetailsDialog({
             </div>
 
             {appointment.notes && (
-              <div className="pt-2 border-t border-border/40">
+              <div className="pt-2 border-t border-border">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Clinical Notes
                 </span>
@@ -317,13 +317,13 @@ export function AppointmentDetailsDialog({
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
           <div className="flex items-center gap-2">
             {/* Front Desk Check In */}
             {appointment.status === "CONFIRMED" && onUpdateStatus && (
               <Button
                 size="sm"
-                className="h-8 rounded-lg bg-accent hover:bg-accent text-white text-xs gap-1 font-semibold"
+                className="h-8 rounded-lg bg-accent hover:bg-accent text-accent-foreground text-xs gap-1 font-semibold"
                 onClick={() => onUpdateStatus(appointment, "CHECKED_IN")}
               >
                 <UserCheck className="size-3.5" />
@@ -337,14 +337,14 @@ export function AppointmentDetailsDialog({
               (isAssignedClinician ? (
                 <Button
                   size="sm"
-                  className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-white text-xs gap-1 font-semibold"
+                  className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-warning text-xs gap-1 font-semibold"
                   onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
                 >
                   <Activity className="size-3.5" />
                   Start Encounter
                 </Button>
               ) : (
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-lg border border-border/40">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-lg border border-border">
                   <AlertCircle className="size-3.5 text-warning shrink-0" />
                   <span>
                     Awaiting assigned clinician ({clinicianName}) to start
@@ -360,7 +360,7 @@ export function AppointmentDetailsDialog({
                 <>
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-white text-xs gap-1 font-semibold"
+                    className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-warning text-xs gap-1 font-semibold"
                     onClick={() => {
                       onOpenChange(false);
                       onUpdateStatus(appointment, "IN_PROGRESS");
@@ -371,7 +371,7 @@ export function AppointmentDetailsDialog({
                   </Button>
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-success-subtle hover:bg-success-subtle text-white text-xs gap-1 font-semibold"
+                    className="h-8 rounded-lg bg-success-subtle hover:bg-success-subtle text-success text-xs gap-1 font-semibold"
                     onClick={() => onUpdateStatus(appointment, "COMPLETED")}
                   >
                     <CheckCircle2 className="size-3.5" />

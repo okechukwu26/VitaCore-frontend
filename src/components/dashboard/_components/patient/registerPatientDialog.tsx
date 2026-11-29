@@ -368,7 +368,7 @@ export function RegisterPatientDialog({
               <Label htmlFor="patientImage" className="text-xs font-semibold">
                 Patient Photo
               </Label>
-              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
+              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted px-2 text-xs font-medium hover:bg-muted">
                 {isUploadingImage ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
                 ) : (
@@ -435,7 +435,7 @@ export function RegisterPatientDialog({
               type="submit"
               size="sm"
               disabled={createPatientMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {createPatientMutation.isPending
                 ? "Generating MRN..."

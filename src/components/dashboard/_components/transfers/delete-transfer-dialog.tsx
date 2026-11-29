@@ -79,7 +79,7 @@ export function DeleteTransferDialog({
             size="sm"
             disabled={deleteMutation.isPending}
             onClick={handleDelete}
-            className="rounded-lg bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold"
+            className="rounded-lg bg-destructive-subtle hover:bg-destructive-subtle text-destructive font-semibold"
           >
             {deleteMutation.isPending ? "Deleting..." : "Confirm Delete"}
           </Button>

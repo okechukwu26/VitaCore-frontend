@@ -191,7 +191,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
       <PharmacySupplyTabsNav activeTab="assets" onSelectTab={onSelectTab} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-success bg-success-subtle text-success dark:text-success">
@@ -211,7 +211,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
         </div>
         <Button
           onClick={() => setIsRegisterModalOpen(true)}
-          className="gap-2 shrink-0 rounded-lg bg-primary text-white font-semibold text-xs"
+          className="gap-2 shrink-0 rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Register Clinical Asset</span>
@@ -330,7 +330,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">Tag & Name</th>
                   <th className="px-4 py-3">Category</th>
@@ -357,7 +357,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
                   </tr>
                 ) : (
                   paginatedAssets.map((asset) => (
-                    <tr key={asset.id} className="hover:bg-muted/30 transition-colors">
+                    <tr key={asset.id} className="hover:bg-muted transition-colors">
                       <td className="px-4 py-3">
                         <button
                           type="button"
@@ -447,7 +447,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
             </table>
           </div>
           {totalAssetsCount > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
               <span>
                 Showing {Math.min((currentPage - 1) * pageSize + 1, totalAssetsCount)} to{" "}
                 {Math.min(currentPage * pageSize, totalAssetsCount)} of {totalAssetsCount} assets
@@ -478,7 +478,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
 
           {selectedAsset && (
             <div className="space-y-4 py-2 text-xs">
-              <div className="grid grid-cols-2 gap-2 bg-muted/40 p-3 rounded-lg border border-border/40">
+              <div className="grid grid-cols-2 gap-2 bg-muted p-3 rounded-lg border border-border">
                 <div>
                   <span className="text-muted-foreground">Device Name:</span>
                   <p className="font-bold text-foreground text-sm">{selectedAsset.name}</p>
@@ -518,7 +518,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
               </div>
 
               {/* Status Change Control */}
-              <div className="space-y-1.5 p-3 rounded-lg border border-border/40 bg-background">
+              <div className="space-y-1.5 p-3 rounded-lg border border-border bg-background">
                 <Label className="text-xs font-semibold">Operational Status</Label>
                 <div className="flex items-center gap-2">
                   <Select
@@ -547,7 +547,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
             </Button>
             <Button
               type="button"
-              className="bg-primary text-white"
+              className="bg-primary text-primary-foreground"
               onClick={() => {
                 setIsDetailsModalOpen(false);
                 setIsServiceModalOpen(true);
@@ -700,7 +700,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
               <Button type="button" variant="outline" onClick={() => setIsRegisterModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={registerMutation.isPending} className="bg-primary text-white">
+              <Button type="submit" disabled={registerMutation.isPending} className="bg-primary text-primary-foreground">
                 {registerMutation.isPending ? "Registering..." : "Register Device"}
               </Button>
             </DialogFooter>
@@ -787,7 +787,7 @@ export function AssetsMaintenanceView({ onSelectTab }: AssetsMaintenanceViewProp
               <Button type="button" variant="outline" onClick={() => setIsServiceModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={serviceMutation.isPending} className="bg-primary text-white">
+              <Button type="submit" disabled={serviceMutation.isPending} className="bg-primary text-primary-foreground">
                 {serviceMutation.isPending ? "Recording..." : "Save Maintenance Record"}
               </Button>
             </DialogFooter>

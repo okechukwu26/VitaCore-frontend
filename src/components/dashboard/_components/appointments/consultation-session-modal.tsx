@@ -3,29 +3,20 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Activity,
-  AlertCircle,
   Calendar,
   CheckCircle2,
-  Clock,
+  ClipboardList,
   FileText,
-  Heart,
-  HelpCircle,
-  Layers,
   MapPin,
+  Microscope,
+  Phone,
   Pill,
   Plus,
   Save,
-  Send,
   Sparkles,
   Stethoscope,
-  Tag,
-  Thermometer,
+  Timer,
   User,
-  X,
-  Check,
-  ChevronRight,
-  ClipboardList,
-  Microscope,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,17 +24,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -52,9 +39,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 import type { Appointment } from "@/interface/appointment";
-import type { Encounter, VitalSignRecord, DiagnosisRecord } from "@/interface/encounter";
+import type { Encounter } from "@/interface/encounter";
 import {
   useEncounterByAppointmentQuery,
   useEncounterQuery,
@@ -65,7 +53,6 @@ import {
   useRecordEncounterVitalsMutation,
   useRecordEncounterDiagnosisMutation,
 } from "@/hooks/mutation/encounters";
-import { getApiErrorMessage } from "@/lib/api/client";
 import { PrescriptionModal } from "@/components/dashboard/_components/doctor/prescription-modal";
 import { DiagnosticOrderModal } from "@/components/dashboard/_components/doctor/diagnostic-order-modal";
 
@@ -77,6 +64,51 @@ interface ConsultationSessionModalProps {
   onSessionEnded?: () => void;
 }
 
+type TabKey = "soap" | "vitals" | "diagnoses";
+
+const TABS: { key: TabKey; label: string; icon: typeof FileText }[] = [
+  { key: "soap", label: "SOAP Notes", icon: FileText },
+  { key: "vitals", label: "Vitals", icon: Activity },
+  { key: "diagnoses", label: "Diagnoses", icon: Stethoscope },
+];
+
+function FieldLabel({
+  children,
+  badge,
+  badgeClass,
+}: {
+  children: React.ReactNode;
+  badge?: string;
+  badgeClass?: string;
+}) {
+  return (
+    <Label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      {badge && (
+        <span
+          className={cn(
+            "inline-flex size-5 items-center justify-center rounded text-xs font-semibold",
+            badgeClass,
+          )}
+        >
+          {badge}
+        </span>
+      )}
+      {children}
+    </Label>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="space-y-0.5">
+      <p className="text-xs font-medium text-muted-foreground">
+        {label}
+      </p>
+      <p className="line-clamp-3 text-sm text-foreground">{value}</p>
+    </div>
+  );
+}
+
 export function ConsultationSessionModal({
   isOpen,
   onClose,
@@ -84,49 +116,40 @@ export function ConsultationSessionModal({
   encounterId: initialEncounterId,
   onSessionEnded,
 }: ConsultationSessionModalProps) {
-  // Query encounter by appointment ID or initialEncounterId
-  const {
-    data: encounterFromApt,
-    isLoading: isLoadingAptEncounter,
-    refetch: refetchAptEncounter,
-  } = useEncounterByAppointmentQuery(appointment?.id, {
-    enabled: isOpen && !!appointment?.id,
-  });
+  const { data: encounterFromApt, refetch: refetchAptEncounter } =
+    useEncounterByAppointmentQuery(appointment?.id, {
+      enabled: isOpen && !!appointment?.id,
+    });
 
-  const activeEncounterId =
-    initialEncounterId || encounterFromApt?.id || "";
+  const activeEncounterId = initialEncounterId || encounterFromApt?.id || "";
 
-  const {
-    data: directEncounter,
-    isLoading: isLoadingDirectEncounter,
-    refetch: refetchDirectEncounter,
-  } = useEncounterQuery(activeEncounterId, {
-    enabled: isOpen && !!activeEncounterId,
-  });
+  const { data: directEncounter, refetch: refetchDirectEncounter } =
+    useEncounterQuery(activeEncounterId, {
+      enabled: isOpen && !!activeEncounterId,
+    });
 
-  const encounter: Encounter | null = directEncounter || encounterFromApt || null;
+  const encounter: Encounter | null =
+    directEncounter || encounterFromApt || null;
   const isEncounterClosed =
     encounter?.status === "CLOSED" || appointment?.status === "COMPLETED";
 
-  // Active sub-tab
-  const [activeTab, setActiveTab] = useState<"soap" | "vitals" | "diagnoses" | "summary">("soap");
+  const [activeTab, setActiveTab] = useState<TabKey>("soap");
 
   const sessionKey = appointment?.id || activeEncounterId || "";
   const candidateKeys = useMemo(() => {
     return Array.from(
       new Set(
         [appointment?.id, activeEncounterId, initialEncounterId].filter(
-          Boolean
-        ) as string[]
-      )
+          Boolean,
+        ) as string[],
+      ),
     );
   }, [appointment?.id, activeEncounterId, initialEncounterId]);
 
-  // Helper to extract the most accurate session timer metrics
   const getStoredMetrics = useCallback(
     (encStartedAt?: string | Date | null) => {
       if (typeof window === "undefined" || candidateKeys.length === 0) {
-        return { elapsed: 0, startTimestamp: null };
+        return { elapsed: 0, startTimestamp: null as number | null };
       }
       const now = Date.now();
       let maxElapsed = 0;
@@ -142,7 +165,11 @@ export function ConsultationSessionModal({
         const stStr = localStorage.getItem(`vitalcore_session_start_${k}`);
         if (stStr) {
           const val = parseInt(stStr, 10);
-          if (!isNaN(val) && val > 0 && (!earliestStart || val < earliestStart)) {
+          if (
+            !isNaN(val) &&
+            val > 0 &&
+            (!earliestStart || val < earliestStart)
+          ) {
             earliestStart = val;
           }
         }
@@ -150,51 +177,59 @@ export function ConsultationSessionModal({
 
       if (encStartedAt) {
         const dbStart = new Date(encStartedAt).getTime();
-        if (!isNaN(dbStart) && dbStart > 0 && (!earliestStart || dbStart < earliestStart)) {
+        if (
+          !isNaN(dbStart) &&
+          dbStart > 0 &&
+          (!earliestStart || dbStart < earliestStart)
+        ) {
           earliestStart = dbStart;
         }
       }
 
       if (earliestStart && earliestStart <= now) {
         const computed = Math.floor((now - earliestStart) / 1000);
-        const finalElapsed = Math.max(maxElapsed, computed);
-        return { elapsed: finalElapsed, startTimestamp: earliestStart };
+        return {
+          elapsed: Math.max(maxElapsed, computed),
+          startTimestamp: earliestStart,
+        };
       }
 
       if (maxElapsed > 0) {
-        const derivedStart = now - maxElapsed * 1000;
-        return { elapsed: maxElapsed, startTimestamp: derivedStart };
+        return { elapsed: maxElapsed, startTimestamp: now - maxElapsed * 1000 };
       }
 
-      return { elapsed: 0, startTimestamp: null };
+      return { elapsed: 0, startTimestamp: null as number | null };
     },
-    [candidateKeys]
+    [candidateKeys],
   );
 
-  // Session elapsed timer state with initial retrieval from localStorage
-  const [sessionDurationSeconds, setSessionDurationSeconds] = useState<number>(() => {
-    const keys = [appointment?.id, initialEncounterId].filter(Boolean) as string[];
-    if (typeof window === "undefined" || keys.length === 0) return 0;
-    let max = 0;
-    for (const k of keys) {
-      const el = localStorage.getItem(`vitalcore_session_elapsed_${k}`);
-      if (el) {
-        const v = parseInt(el, 10);
-        if (!isNaN(v) && v > max) max = v;
-      }
-      const st = localStorage.getItem(`vitalcore_session_start_${k}`);
-      if (st) {
-        const p = parseInt(st, 10);
-        if (!isNaN(p) && p > 0) {
-          const c = Math.max(0, Math.floor((Date.now() - p) / 1000));
-          if (c > max) max = c;
+  const [sessionDurationSeconds, setSessionDurationSeconds] = useState<number>(
+    () => {
+      const keys = [appointment?.id, initialEncounterId].filter(
+        Boolean,
+      ) as string[];
+      if (typeof window === "undefined" || keys.length === 0) return 0;
+      let max = 0;
+      for (const k of keys) {
+        const el = localStorage.getItem(`vitalcore_session_elapsed_${k}`);
+        if (el) {
+          const v = parseInt(el, 10);
+          if (!isNaN(v) && v > max) max = v;
+        }
+        const st = localStorage.getItem(`vitalcore_session_start_${k}`);
+        if (st) {
+          const p = parseInt(st, 10);
+          if (!isNaN(p) && p > 0) {
+            const c = Math.max(0, Math.floor((Date.now() - p) / 1000));
+            if (c > max) max = c;
+          }
         }
       }
-    }
-    return max;
-  });
+      return max;
+    },
+  );
 
-  // SOAP State
+  // SOAP
   const [chiefComplaint, setChiefComplaint] = useState("");
   const [history, setHistory] = useState("");
   const [examinationNotes, setExaminationNotes] = useState("");
@@ -202,7 +237,7 @@ export function ConsultationSessionModal({
   const [plan, setPlan] = useState("");
   const [followUpDate, setFollowUpDate] = useState("");
 
-  // Vitals State
+  // Vitals
   const [vitalPulse, setVitalPulse] = useState("");
   const [vitalSystolic, setVitalSystolic] = useState("");
   const [vitalDiastolic, setVitalDiastolic] = useState("");
@@ -212,26 +247,23 @@ export function ConsultationSessionModal({
   const [vitalWeight, setVitalWeight] = useState("");
   const [vitalHeight, setVitalHeight] = useState("");
 
-  // Diagnoses State
+  // Diagnoses
   const [diagName, setDiagName] = useState("");
   const [diagCode, setDiagCode] = useState("");
-  const [diagType, setDiagType] = useState<"PROVISIONAL" | "FINAL">("PROVISIONAL");
+  const [diagType, setDiagType] = useState<"PROVISIONAL" | "FINAL">(
+    "PROVISIONAL",
+  );
   const [diagIsPrimary, setDiagIsPrimary] = useState(false);
   const [diagNotes, setDiagNotes] = useState("");
 
-  // End Session Confirmation
   const [showEndConfirm, setShowEndConfirm] = useState(false);
-
-  // Clinical Order Modals
   const [isPrescriptionOpen, setIsPrescriptionOpen] = useState(false);
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
 
-  // Sync encounter data into state when loaded, or restore local draft notes
+  // Sync encounter -> form, or restore local draft
   useEffect(() => {
     if (encounter) {
-      setChiefComplaint(
-        encounter.chiefComplaint || appointment?.reason || ""
-      );
+      setChiefComplaint(encounter.chiefComplaint || appointment?.reason || "");
       setHistory(encounter.history || "");
       setExaminationNotes(encounter.examinationNotes || "");
       setAssessment(encounter.assessment || "");
@@ -239,24 +271,26 @@ export function ConsultationSessionModal({
       setFollowUpDate(
         encounter.followUpDate
           ? new Date(encounter.followUpDate).toISOString().split("T")[0]
-          : ""
+          : "",
       );
     } else {
-      // Check local draft if encounter notes not yet loaded
       if (sessionKey && typeof window !== "undefined") {
         try {
-          const draftStr = localStorage.getItem(`vitalcore_session_draft_${sessionKey}`);
+          const draftStr = localStorage.getItem(
+            `vitalcore_session_draft_${sessionKey}`,
+          );
           if (draftStr) {
             const draft = JSON.parse(draftStr);
             if (draft.chiefComplaint) setChiefComplaint(draft.chiefComplaint);
             if (draft.history) setHistory(draft.history);
-            if (draft.examinationNotes) setExaminationNotes(draft.examinationNotes);
+            if (draft.examinationNotes)
+              setExaminationNotes(draft.examinationNotes);
             if (draft.assessment) setAssessment(draft.assessment);
             if (draft.plan) setPlan(draft.plan);
             if (draft.followUpDate) setFollowUpDate(draft.followUpDate);
             return;
           }
-        } catch { }
+        } catch {}
       }
       if (appointment) {
         setChiefComplaint(appointment.reason || "");
@@ -264,9 +298,15 @@ export function ConsultationSessionModal({
     }
   }, [encounter, appointment, sessionKey]);
 
-  // Persist draft notes as doctor types so reloads retain unsaved progress
+  // Persist draft
   useEffect(() => {
-    if (!isOpen || !sessionKey || typeof window === "undefined" || isEncounterClosed) return;
+    if (
+      !isOpen ||
+      !sessionKey ||
+      typeof window === "undefined" ||
+      isEncounterClosed
+    )
+      return;
     try {
       const draft = {
         chiefComplaint,
@@ -276,14 +316,31 @@ export function ConsultationSessionModal({
         plan,
         followUpDate,
       };
-      localStorage.setItem(`vitalcore_session_draft_${sessionKey}`, JSON.stringify(draft));
+      localStorage.setItem(
+        `vitalcore_session_draft_${sessionKey}`,
+        JSON.stringify(draft),
+      );
       if (appointment?.id) {
-        localStorage.setItem(`vitalcore_session_draft_${appointment.id}`, JSON.stringify(draft));
+        localStorage.setItem(
+          `vitalcore_session_draft_${appointment.id}`,
+          JSON.stringify(draft),
+        );
       }
-    } catch { }
-  }, [isOpen, sessionKey, appointment?.id, chiefComplaint, history, examinationNotes, assessment, plan, followUpDate, isEncounterClosed]);
+    } catch {}
+  }, [
+    isOpen,
+    sessionKey,
+    appointment?.id,
+    chiefComplaint,
+    history,
+    examinationNotes,
+    assessment,
+    plan,
+    followUpDate,
+    isEncounterClosed,
+  ]);
 
-  // Synchronize duration immediately whenever modal opens or metrics update
+  // Sync duration on open / metrics change
   useEffect(() => {
     if (!isOpen) return;
 
@@ -300,9 +357,15 @@ export function ConsultationSessionModal({
 
     const metrics = getStoredMetrics(encounter?.startedAt);
     setSessionDurationSeconds((prev) => Math.max(prev, metrics.elapsed));
-  }, [isOpen, isEncounterClosed, encounter?.startedAt, encounter?.endedAt, getStoredMetrics]);
+  }, [
+    isOpen,
+    isEncounterClosed,
+    encounter?.startedAt,
+    encounter?.endedAt,
+    getStoredMetrics,
+  ]);
 
-  // Session elapsed timer - persists across reloads and continues seamlessly
+  // Live timer
   useEffect(() => {
     if (!isOpen || isEncounterClosed || candidateKeys.length === 0) return;
 
@@ -312,39 +375,51 @@ export function ConsultationSessionModal({
       metrics.startTimestamp ||
       (metrics.elapsed > 0 ? now - metrics.elapsed * 1000 : now);
 
-    // Persist this startTimestamp to all candidate keys immediately
     for (const k of candidateKeys) {
-      localStorage.setItem(`vitalcore_session_start_${k}`, startTimestamp.toString());
+      localStorage.setItem(
+        `vitalcore_session_start_${k}`,
+        startTimestamp.toString(),
+      );
     }
 
     const initialElapsed = Math.max(
       metrics.elapsed,
-      Math.floor((now - startTimestamp) / 1000)
+      Math.floor((now - startTimestamp) / 1000),
     );
     setSessionDurationSeconds(initialElapsed);
 
     const interval = setInterval(() => {
-      const curTime = Date.now();
       const curElapsed = Math.max(
         initialElapsed,
-        Math.floor((curTime - startTimestamp) / 1000)
+        Math.floor((Date.now() - startTimestamp) / 1000),
       );
       setSessionDurationSeconds(curElapsed);
       for (const k of candidateKeys) {
-        localStorage.setItem(`vitalcore_session_elapsed_${k}`, curElapsed.toString());
+        localStorage.setItem(
+          `vitalcore_session_elapsed_${k}`,
+          curElapsed.toString(),
+        );
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isOpen, isEncounterClosed, candidateKeys, encounter?.startedAt, getStoredMetrics]);
+  }, [
+    isOpen,
+    isEncounterClosed,
+    candidateKeys,
+    encounter?.startedAt,
+    getStoredMetrics,
+  ]);
 
   // Mutations
-  const updateNotesMutation = useUpdateEncounterNotesMutation(activeEncounterId);
-  const recordVitalsMutation = useRecordEncounterVitalsMutation(activeEncounterId);
-  const recordDiagnosisMutation = useRecordEncounterDiagnosisMutation(activeEncounterId);
+  const updateNotesMutation =
+    useUpdateEncounterNotesMutation(activeEncounterId);
+  const recordVitalsMutation =
+    useRecordEncounterVitalsMutation(activeEncounterId);
+  const recordDiagnosisMutation =
+    useRecordEncounterDiagnosisMutation(activeEncounterId);
   const closeEncounterMutation = useCloseEncounterMutation();
 
-  // Calculated BMI
   const calculatedBmi = useMemo(() => {
     const weight = parseFloat(vitalWeight);
     const height = parseFloat(vitalHeight);
@@ -352,48 +427,45 @@ export function ConsultationSessionModal({
       const heightInMeters = height <= 2.5 ? height : height / 100;
       const val = weight / (heightInMeters * heightInMeters);
       if (Number.isFinite(val) && val > 0) {
-        if (val > 200) {
-          return `${val.toFixed(1)} (High)`;
-        }
-        return val.toFixed(1);
+        return val > 200 ? `${val.toFixed(1)} (High)` : val.toFixed(1);
       }
     }
     return null;
   }, [vitalWeight, vitalHeight]);
 
-  // Format Elapsed Time
   const formattedDuration = useMemo(() => {
     const mins = Math.floor(sessionDurationSeconds / 60);
     const secs = sessionDurationSeconds % 60;
     const hours = Math.floor(mins / 60);
-    if (hours > 0) {
-      return `${hours}h ${mins % 60}m ${secs}s`;
-    }
+    if (hours > 0) return `${hours}h ${mins % 60}m ${secs}s`;
     return `${mins}m ${secs < 10 ? "0" : ""}${secs}s`;
   }, [sessionDurationSeconds]);
 
   // Handlers
+  const buildNotesPayload = () => ({
+    chiefComplaint: chiefComplaint.trim() || undefined,
+    history: history.trim() || undefined,
+    examinationNotes: examinationNotes.trim() || undefined,
+    assessment: assessment.trim() || undefined,
+    plan: plan.trim() || undefined,
+    followUpDate: followUpDate
+      ? new Date(followUpDate).toISOString()
+      : undefined,
+  });
+
   const handleSaveNotes = () => {
     if (!activeEncounterId) {
-      toast.error("Encounter ID is missing. Please ensure session was started.");
+      toast.error(
+        "Encounter ID is missing. Please ensure session was started.",
+      );
       return;
     }
-    updateNotesMutation.mutate(
-      {
-        chiefComplaint: chiefComplaint.trim() || undefined,
-        history: history.trim() || undefined,
-        examinationNotes: examinationNotes.trim() || undefined,
-        assessment: assessment.trim() || undefined,
-        plan: plan.trim() || undefined,
-        followUpDate: followUpDate ? new Date(followUpDate).toISOString() : undefined,
+    updateNotesMutation.mutate(buildNotesPayload(), {
+      onSuccess: () => {
+        refetchAptEncounter();
+        refetchDirectEncounter();
       },
-      {
-        onSuccess: () => {
-          refetchAptEncounter();
-          refetchDirectEncounter();
-        },
-      }
-    );
+    });
   };
 
   const handleRecordVitals = (e: React.FormEvent) => {
@@ -434,7 +506,7 @@ export function ConsultationSessionModal({
           refetchAptEncounter();
           refetchDirectEncounter();
         },
-      }
+      },
     );
   };
 
@@ -466,7 +538,7 @@ export function ConsultationSessionModal({
           refetchAptEncounter();
           refetchDirectEncounter();
         },
-      }
+      },
     );
   };
 
@@ -476,21 +548,12 @@ export function ConsultationSessionModal({
       return;
     }
 
-    // Auto-save any notes currently in form before closing
     if (chiefComplaint || history || examinationNotes || assessment || plan) {
-      updateNotesMutation.mutate({
-        chiefComplaint: chiefComplaint.trim() || undefined,
-        history: history.trim() || undefined,
-        examinationNotes: examinationNotes.trim() || undefined,
-        assessment: assessment.trim() || undefined,
-        plan: plan.trim() || undefined,
-        followUpDate: followUpDate ? new Date(followUpDate).toISOString() : undefined,
-      });
+      updateNotesMutation.mutate(buildNotesPayload());
     }
 
     closeEncounterMutation.mutate(activeEncounterId, {
       onSuccess: () => {
-        // Clean up session timers and drafts
         if (typeof window !== "undefined") {
           for (const k of candidateKeys) {
             localStorage.removeItem(`vitalcore_session_start_${k}`);
@@ -506,7 +569,7 @@ export function ConsultationSessionModal({
     });
   };
 
-  // Patient Info
+  // Patient info
   const patient = appointment?.patient || encounter?.patient;
   const patientName = patient
     ? `${patient.firstName || ""} ${patient.lastName || ""}`.trim()
@@ -518,293 +581,274 @@ export function ConsultationSessionModal({
   const vitalSignsList = encounter?.vitalSigns || [];
   const diagnosesList = encounter?.diagnoses || [];
 
+  const tabCount = (key: TabKey) =>
+    key === "vitals"
+      ? vitalSignsList.length
+      : key === "diagnoses"
+        ? diagnosesList.length
+        : null;
+
+  const inputCls = "h-10 rounded-lg text-sm";
+  const textareaCls = "resize-none rounded-lg text-sm leading-relaxed";
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-6xl max-w-6xl w-[95vw] max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-lg border border-border shadow-lg bg-card">
-        {/* Top Header Banner */}
-        <div className="bg-primary border-b border-border p-5 shrink-0">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            {/* Patient Identity */}
-            <div className="flex items-center gap-3.5">
-              <div className="flex size-12 items-center justify-center rounded-lg bg-primary text-white font-bold text-base ring-2">
+      <DialogContent className="flex h-[92vh] w-[95vw] max-w-6xl flex-col gap-0 overflow-hidden rounded-lg border border-border bg-background p-0 sm:max-w-6xl">
+        <DialogTitle className="sr-only">Consultation session</DialogTitle>
+        <DialogDescription className="sr-only">
+          Document SOAP notes, vitals and diagnoses for {patientName}.
+        </DialogDescription>
+
+        {/* ───────── Header ───────── */}
+        <header className="shrink-0 border-b border-border bg-card px-5 py-4 pr-14">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-primary-foreground">
                 {patientInitials}
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-lg text-foreground tracking-tight">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="truncate text-lg font-bold tracking-tight text-foreground">
                     {patientName}
                   </h3>
                   <Badge
                     variant="outline"
-                    className="font-mono text-xs font-semibold bg-background/80"
+                    className="border-border bg-muted font-mono text-xs font-semibold text-foreground"
                   >
                     MRN: {patient?.medicalRecordNo || "N/A"}
                   </Badge>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mt-1">
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                   {patient?.gender && (
-                    <span className="capitalize">{patient.gender.toLowerCase()}</span>
+                    <span className="flex items-center gap-1 capitalize">
+                      <User className="size-3.5" />
+                      {patient.gender.toLowerCase()}
+                    </span>
                   )}
                   {patient?.dateOfBirth && (
-                    <span>
-                      DOB: {new Date(patient.dateOfBirth).toLocaleDateString()}
+                    <span className="flex items-center gap-1">
+                      <Calendar className="size-3.5" />
+                      {new Date(patient.dateOfBirth).toLocaleDateString()}
                     </span>
                   )}
-                  {patient?.phone && <span>Tel: {patient.phone}</span>}
-                  <span className="flex items-center gap-1 text-foreground font-medium">
-                    <MapPin className="size-3 text-info" />
+                  {patient?.phone && (
+                    <span className="flex items-center gap-1">
+                      <Phone className="size-3.5" />
+                      {patient.phone}
+                    </span>
+                  )}
+                  <span className="flex items-center gap-1">
+                    <MapPin className="size-3.5" />
                     {appointment?.location?.name || "Main Clinic"}
-                    {appointment?.department?.name && ` • ${appointment.department.name}`}
+                    {appointment?.department?.name &&
+                      ` · ${appointment.department.name}`}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Session Timer & Status */}
-            <div className="flex items-center gap-2.5">
-              {!isEncounterClosed ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-warning-subtle border border-warning text-warning dark:text-warning">
-                  <span className="relative flex size-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning-subtle opacity-75"></span>
-                    <span className="relative inline-flex rounded-full size-2.5 bg-warning-subtle"></span>
-                  </span>
-                  <div className="text-left">
-                    <span className="block text-xs font-semibold uppercase tracking-wider leading-none">
-                      In Session
-                    </span>
-                    <span className="text-xs font-mono font-bold">
-                      {formattedDuration}
-                    </span>
-                  </div>
+            {/* Status */}
+            {!isEncounterClosed ? (
+              <div className="flex items-center gap-3 rounded-lg border border-warning bg-warning-subtle px-3.5 py-2">
+                <span className="relative flex size-2.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning opacity-60" />
+                  <span className="relative inline-flex size-2.5 rounded-full bg-warning" />
+                </span>
+                <div className="leading-tight">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    In session
+                  </p>
+                  <p className="flex items-center gap-1 font-mono text-sm font-bold text-foreground">
+                    <Timer className="size-3.5" />
+                    {formattedDuration}
+                  </p>
                 </div>
-              ) : (
-                <Badge
-                  variant="outline"
-                  className="bg-success-subtle text-success dark:text-success border-success font-semibold px-3 py-1 text-xs gap-1"
-                >
-                  <CheckCircle2 className="size-3.5" />
-                  Encounter Completed
-                </Badge>
-              )}
-
-              {!isEncounterClosed && (
-                <Button
-                  size="sm"
-                  className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs shadow-sm gap-1.5 h-9 rounded-lg"
-                  onClick={() => setShowEndConfirm(true)}
-                >
-                  <CheckCircle2 className="size-3.5" />
-                  End Session
-                </Button>
-              )}
-            </div>
+              </div>
+            ) : (
+              <Badge
+                variant="outline"
+                className="gap-1.5 border-success bg-success-subtle px-3 py-1.5 text-sm font-semibold text-foreground"
+              >
+                <CheckCircle2 className="size-4 text-success" />
+                Encounter completed
+                {sessionDurationSeconds > 0 && (
+                  <span className="font-mono text-xs font-normal text-muted-foreground">
+                    · {formattedDuration}
+                  </span>
+                )}
+              </Badge>
+            )}
           </div>
-        </div>
+        </header>
 
-        {/* Workspace Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          <Tabs
-            value={activeTab}
-            onValueChange={(val) => setActiveTab(val as any)}
-            className="w-full"
-          >
-            <TabsList className="grid grid-cols-4 w-full h-11 bg-muted/60 p-1 rounded-lg">
-              <TabsTrigger
-                value="soap"
-                className="rounded-lg text-xs font-semibold gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
-              >
-                <FileText className="size-3.5" />
-                SOAP Notes
-              </TabsTrigger>
-              <TabsTrigger
-                value="vitals"
-                className="rounded-lg text-xs font-semibold gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
-              >
-                <Activity className="size-3.5" />
-                Vitals ({vitalSignsList.length})
-              </TabsTrigger>
-              <TabsTrigger
-                value="diagnoses"
-                className="rounded-lg text-xs font-semibold gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
-              >
-                <Stethoscope className="size-3.5" />
-                Diagnoses ({diagnosesList.length})
-              </TabsTrigger>
-              <TabsTrigger
-                value="summary"
-                className="rounded-lg text-xs font-semibold gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
-              >
-                <ClipboardList className="size-3.5" />
-                Summary Review
-              </TabsTrigger>
-            </TabsList>
-
-            {/* TAB 1: SOAP CLINICAL NOTES */}
-            <TabsContent value="soap" className="space-y-4 pt-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Chief Complaint */}
-                <div className="space-y-1.5 md:col-span-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Sparkles className="size-3.5 text-info" />
-                    Chief Complaint / Reason for Visit
-                  </Label>
-                  <Input
-                    placeholder="e.g. Persistent dry cough, fever for 4 days, chest discomfort..."
-                    value={chiefComplaint}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setChiefComplaint(e.target.value)}
-                    className="h-9 text-xs rounded-lg"
-                  />
-                </div>
-
-                {/* Subjective */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-info-subtle text-info dark:text-info font-bold px-1.5 py-0.5 text-xs">
-                      S
-                    </span>
-                    Subjective (History of Present Illness)
-                  </Label>
-                  <Textarea
-                    placeholder="Patient reports onset of symptoms 4 days ago, worsening at night. Denies shortness of breath..."
-                    rows={5}
-                    value={history}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setHistory(e.target.value)}
-                    className="text-xs rounded-lg resize-none"
-                  />
-                </div>
-
-                {/* Objective */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-accent text-primary dark:text-primary font-bold px-1.5 py-0.5 text-xs">
-                      O
-                    </span>
-                    Objective (Physical Examination)
-                  </Label>
-                  <Textarea
-                    placeholder="Chest clear on auscultation bilaterally. Throat mildly erythematous without exudate. Abdomen soft..."
-                    rows={5}
-                    value={examinationNotes}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setExaminationNotes(e.target.value)}
-                    className="text-xs rounded-lg resize-none"
-                  />
-                </div>
-
-                {/* Assessment */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-info-subtle text-info dark:text-info font-bold px-1.5 py-0.5 text-xs">
-                      A
-                    </span>
-                    Assessment (Clinical Impression)
-                  </Label>
-                  <Textarea
-                    placeholder="Acute upper respiratory tract infection. Differential: mild bronchitis..."
-                    rows={5}
-                    value={assessment}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setAssessment(e.target.value)}
-                    className="text-xs rounded-lg resize-none"
-                  />
-                </div>
-
-                {/* Plan */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <span className="rounded bg-success-subtle text-success dark:text-success font-bold px-1.5 py-0.5 text-xs">
-                      P
-                    </span>
-                    Plan & Recommendations
-                  </Label>
-                  <Textarea
-                    placeholder="1. Prescribe analgesics and saline gargle&#10;2. Adequate hydration and rest&#10;3. Follow up if fever persists beyond 48 hours..."
-                    rows={5}
-                    value={plan}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setPlan(e.target.value)}
-                    className="text-xs rounded-lg resize-none"
-                  />
-                </div>
-
-                {/* Follow up Date */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-info" />
-                    Recommended Follow-up Date
-                  </Label>
-                  <Input
-                    type="date"
-                    value={followUpDate}
-                    disabled={isEncounterClosed}
-                    onChange={(e) => setFollowUpDate(e.target.value)}
-                    className="h-9 text-xs rounded-lg"
-                  />
-                </div>
-              </div>
-
-              {!isEncounterClosed && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setIsPrescriptionOpen(true)}
-                      className="text-xs rounded-lg font-semibold border-violet-500/40 text-info dark:text-info hover:bg-info-subtle gap-1.5"
-                    >
-                      <Pill className="size-3.5" />
-                      Add Medication (Rx)
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setIsDiagnosticOpen(true)}
-                      className="text-xs rounded-lg font-semibold border-warning text-warning dark:text-warning hover:bg-warning-subtle gap-1.5"
-                    >
-                      <Microscope className="size-3.5" />
-                      Order Lab / X-Ray
-                    </Button>
-                  </div>
-                  <Button
-                    onClick={handleSaveNotes}
-                    disabled={updateNotesMutation.isPending}
-                    className="bg-info-subtle hover:bg-info-subtle text-white text-xs gap-1.5 h-9 rounded-lg shadow-xs"
+        {/* ───────── Body ───────── */}
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          {/* Main column */}
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {/* Tab bar */}
+            <nav
+              role="tablist"
+              className="flex shrink-0 gap-1 border-b border-border bg-card px-5"
+            >
+              {TABS.map(({ key, label, icon: Icon }) => {
+                const active = activeTab === key;
+                const count = tabCount(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(key)}
+                    className={cn(
+                      "-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors",
+                      active
+                        ? "border-primary text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    <Save className="size-3.5" />
-                    {updateNotesMutation.isPending ? "Saving..." : "Save Clinical Notes"}
-                  </Button>
+                    <Icon className="size-4" />
+                    {label}
+                    {count !== null && (
+                      <span
+                        className={cn(
+                          "rounded-md px-1.5 py-0.5 text-xs font-medium leading-none",
+                          active
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-5">
+              {/* SOAP */}
+              {activeTab === "soap" && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="space-y-2 md:col-span-2">
+                    <FieldLabel>
+                      <Sparkles className="size-3.5 text-info" />
+                      Chief complaint / reason for visit
+                    </FieldLabel>
+                    <Input
+                      placeholder="e.g. Persistent dry cough, fever for 4 days..."
+                      value={chiefComplaint}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setChiefComplaint(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <FieldLabel badge="S" badgeClass="bg-info-subtle text-info">
+                      Subjective · History of present illness
+                    </FieldLabel>
+                    <Textarea
+                      placeholder="Patient reports onset of symptoms 4 days ago, worsening at night..."
+                      rows={6}
+                      value={history}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setHistory(e.target.value)}
+                      className={textareaCls}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <FieldLabel badge="O" badgeClass="bg-accent text-primary">
+                      Objective · Physical examination
+                    </FieldLabel>
+                    <Textarea
+                      placeholder="Chest clear on auscultation bilaterally. Throat mildly erythematous..."
+                      rows={6}
+                      value={examinationNotes}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setExaminationNotes(e.target.value)}
+                      className={textareaCls}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <FieldLabel
+                      badge="A"
+                      badgeClass="bg-warning-subtle text-warning"
+                    >
+                      Assessment · Clinical impression
+                    </FieldLabel>
+                    <Textarea
+                      placeholder="Acute upper respiratory tract infection. Differential: mild bronchitis..."
+                      rows={6}
+                      value={assessment}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setAssessment(e.target.value)}
+                      className={textareaCls}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <FieldLabel
+                      badge="P"
+                      badgeClass="bg-success-subtle text-success"
+                    >
+                      Plan & recommendations
+                    </FieldLabel>
+                    <Textarea
+                      placeholder={
+                        "1. Prescribe analgesics\n2. Hydration and rest\n3. Review if fever persists beyond 48h"
+                      }
+                      rows={6}
+                      value={plan}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setPlan(e.target.value)}
+                      className={textareaCls}
+                    />
+                  </div>
+
+                  <div className="space-y-2 md:max-w-xs">
+                    <FieldLabel>
+                      <Calendar className="size-3.5 text-info" />
+                      Follow-up date
+                    </FieldLabel>
+                    <Input
+                      type="date"
+                      value={followUpDate}
+                      disabled={isEncounterClosed}
+                      onChange={(e) => setFollowUpDate(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
                 </div>
               )}
-            </TabsContent>
 
-            {/* TAB 2: VITALS & TRIAGE */}
-            <TabsContent value="vitals" className="space-y-4 pt-3">
-              {/* Record Form */}
-              {!isEncounterClosed && (
-                <Card className="rounded-lg border border-border bg-muted/20">
-                  <CardContent className="p-4">
-                    <form onSubmit={handleRecordVitals} className="space-y-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-border/40">
-                        <span className="font-bold text-xs uppercase tracking-wider text-foreground flex items-center gap-1.5">
+              {/* VITALS */}
+              {activeTab === "vitals" && (
+                <div className="space-y-5">
+                  {!isEncounterClosed && (
+                    <form
+                      onSubmit={handleRecordVitals}
+                      className="space-y-4 rounded-lg border border-border bg-card p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-sm font-bold text-foreground">
                           <Activity className="size-4 text-primary" />
-                          Record Clinical Vitals
+                          Record vitals
                         </span>
                         {calculatedBmi && (
                           <Badge
                             variant="outline"
-                            className="bg-accent text-primary dark:text-primary border-primary text-xs font-mono font-bold"
+                            className="border-primary bg-accent font-mono text-xs font-bold text-foreground"
                           >
-                            Calculated BMI: {calculatedBmi} kg/m²
+                            BMI {calculatedBmi} kg/m²
                           </Badge>
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div className="space-y-1">
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Pulse (bpm)
                           </Label>
@@ -813,13 +857,12 @@ export function ConsultationSessionModal({
                             placeholder="72"
                             value={vitalPulse}
                             onChange={(e) => setVitalPulse(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
-                            BP (Systolic / Diastolic)
+                            BP (sys / dia)
                           </Label>
                           <div className="flex items-center gap-1">
                             <Input
@@ -827,20 +870,21 @@ export function ConsultationSessionModal({
                               placeholder="120"
                               value={vitalSystolic}
                               onChange={(e) => setVitalSystolic(e.target.value)}
-                              className="h-8 text-xs rounded-lg"
+                              className={inputCls}
                             />
-                            <span className="text-muted-foreground text-xs">/</span>
+                            <span className="text-muted-foreground">/</span>
                             <Input
                               type="number"
                               placeholder="80"
                               value={vitalDiastolic}
-                              onChange={(e) => setVitalDiastolic(e.target.value)}
-                              className="h-8 text-xs rounded-lg"
+                              onChange={(e) =>
+                                setVitalDiastolic(e.target.value)
+                              }
+                              className={inputCls}
                             />
                           </div>
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Temp (°C)
                           </Label>
@@ -850,11 +894,10 @@ export function ConsultationSessionModal({
                             placeholder="36.8"
                             value={vitalTemp}
                             onChange={(e) => setVitalTemp(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Respiration (/min)
                           </Label>
@@ -863,11 +906,10 @@ export function ConsultationSessionModal({
                             placeholder="16"
                             value={vitalResp}
                             onChange={(e) => setVitalResp(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             SpO2 (%)
                           </Label>
@@ -876,11 +918,10 @@ export function ConsultationSessionModal({
                             placeholder="98"
                             value={vitalSpo2}
                             onChange={(e) => setVitalSpo2(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Weight (kg)
                           </Label>
@@ -890,11 +931,10 @@ export function ConsultationSessionModal({
                             placeholder="70"
                             value={vitalWeight}
                             onChange={(e) => setVitalWeight(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Height (cm)
                           </Label>
@@ -903,164 +943,167 @@ export function ConsultationSessionModal({
                             placeholder="175"
                             value={vitalHeight}
                             onChange={(e) => setVitalHeight(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
                         <div className="flex items-end">
                           <Button
                             type="submit"
-                            size="sm"
                             disabled={recordVitalsMutation.isPending}
-                            className="w-full h-8 bg-accent hover:bg-accent text-white text-xs rounded-lg gap-1 shadow-xs"
+                            className="h-10 w-full gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-accent"
                           >
-                            <Plus className="size-3" />
-                            {recordVitalsMutation.isPending ? "Adding..." : "Add Vitals"}
+                            <Plus className="size-4" />
+                            {recordVitalsMutation.isPending
+                              ? "Adding..."
+                              : "Add vitals"}
                           </Button>
                         </div>
                       </div>
                     </form>
-                  </CardContent>
-                </Card>
+                  )}
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Recorded vitals ({vitalSignsList.length})
+                    </p>
+                    {vitalSignsList.length === 0 ? (
+                      <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                        No vital signs recorded for this consultation yet.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                        <table className="w-full text-left text-sm">
+                          <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
+                            <tr>
+                              <th className="px-3 py-2.5">Time</th>
+                              <th className="px-3 py-2.5">Pulse</th>
+                              <th className="px-3 py-2.5">BP</th>
+                              <th className="px-3 py-2.5">Temp</th>
+                              <th className="px-3 py-2.5">SpO2</th>
+                              <th className="px-3 py-2.5">Resp</th>
+                              <th className="px-3 py-2.5">BMI</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border/50 font-mono">
+                            {vitalSignsList.map((v, i) => (
+                              <tr key={v.id || i} className="hover:bg-muted/20">
+                                <td className="px-3 py-2.5 text-foreground">
+                                  {v.recordedAt
+                                    ? new Date(v.recordedAt).toLocaleTimeString(
+                                        [],
+                                        { hour: "2-digit", minute: "2-digit" },
+                                      )
+                                    : "Now"}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {(v.pulse ?? v.heartRate)
+                                    ? `${v.pulse ?? v.heartRate} bpm`
+                                    : "—"}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {(v.systolic ?? v.systolicBp)
+                                    ? `${v.systolic ?? v.systolicBp}/${v.diastolic ?? v.diastolicBp} mmHg`
+                                    : "—"}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {v.temperature ? `${v.temperature} °C` : "—"}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {(v.spo2 ?? v.oxygenSaturation)
+                                    ? `${v.spo2 ?? v.oxygenSaturation}%`
+                                    : "—"}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {(v.respiration ?? v.respiratoryRate)
+                                    ? `${v.respiration ?? v.respiratoryRate}/min`
+                                    : "—"}
+                                </td>
+                                <td className="px-3 py-2.5 font-bold text-foreground">
+                                  {v.bmi ? `${v.bmi}` : "—"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
 
-              {/* Recorded Vitals Table */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Recorded Encounter Vitals ({vitalSignsList.length})
-                </span>
-
-                {vitalSignsList.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                    No vital signs recorded for this consultation yet. Use the form above to record readings.
-                  </div>
-                ) : (
-                  <div className="rounded-lg border border-border overflow-hidden bg-card/50">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-muted/50 text-xs text-muted-foreground uppercase border-b border-border">
-                        <tr>
-                          <th className="px-3 py-2">Time</th>
-                          <th className="px-3 py-2">Pulse</th>
-                          <th className="px-3 py-2">Blood Pressure</th>
-                          <th className="px-3 py-2">Temp</th>
-                          <th className="px-3 py-2">SpO2</th>
-                          <th className="px-3 py-2">Resp</th>
-                          <th className="px-3 py-2">BMI</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border/40 font-mono">
-                        {vitalSignsList.map((v, i) => (
-                          <tr key={v.id || i} className="hover:bg-muted/20">
-                            <td className="px-3 py-2 text-foreground">
-                              {v.recordedAt
-                                ? new Date(v.recordedAt).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                                : "Now"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {v.pulse ?? v.heartRate ? `${v.pulse ?? v.heartRate} bpm` : "—"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {v.systolic ?? v.systolicBp
-                                ? `${v.systolic ?? v.systolicBp}/${v.diastolic ?? v.diastolicBp} mmHg`
-                                : "—"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {v.temperature ? `${v.temperature} °C` : "—"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {v.spo2 ?? v.oxygenSaturation
-                                ? `${v.spo2 ?? v.oxygenSaturation}%`
-                                : "—"}
-                            </td>
-                            <td className="px-3 py-2">
-                              {v.respiration ?? v.respiratoryRate
-                                ? `${v.respiration ?? v.respiratoryRate}/min`
-                                : "—"}
-                            </td>
-                            <td className="px-3 py-2 font-bold text-foreground">
-                              {v.bmi ? `${v.bmi}` : "—"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-
-            {/* TAB 3: DIAGNOSES */}
-            <TabsContent value="diagnoses" className="space-y-4 pt-3">
-              {/* Add Diagnosis Form */}
-              {!isEncounterClosed && (
-                <Card className="rounded-lg border border-border bg-muted/20">
-                  <CardContent className="p-4">
-                    <form onSubmit={handleRecordDiagnosis} className="space-y-3">
-                      <span className="font-bold text-xs uppercase tracking-wider text-foreground flex items-center gap-1.5 pb-2 border-b border-border/40">
+              {/* DIAGNOSES */}
+              {activeTab === "diagnoses" && (
+                <div className="space-y-5">
+                  {!isEncounterClosed && (
+                    <form
+                      onSubmit={handleRecordDiagnosis}
+                      className="space-y-4 rounded-lg border border-border bg-card p-4"
+                    >
+                      <span className="flex items-center gap-2 text-sm font-bold text-foreground">
                         <Stethoscope className="size-4 text-info" />
-                        Add Clinical Diagnosis
+                        Add clinical diagnosis
                       </span>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="space-y-1 sm:col-span-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="space-y-1.5 sm:col-span-2">
                           <Label className="text-xs text-muted-foreground">
-                            Diagnosis Description / Title *
+                            Diagnosis *
                           </Label>
                           <Input
                             required
                             placeholder="e.g. Acute upper respiratory tract infection"
                             value={diagName}
                             onChange={(e) => setDiagName(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
-                            ICD Code (Optional)
+                            ICD code (optional)
                           </Label>
                           <Input
                             placeholder="e.g. J06.9"
                             value={diagCode}
                             onChange={(e) => setDiagCode(e.target.value)}
-                            className="h-8 text-xs rounded-lg font-mono uppercase"
+                            className={cn(inputCls, "font-mono uppercase")}
                           />
                         </div>
-
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Label className="text-xs text-muted-foreground">
                             Classification
                           </Label>
                           <Select
                             value={diagType}
-                            onValueChange={(val: any) => setDiagType(val)}
+                            onValueChange={(val) =>
+                              setDiagType(val as "PROVISIONAL" | "FINAL")
+                            }
                           >
-                            <SelectTrigger className="h-8 text-xs rounded-lg">
+                            <SelectTrigger className={inputCls}>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="PROVISIONAL">Provisional</SelectItem>
+                              <SelectItem value="PROVISIONAL">
+                                Provisional
+                              </SelectItem>
                               <SelectItem value="FINAL">Final</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
-
-                        <div className="space-y-1 sm:col-span-2">
+                        <div className="space-y-1.5 sm:col-span-2">
                           <Label className="text-xs text-muted-foreground">
-                            Notes / Severity
+                            Notes / severity
                           </Label>
                           <Input
                             placeholder="Mild symptoms, secondary to seasonal exposure..."
                             value={diagNotes}
                             onChange={(e) => setDiagNotes(e.target.value)}
-                            className="h-8 text-xs rounded-lg"
+                            className={inputCls}
                           />
                         </div>
+                      </div>
 
-                        <div className="flex items-center gap-2 pt-2">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
                           <Checkbox
                             id="primaryDiag"
                             checked={diagIsPrimary}
@@ -1068,203 +1111,238 @@ export function ConsultationSessionModal({
                           />
                           <Label
                             htmlFor="primaryDiag"
-                            className="text-xs font-semibold cursor-pointer"
+                            className="cursor-pointer text-sm font-medium"
                           >
-                            Primary Diagnosis
+                            Primary diagnosis
                           </Label>
                         </div>
-                      </div>
-
-                      <div className="flex justify-end pt-1">
                         <Button
                           type="submit"
-                          size="sm"
                           disabled={recordDiagnosisMutation.isPending}
-                          className="h-8 bg-info-subtle hover:bg-info-subtle text-white text-xs rounded-lg gap-1 shadow-xs"
+                          className="h-10 gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-accent"
                         >
-                          <Plus className="size-3" />
-                          {recordDiagnosisMutation.isPending ? "Adding..." : "Add Diagnosis"}
+                          <Plus className="size-4" />
+                          {recordDiagnosisMutation.isPending
+                            ? "Adding..."
+                            : "Add diagnosis"}
                         </Button>
                       </div>
                     </form>
-                  </CardContent>
-                </Card>
-              )}
+                  )}
 
-              {/* Recorded Diagnoses List */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Recorded Diagnoses ({diagnosesList.length})
-                </span>
-
-                {diagnosesList.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                    No diagnoses attached to this encounter yet.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {diagnosesList.map((d, i) => (
-                      <Card
-                        key={d.id || i}
-                        className="rounded-lg border border-border bg-card p-3 shadow-2xs"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <h5 className="font-bold text-xs text-foreground">
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Recorded diagnoses ({diagnosesList.length})
+                    </p>
+                    {diagnosesList.length === 0 ? (
+                      <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                        No diagnoses attached to this encounter yet.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {diagnosesList.map((d, i) => (
+                          <div
+                            key={d.id || i}
+                            className="rounded-lg border border-border bg-card p-3.5"
+                          >
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h5 className="text-sm font-bold text-foreground">
                                 {d.name || d.diagnosisName}
                               </h5>
                               {d.isPrimary && (
-                                <Badge className="bg-info-subtle text-info dark:text-info border-info text-xs px-1.5 py-0 rounded">
+                                <Badge className="rounded border-info bg-info-subtle px-1.5 py-0 text-xs text-foreground">
                                   Primary
                                 </Badge>
                               )}
                               <Badge
                                 variant="outline"
-                                className="text-xs px-1.5 py-0 rounded"
+                                className="rounded px-1.5 py-0 text-xs"
                               >
                                 {d.type || "PROVISIONAL"}
                               </Badge>
                             </div>
                             {(d.code || d.diagnosisCode) && (
-                              <p className="font-mono text-xs text-muted-foreground mt-0.5">
-                                ICD Code: {d.code || d.diagnosisCode}
+                              <p className="mt-1 font-mono text-xs text-muted-foreground">
+                                ICD: {d.code || d.diagnosisCode}
                               </p>
                             )}
                             {d.notes && (
-                              <p className="text-xs text-muted-foreground mt-1 bg-muted/30 p-1.5 rounded-md">
+                              <p className="mt-2 rounded-md bg-muted p-2 text-xs text-muted-foreground">
                                 {d.notes}
                               </p>
                             )}
                           </div>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-
-            {/* TAB 4: SUMMARY REVIEW */}
-            <TabsContent value="summary" className="space-y-3 pt-3">
-              <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-foreground">
-                  Consultation Summary
-                </h4>
-
-                <div className="space-y-2 text-xs">
-                  <div>
-                    <span className="font-semibold text-muted-foreground">Chief Complaint: </span>
-                    <span className="text-foreground">{chiefComplaint || "None documented"}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-muted-foreground">Assessment: </span>
-                    <span className="text-foreground">{assessment || "None documented"}</span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-muted-foreground">Plan: </span>
-                    <span className="text-foreground">{plan || "None documented"}</span>
-                  </div>
-                  {followUpDate && (
-                    <div>
-                      <span className="font-semibold text-muted-foreground">Follow-up: </span>
-                      <span className="text-foreground">{followUpDate}</span>
-                    </div>
-                  )}
-                  <div>
-                    <span className="font-semibold text-muted-foreground">Diagnoses: </span>
-                    <span className="text-foreground">
-                      {diagnosesList.length > 0
-                        ? diagnosesList.map((d) => d.name).join(", ")
-                        : "None documented"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-muted-foreground">Vitals Recorded: </span>
-                    <span className="text-foreground">
-                      {vitalSignsList.length > 0
-                        ? `${vitalSignsList.length} reading(s)`
-                        : "None recorded"}
-                    </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
+              )}
+            </div>
+          </main>
+
+          {/* ───────── Sidebar: live summary + orders ───────── */}
+          <aside className="shrink-0 space-y-5 overflow-y-auto border-t border-border bg-muted p-5 lg:w-72 lg:border-l lg:border-t-0">
+            <div className="space-y-3">
+              <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground">
+                <ClipboardList className="size-4 text-primary" />
+                Consultation summary
+              </h4>
+              <SummaryRow
+                label="Chief complaint"
+                value={chiefComplaint || "None documented"}
+              />
+              <SummaryRow
+                label="Assessment"
+                value={assessment || "None documented"}
+              />
+              <SummaryRow label="Plan" value={plan || "None documented"} />
+              {followUpDate && (
+                <SummaryRow label="Follow-up" value={followUpDate} />
+              )}
+              <SummaryRow
+                label="Diagnoses"
+                value={
+                  diagnosesList.length > 0
+                    ? diagnosesList
+                        .map((d) => d.name || d.diagnosisName)
+                        .join(", ")
+                    : "None documented"
+                }
+              />
+              <SummaryRow
+                label="Vitals"
+                value={
+                  vitalSignsList.length > 0
+                    ? `${vitalSignsList.length} reading(s)`
+                    : "None recorded"
+                }
+              />
+            </div>
+
+            {!isEncounterClosed && (
+              <div className="space-y-2 border-t border-border pt-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Orders
+                </h4>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsPrescriptionOpen(true)}
+                  className="h-10 w-full justify-start gap-2 rounded-lg bg-background text-sm font-semibold text-foreground"
+                >
+                  <Pill className="size-4 text-info" />
+                  Add medication (Rx)
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsDiagnosticOpen(true)}
+                  className="h-10 w-full justify-start gap-2 rounded-lg bg-background text-sm font-semibold text-foreground"
+                >
+                  <Microscope className="size-4 text-warning" />
+                  Order lab / X-ray
+                </Button>
               </div>
-            </TabsContent>
-          </Tabs>
+            )}
+          </aside>
         </div>
 
-        {/* Footer */}
-        <div className="bg-muted/40 border-t border-border p-4 flex items-center justify-between gap-3 shrink-0">
+        {/* ───────── Footer ───────── */}
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-5 py-3">
           <Button
             variant="outline"
-            size="sm"
             onClick={onClose}
-            className="text-xs rounded-lg h-9"
+            className="h-10 rounded-lg text-sm font-medium"
           >
-            {isEncounterClosed ? "Close" : "Minimize / Keep in Session"}
+            {isEncounterClosed ? "Close" : "Minimize · keep in session"}
           </Button>
 
           {!isEncounterClosed && (
-            <Button
-              size="sm"
-              className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs rounded-lg h-9 gap-1.5 shadow-sm"
-              onClick={() => setShowEndConfirm(true)}
-            >
-              <CheckCircle2 className="size-4" />
-              End Session with Patient
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                onClick={handleSaveNotes}
+                disabled={updateNotesMutation.isPending}
+                className="h-10 gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-accent"
+              >
+                <Save className="size-4" />
+                {updateNotesMutation.isPending ? "Saving..." : "Save notes"}
+              </Button>
+              <Button
+                onClick={() => setShowEndConfirm(true)}
+                className="h-10 gap-1.5 rounded-lg bg-destructive px-4 text-sm font-semibold text-white hover:bg-destructive/90"
+              >
+                <CheckCircle2 className="size-4" />
+                End session
+              </Button>
+            </div>
           )}
-        </div>
+        </footer>
 
-        {/* Confirmation Modal to End Session */}
+        {/* End confirmation */}
         {showEndConfirm && (
-          <div className="absolute inset-0 z-50 bg-background/80 flex items-center justify-center p-4">
-            <Card className="max-w-md w-full rounded-lg border border-border shadow-lg p-5 space-y-4 animate-in fade-in zoom-in-95">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-destructive-subtle text-destructive">
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background p-4">
+            <div className="w-full max-w-md space-y-4 rounded-lg border border-border bg-card p-5 shadow-lg animate-in fade-in zoom-in-95">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive-subtle text-destructive">
                   <CheckCircle2 className="size-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-foreground">
-                    End Consultation Session?
+                  <h4 className="text-base font-bold text-foreground">
+                    End consultation session?
                   </h4>
-                  <p className="text-xs text-muted-foreground">
-                    This will mark the appointment as COMPLETED, record the checkout timestamp, and close the encounter.
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    This marks the appointment as completed, records the
+                    checkout time and closes the encounter.
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-muted/40 p-3 text-xs space-y-1 text-muted-foreground">
-                <p>• Patient: <strong className="text-foreground">{patientName}</strong></p>
-                <p>• Total Elapsed Duration: <strong className="text-foreground font-mono">{formattedDuration}</strong></p>
-                <p>• Diagnoses Attached: <strong className="text-foreground">{diagnosesList.length}</strong></p>
-              </div>
+              <dl className="space-y-1.5 rounded-lg bg-muted/50 p-3 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Patient</dt>
+                  <dd className="font-semibold text-foreground">
+                    {patientName}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Duration</dt>
+                  <dd className="font-mono font-semibold text-foreground">
+                    {formattedDuration}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Diagnoses</dt>
+                  <dd className="font-semibold text-foreground">
+                    {diagnosesList.length}
+                  </dd>
+                </div>
+              </dl>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
                   disabled={closeEncounterMutation.isPending}
                   onClick={() => setShowEndConfirm(false)}
-                  className="rounded-lg text-xs h-8"
+                  className="h-10 rounded-lg text-sm"
                 >
                   Cancel
                 </Button>
                 <Button
-                  size="sm"
                   disabled={closeEncounterMutation.isPending}
                   onClick={handleEndSession}
-                  className="bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold text-xs rounded-lg h-8 gap-1.5 shadow-xs"
+                  className="h-10 gap-1.5 rounded-lg bg-destructive text-sm font-semibold text-white hover:bg-destructive/90"
                 >
-                  {closeEncounterMutation.isPending ? "Ending Session..." : "Confirm & Complete"}
+                  {closeEncounterMutation.isPending
+                    ? "Ending session..."
+                    : "Confirm & complete"}
                 </Button>
               </div>
-            </Card>
+            </div>
           </div>
         )}
       </DialogContent>
 
-      {/* e-Prescription Modal */}
       <PrescriptionModal
         isOpen={isPrescriptionOpen}
         onClose={() => setIsPrescriptionOpen(false)}
@@ -1273,7 +1351,6 @@ export function ConsultationSessionModal({
         patientMrn={patient?.medicalRecordNo}
       />
 
-      {/* Diagnostic Order Modal */}
       <DiagnosticOrderModal
         isOpen={isDiagnosticOpen}
         onClose={() => setIsDiagnosticOpen(false)}

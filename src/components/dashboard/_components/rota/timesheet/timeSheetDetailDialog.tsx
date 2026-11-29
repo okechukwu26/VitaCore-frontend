@@ -17,7 +17,7 @@ type Attendance = NonNullable<TimesheetRecord["attendances"]>[number];
 
 function AttendanceRow({ att }: { att: Attendance }) {
     return (
-        <div className="flex items-center justify-between p-2.5 hover:bg-muted/30">
+        <div className="flex items-center justify-between p-2.5 hover:bg-muted">
             <div>
                 <p className="font-medium text-foreground">
                     {fmtDate(att.shiftDate)} · {att.shiftTemplateName || att.shiftType || "Shift"}

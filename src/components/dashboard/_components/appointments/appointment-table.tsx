@@ -84,7 +84,7 @@ export function AppointmentTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+        <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
           <tr>
             <th className="px-4 py-3">Patient</th>
             <th className="px-4 py-3">MRN</th>
@@ -125,7 +125,7 @@ export function AppointmentTable({
             return (
               <tr
                 key={apt.id}
-                className="hover:bg-muted/30 transition-colors cursor-pointer group"
+                className="hover:bg-muted transition-colors cursor-pointer group"
                 onClick={() => onViewDetails(apt)}
               >
                 <td className="px-4 py-3.5 font-semibold text-foreground">
@@ -240,7 +240,7 @@ export function AppointmentTable({
                         <>
                           <Button
                             size="sm"
-                            className="h-7 px-2.5 text-xs gap-1 bg-warning-subtle hover:bg-warning-subtle text-white font-semibold shadow-xs"
+                            className="h-7 px-2.5 text-xs gap-1 bg-warning-subtle hover:bg-warning-subtle text-warning font-semibold shadow-xs"
                             onClick={() => onUpdateStatus(apt, "IN_PROGRESS")}
                             title="Resume Consultation Session"
                           >

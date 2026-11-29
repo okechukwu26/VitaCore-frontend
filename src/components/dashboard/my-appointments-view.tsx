@@ -44,6 +44,7 @@ import { AppointmentDetailsDialog } from "./_components/appointments/appointment
 import { RescheduleAppointmentDialog } from "./_components/appointments/reschedule-appointment-dialog";
 import { CancelAppointmentDialog } from "./_components/appointments/cancel-appointment-dialog";
 import type { Appointment, AppointmentStatus } from "@/interface/appointment";
+import { cn } from "@/lib/utils";
 
 const ACTIVE_CONSULTATION_STORAGE_KEY = "vitalcore_active_consultation_session";
 
@@ -81,9 +82,7 @@ function PatientAvatar({
   const name = `${patient?.firstName || ""} ${patient?.lastName || ""}`.trim();
 
   return (
-    <Avatar
-      className={`${className} shrink-0 rounded-lg border border-info`}
-    >
+    <Avatar className={`${className} shrink-0 rounded-lg border border-info`}>
       <AvatarImage
         src={getPatientImage(patient)}
         alt={name || "Patient"}
@@ -340,7 +339,7 @@ export function MyAppointmentsView() {
       case "CANCELLED":
         return "border-destructive bg-destructive-subtle text-destructive dark:text-destructive";
       default:
-        return "border-muted bg-muted/40 text-muted-foreground";
+        return "border-muted bg-muted text-muted-foreground";
     }
   };
 
@@ -383,7 +382,7 @@ export function MyAppointmentsView() {
 
       {/* Persistent Ongoing Consultation Banner */}
       {ongoingConsultation && (
-        <Card className="animate-in fade-in rounded-lg border-2 border-warning bg-primary p-3 sm:p-4">
+        <Card className="animate-in fade-in rounded-lg border-2 border-warning bg-warning-subtle p-3 sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <div className="relative shrink-0">
@@ -407,7 +406,7 @@ export function MyAppointmentsView() {
                   </h4>
                   <Badge
                     variant="outline"
-                    className="bg-background/80 font-mono text-xs"
+                    className="bg-background font-mono text-xs"
                   >
                     MRN: {ongoingConsultation.patient?.medicalRecordNo || "N/A"}
                   </Badge>
@@ -421,7 +420,7 @@ export function MyAppointmentsView() {
 
             <Button
               size="sm"
-              className="h-9 w-full gap-1.5 rounded-lg bg-warning-subtle px-4 text-xs font-semibold text-white shadow-xs hover:bg-warning-subtle sm:w-auto"
+              className="h-9 w-full gap-1.5 rounded-lg bg-warning px-4 text-xs font-semibold text-white shadow-xs hover:bg-warning/90 sm:w-auto"
               onClick={() => handleStartOrResumeSession(ongoingConsultation)}
             >
               <Activity className="size-4 animate-pulse" />
@@ -511,7 +510,7 @@ export function MyAppointmentsView() {
       </div>
 
       {/* Filter and Control Bar */}
-      <Card className="rounded-lg border border-border bg-card/50 p-3 shadow-xs sm:p-4">
+      <Card className="rounded-lg border border-border bg-card p-3 shadow-xs sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Time Filter Tabs */}
           <Tabs
@@ -519,7 +518,7 @@ export function MyAppointmentsView() {
             onValueChange={(val) => setTimeFilter(val as "all" | "today")}
             className="w-full lg:w-auto"
           >
-            <TabsList className="grid h-9 w-full grid-cols-2 rounded-lg bg-muted/60 p-1 lg:inline-flex lg:w-auto">
+            <TabsList className="grid h-9 w-full grid-cols-2 rounded-lg bg-muted p-1 lg:inline-flex lg:w-auto">
               <TabsTrigger
                 value="today"
                 className="gap-1.5 rounded-lg text-xs font-semibold"
@@ -712,7 +711,7 @@ export function MyAppointmentsView() {
                   </div>
 
                   {/* Schedule & Room Info */}
-                  <div className="grid grid-cols-2 gap-3 border-t border-border/40 pt-3 text-xs">
+                  <div className="grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
                     <div className="min-w-0 space-y-1">
                       <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         <Calendar className="size-3 shrink-0 text-info" />
@@ -745,7 +744,7 @@ export function MyAppointmentsView() {
 
                   {/* Reason for Visit */}
                   {apt.reason && (
-                    <div className="rounded-lg bg-muted/30 p-2.5 text-xs text-muted-foreground">
+                    <div className="rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">
                         Complaint:{" "}
                       </span>
@@ -754,7 +753,7 @@ export function MyAppointmentsView() {
                   )}
 
                   {/* Quick Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-3">
+                  <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -770,7 +769,7 @@ export function MyAppointmentsView() {
                       {isInSession ? (
                         <Button
                           size="sm"
-                          className="h-9 flex-1 gap-1.5 rounded-lg bg-warning-subtle px-3 text-xs font-semibold text-white shadow-xs hover:bg-warning-subtle sm:h-8 sm:flex-none"
+                          className="h-9 flex-1 gap-1.5 rounded-lg bg-warning px-3 text-xs font-semibold text-white shadow-xs hover:bg-warning/90 sm:h-8 sm:flex-none"
                           onClick={() => handleStartOrResumeSession(apt)}
                         >
                           <Activity className="size-3.5 animate-pulse" />
@@ -780,17 +779,21 @@ export function MyAppointmentsView() {
                         <Button
                           size="sm"
                           disabled={startEncounterMutation.isPending}
-                          className={`h-9 flex-1 gap-1.5 rounded-lg px-3 text-xs font-semibold text-white shadow-xs sm:h-8 sm:flex-none ${
+                          className={cn(
+                            "h-9 flex-1 gap-1.5 px-3 text-sm font-medium sm:h-8 sm:flex-none",
                             timing.isNow || isCheckedIn
-                              ? "bg-accent hover:bg-accent"
-                              : "bg-info-subtle hover:bg-info-subtle"
-                          }`}
+                              ? "bg-success text-white hover:bg-success/90 dark:text-background"
+                              : "border border-success bg-transparent text-success hover:bg-success-subtle",
+                          )}
                           onClick={() => handleStartOrResumeSession(apt)}
                         >
-                          <Play className="size-3.5 fill-current" />
+                          <Play
+                            className="size-3.5 fill-current"
+                            aria-hidden="true"
+                          />
                           {startEncounterMutation.isPending
-                            ? "Starting..."
-                            : "Start Session"}
+                            ? "Starting…"
+                            : "Start session"}
                         </Button>
                       ) : isCompleted ? (
                         <Button

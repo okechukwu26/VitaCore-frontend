@@ -19,6 +19,11 @@ import { InviteUserDialog } from "./_components/user/InviteUsageDialog";
 import { useRolesQuery } from "@/hooks";
 import { BulkInviteDialog } from "./_components/user/BulkInviteDialog";
 
+const TAB_LIST =
+  "h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0";
+const TAB_TRIGGER =
+  "-mb-px h-10 flex-none gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-4 text-sm font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent";
+
 interface UsersPageProps {
   defaultTab?: "users" | "invites";
 }
@@ -57,81 +62,95 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
     refetch();
     activeSeatRefetch();
   };
-  const handleInvite = (invites: any) => {};
+  const handleInvite = (invites: any) => { };
 
   return (
-    <div className="min-h-screen">
-      <div className="rounded-lg p-3 sm:p-5">
-        <div className="rounded-lg border border-black/5 bg-white p-4 shadow-sm sm:p-6">
-          <SubscriptionUsageCard
-            subscription={subscription}
-            usage={seatUsage}
-          />
-
-          <Tabs
-            value={tab}
-            onValueChange={(e) => setTab(e as "users" | "invites")}
-          >
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <TabsList className="rounded-lg bg-slate-100 p-1">
-                <TabsTrigger value="users" className="rounded-lg px-4">
-                  Users
-                </TabsTrigger>
-                <TabsTrigger value="invites" className="rounded-lg px-4">
-                  Invites
-                </TabsTrigger>
-              </TabsList>
-
-              {tab === "invites" && (
-                <div className="flex flex-wrap gap-2">
-                  <BulkInviteDialog
-                    roles={allRoles}
-                    disabled={seatUsage.isExhausted}
-                    refetch={handleRefetch}
-                  />
-                  <InviteUserDialog
-                    roles={allRoles}
-                    disabled={seatUsage.isExhausted}
-                    onInvite={handleInvite}
-                    refetch={handleRefetch}
-                  />
-                </div>
-              )}
-            </div>
-
-            <TabsContent value="users" className="mt-0">
-              <MembersTab
-                members={members}
-                roles={allRoles}
-                query={memberQuery}
-                updateQuery={updateMemberQuery}
-                refetch={handleRefetch}
-              />
-              <AppPagination
-                page={memberQuery.page}
-                limit={memberQuery.limit}
-                total={memberTotal}
-                onPageChange={(page) => updateMemberQuery({ page })}
-              />
-            </TabsContent>
-
-            <TabsContent value="invites" className="mt-0">
-              <InvitesTab
-                invites={invites}
-                query={inviteQuery}
-                updateQuery={updateInviteQuery}
-                refetch={handleRefetch}
-              />
-              <AppPagination
-                page={inviteQuery.page}
-                limit={inviteQuery.limit}
-                total={inviteTotal}
-                onPageChange={(page) => updateInviteQuery({ page })}
-              />
-            </TabsContent>
-          </Tabs>
+    <div className="space-y-6">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Users and invitations
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage staff accounts and roles, and invite new people to your
+            organization.
+          </p>
         </div>
-      </div>
+
+        {tab === "invites" && (
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center [&>button]:h-10 [&>button]:w-full sm:[&>button]:h-9 sm:[&>button]:w-auto">
+            <BulkInviteDialog
+              roles={allRoles}
+              disabled={seatUsage.isExhausted}
+              refetch={handleRefetch}
+            />
+            <InviteUserDialog
+              roles={allRoles}
+              disabled={seatUsage.isExhausted}
+              onInvite={handleInvite}
+              refetch={handleRefetch}
+            />
+          </div>
+        )}
+      </header>
+
+      <SubscriptionUsageCard subscription={subscription} usage={seatUsage} />
+
+      <Tabs
+        value={tab}
+        onValueChange={(e) => setTab(e as "users" | "invites")}
+        className="flex w-full min-w-0 flex-col gap-4"
+      >
+        <TabsList className={TAB_LIST}>
+          <TabsTrigger value="users" className={TAB_TRIGGER}>
+            Users
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {memberTotal}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="invites" className={TAB_TRIGGER}>
+            Invites
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {inviteTotal}
+            </span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="users" className="w-full min-w-0 flex-none space-y-4">
+          <MembersTab
+            members={members}
+            roles={allRoles}
+            query={memberQuery}
+            updateQuery={updateMemberQuery}
+            refetch={handleRefetch}
+          />
+          <AppPagination
+            page={memberQuery.page}
+            limit={memberQuery.limit}
+            total={memberTotal}
+            onPageChange={(page) => updateMemberQuery({ page })}
+          />
+        </TabsContent>
+
+        <TabsContent
+          value="invites"
+          className="w-full min-w-0 flex-none space-y-4"
+        >
+          <InvitesTab
+            invites={invites}
+            query={inviteQuery}
+            updateQuery={updateInviteQuery}
+            refetch={handleRefetch}
+          />
+          <AppPagination
+            page={inviteQuery.page}
+            limit={inviteQuery.limit}
+            total={inviteTotal}
+            onPageChange={(page) => updateInviteQuery({ page })}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

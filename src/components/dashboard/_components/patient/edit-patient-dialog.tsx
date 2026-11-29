@@ -373,7 +373,7 @@ export function EditPatientDialog({
               <Label htmlFor="patientImage" className="text-xs font-semibold">
                 Patient Photo
               </Label>
-              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 px-2 text-xs font-medium hover:bg-muted/60">
+              <label className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted px-2 text-xs font-medium hover:bg-muted">
                 {isUploadingImage ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
                 ) : (
@@ -415,7 +415,7 @@ export function EditPatientDialog({
               type="submit"
               size="sm"
               disabled={updateMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {updateMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>

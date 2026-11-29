@@ -90,7 +90,7 @@ export function BedHistoryModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden bg-card border-border shadow-lg">
-        <DialogHeader className="p-6 pb-4 border-b border-border/50 bg-muted/20">
+        <DialogHeader className="p-6 pb-4 border-b border-border bg-muted/20">
           <div className="flex items-start justify-between gap-3">
             <div>
               <DialogTitle className="text-xl font-bold flex items-center gap-2 text-foreground">
@@ -98,7 +98,7 @@ export function BedHistoryModal({
                 Bed Occupancy History: <span className="font-mono text-primary">{bed?.code}</span>
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 font-medium text-foreground/80">
+                <span className="flex items-center gap-1 font-medium text-muted-foreground">
                   <Building2 className="size-3 text-muted-foreground" />
                   {locationName}
                 </span>
@@ -166,7 +166,7 @@ export function BedHistoryModal({
                   return (
                     <div
                       key={stay.id}
-                      className="rounded-lg border border-border bg-muted/20 p-4 transition-all hover:bg-muted/40 hover:border-border space-y-3"
+                      className="rounded-lg border border-border bg-muted/20 p-4 transition-all hover:bg-muted hover:border-border space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
@@ -208,7 +208,7 @@ export function BedHistoryModal({
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs rounded-lg bg-background p-2.5 border border-border/40">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs rounded-lg bg-background p-2.5 border border-border">
                         <div>
                           <p className="text-xs uppercase font-bold text-muted-foreground/70">
                             Check-in
@@ -239,16 +239,16 @@ export function BedHistoryModal({
                       </div>
 
                       {(stay.notes || stay.dischargeNote || stay.transferReason) && (
-                        <div className="text-xs text-muted-foreground bg-muted/40 p-2.5 rounded-lg border border-border/30 space-y-1">
+                        <div className="text-xs text-muted-foreground bg-muted p-2.5 rounded-lg border border-border space-y-1">
                           {stay.notes && (
                             <p>
-                              <span className="font-semibold text-foreground/80">Notes:</span>{" "}
+                              <span className="font-semibold text-muted-foreground">Notes:</span>{" "}
                               {stay.notes}
                             </p>
                           )}
                           {stay.dischargeNote && (
                             <p>
-                              <span className="font-semibold text-foreground/80">
+                              <span className="font-semibold text-muted-foreground">
                                 Discharge note:
                               </span>{" "}
                               {stay.dischargeNote}
@@ -256,7 +256,7 @@ export function BedHistoryModal({
                           )}
                           {stay.transferReason && (
                             <p>
-                              <span className="font-semibold text-foreground/80">
+                              <span className="font-semibold text-muted-foreground">
                                 Transfer reason:
                               </span>{" "}
                               {stay.transferReason}
@@ -273,7 +273,7 @@ export function BedHistoryModal({
         </ScrollArea>
 
         {totalPages > 1 && (
-          <div className="p-3 border-t border-border/50 bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
+          <div className="p-3 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
             <span>
               Page {page} of {totalPages}
             </span>

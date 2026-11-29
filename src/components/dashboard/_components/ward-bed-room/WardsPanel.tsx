@@ -80,7 +80,7 @@ export function WardsPanel({
         </div>
 
         {directWardBeds.length > 0 && (
-          <div className="space-y-3 rounded-lg border border-primary bg-primary/3 p-4">
+          <div className="space-y-3 rounded-lg border border-primary bg-accent p-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
             <BedDouble className="size-3.5" />
             Direct ward beds ({directWardBeds.length})

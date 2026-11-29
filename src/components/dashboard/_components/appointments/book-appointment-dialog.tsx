@@ -279,7 +279,7 @@ export function BookAppointmentDialog({
                 onValueChange={handleLocationChange}
                 disabled={loadingLocations || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue
                     placeholder={
                       loadingLocations
@@ -337,7 +337,7 @@ export function BookAppointmentDialog({
                   bookMutation.isPending
                 }
               >
-                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue
                     placeholder={
                       !locationId
@@ -380,7 +380,7 @@ export function BookAppointmentDialog({
                 onValueChange={setClinicianId}
                 disabled={!locationId || loadingStaffProfiles || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue
                     placeholder={
                       !locationId
@@ -436,7 +436,7 @@ export function BookAppointmentDialog({
                 onValueChange={setPatientId}
                 disabled={loadingPatients || bookMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue
                     placeholder={
                       loadingPatients
@@ -477,7 +477,7 @@ export function BookAppointmentDialog({
                 </Label>
                 <Input
                   type="datetime-local"
-                  className="h-10 rounded-lg bg-background/70 text-xs"
+                  className="h-10 rounded-lg bg-background text-xs"
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
                   disabled={bookMutation.isPending}
@@ -495,7 +495,7 @@ export function BookAppointmentDialog({
                   onValueChange={(val) => setDurationMinutes(Number(val))}
                   disabled={bookMutation.isPending}
                 >
-                  <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                  <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
@@ -518,7 +518,7 @@ export function BookAppointmentDialog({
               </Label>
               <Input
                 placeholder="e.g. Hypertension follow-up, Routine prenatal check, Fever & chills"
-                className="h-10 rounded-lg bg-background/70 text-xs"
+                className="h-10 rounded-lg bg-background text-xs"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 disabled={bookMutation.isPending}
@@ -533,7 +533,7 @@ export function BookAppointmentDialog({
               </Label>
               <Textarea
                 placeholder="Special notes, allergies, symptoms, or caregiver instructions..."
-                className="rounded-lg bg-background/70 text-xs min-h-[70px]"
+                className="rounded-lg bg-background text-xs min-h-[70px]"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 disabled={bookMutation.isPending}
@@ -555,7 +555,7 @@ export function BookAppointmentDialog({
             <Button
               type="submit"
               disabled={bookMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {bookMutation.isPending ? (
                 <>

@@ -104,11 +104,11 @@ export function TimesheetCard({
             <TimesheetMetricGrid
                 timesheet={ts}
                 variant="chip"
-                className="grid-cols-2 border-t border-border/40 pt-3 sm:grid-cols-3 lg:grid-cols-5"
+                className="grid-cols-2 border-t border-border pt-3 sm:grid-cols-3 lg:grid-cols-5"
             />
 
             {ts.reviewNote && (
-                <div className="rounded-md border bg-muted/30 p-2.5 text-xs text-muted-foreground">
+                <div className="rounded-md border bg-muted p-2.5 text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">
                         Supervisor Note{ts.reviewedByName ? ` (${ts.reviewedByName})` : ""}:
                     </span>{" "}

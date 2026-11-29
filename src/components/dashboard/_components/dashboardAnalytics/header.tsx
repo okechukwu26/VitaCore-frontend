@@ -56,7 +56,7 @@ function DashboardHeaderImpl({
 
         <Button
           size="sm"
-          className="rounded-lg bg-primary text-white font-semibold text-xs"
+          className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
           onClick={onInviteStaff}
         >
           <UserPlus className="size-3.5 mr-1.5" />

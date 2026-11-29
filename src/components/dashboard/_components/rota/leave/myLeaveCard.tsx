@@ -22,7 +22,7 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
     return (
         <Card className="flex flex-col justify-between overflow-hidden border-border shadow-xs transition-all hover:border-primary">
             <div>
-                <div className="h-1.5 bg-primary/70" />
+                <div className="h-1.5 bg-accent" />
                 <CardHeader className="p-4 pb-2">
                     <div className="flex items-start justify-between gap-2">
                         <LeaveTypeBadge type={leave.leaveType} />
@@ -38,7 +38,7 @@ export function MyLeaveCard({ leave, onCancel }: Props) {
 
                 <CardContent className="space-y-3 p-4 pt-0">
                     {leave.reason && (
-                        <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                        <div className="rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">
                             <p className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-foreground">
                                 Reason
                             </p>

@@ -365,7 +365,7 @@ export function BillingInvoicesView() {
                     const isPartial = (inv.status === "PARTIALLY_PAID" || inv.status === "PARTIAL") && !isPaid;
 
                     return (
-                      <tr key={inv.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={inv.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-semibold text-foreground">
                           {invNumber}
                         </td>
@@ -807,7 +807,7 @@ export function BillingInvoicesView() {
               </div>
 
               {/* Patient and Bill Info */}
-              <div className="grid grid-cols-2 gap-4 text-xs bg-muted/30 p-3.5 rounded-md">
+              <div className="grid grid-cols-2 gap-4 text-xs bg-muted p-3.5 rounded-md">
                 <div>
                   <span className="text-muted-foreground block">Patient Name:</span>
                   <span className="font-semibold text-sm text-foreground">
@@ -939,7 +939,7 @@ export function BillingInvoicesView() {
 
           {selectedInvoice && (
             <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-2 text-xs bg-muted/40 p-3 rounded-md">
+              <div className="grid grid-cols-2 gap-2 text-xs bg-muted p-3 rounded-md">
                 <div>
                   <span className="text-muted-foreground">Issued: </span>
                   {new Date(selectedInvoice.issuedAt).toLocaleDateString()}

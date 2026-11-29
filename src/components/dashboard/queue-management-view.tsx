@@ -208,7 +208,7 @@ export function QueueManagementView() {
           </Button>
           <Button
             onClick={handleOpenWalkIn}
-            className="gap-2 bg-primary text-white text-xs h-9"
+            className="gap-2 bg-primary text-primary-foreground text-xs h-9"
           >
             <Ticket className="size-4" />
             Generate Walk-in Ticket
@@ -280,7 +280,7 @@ export function QueueManagementView() {
 
       {/* Error Banner */}
       {isError && (
-        <Card className="border-destructive/40 bg-destructive/10 p-4">
+        <Card className="border-destructive bg-destructive/10 p-4">
           <div className="flex items-start gap-3">
             <AlertTriangle className="size-5 text-destructive shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -298,7 +298,7 @@ export function QueueManagementView() {
               variant="outline"
               size="sm"
               onClick={() => refetch()}
-              className="ml-auto text-xs h-8 border-destructive/30 hover:bg-destructive/20"
+              className="ml-auto text-xs h-8 border-destructive hover:bg-destructive/20"
             >
               Retry
             </Button>
@@ -361,7 +361,7 @@ export function QueueManagementView() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Column 1: Waiting */}
         <Card className="border-border bg-card">
-          <CardHeader className="pb-3 border-b border-border/40">
+          <CardHeader className="pb-3 border-b border-border">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Clock className="size-4 text-info" />
@@ -395,7 +395,7 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-primary transition-colors"
+                    className="rounded-lg border border-border bg-card p-3 shadow-xs space-y-2 hover:border-primary transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -437,7 +437,7 @@ export function QueueManagementView() {
                       </Button>
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-xs ml-auto gap-1 bg-warning-subtle hover:bg-warning-subtle text-white"
+                        className="h-6 px-2 text-xs ml-auto gap-1 bg-warning-subtle hover:bg-warning-subtle text-warning"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "CHECKED_IN")}
                       >
@@ -454,7 +454,7 @@ export function QueueManagementView() {
 
         {/* Column 2: In Triage */}
         <Card className="border-border bg-card">
-          <CardHeader className="pb-3 border-b border-border/40">
+          <CardHeader className="pb-3 border-b border-border">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Activity className="size-4 text-warning" />
@@ -487,7 +487,7 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-warning transition-colors"
+                    className="rounded-lg border border-border bg-card p-3 shadow-xs space-y-2 hover:border-warning transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -527,7 +527,7 @@ export function QueueManagementView() {
                       </Button>
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-xs ml-auto gap-1 bg-success-subtle hover:bg-success-subtle text-white"
+                        className="h-6 px-2 text-xs ml-auto gap-1 bg-success-subtle hover:bg-success-subtle text-success"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "IN_PROGRESS")}
                       >
@@ -544,7 +544,7 @@ export function QueueManagementView() {
 
         {/* Column 3: With Doctor */}
         <Card className="border-border bg-card">
-          <CardHeader className="pb-3 border-b border-border/40">
+          <CardHeader className="pb-3 border-b border-border">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Stethoscope className="size-4 text-success" />
@@ -577,7 +577,7 @@ export function QueueManagementView() {
                 return (
                   <div
                     key={apt.id}
-                    className="rounded-lg border border-border bg-card/80 p-3 shadow-xs space-y-2 hover:border-success transition-colors"
+                    className="rounded-lg border border-border bg-card p-3 shadow-xs space-y-2 hover:border-success transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -608,7 +608,7 @@ export function QueueManagementView() {
                     <div className="flex items-center gap-1.5 pt-1">
                       <Button
                         size="sm"
-                        className="h-6 px-2 text-xs w-full gap-1 bg-primary hover:bg-primary/90 text-white"
+                        className="h-6 px-2 text-xs w-full gap-1 bg-primary hover:bg-accent text-primary-foreground"
                         disabled={updateStatusAction.isPending}
                         onClick={() => advanceQueue(apt, "COMPLETED")}
                       >

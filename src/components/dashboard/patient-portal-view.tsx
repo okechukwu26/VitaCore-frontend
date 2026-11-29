@@ -170,7 +170,7 @@ export function PatientPortalView() {
 
         <Button
           onClick={() => setIsInviteOpen(true)}
-          className="gap-2 bg-primary text-white rounded-lg font-semibold"
+          className="gap-2 bg-primary text-primary-foreground rounded-lg font-semibold"
         >
           <Mail className="size-4" />
           Invite Patient to Portal
@@ -193,7 +193,7 @@ export function PatientPortalView() {
           </div>
 
           {/* Status Pills */}
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border">
             <span className="text-xs font-bold text-muted-foreground mr-1 uppercase tracking-wider">
               Status:
             </span>
@@ -211,8 +211,8 @@ export function PatientPortalView() {
                 key={st}
                 onClick={() => handleStatusFilterChange(st)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${currentStatusFilter === st || (st === "ALL" && !query.status)
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
               >
                 {st === "ALL" ? "All Accounts" : st}
@@ -254,7 +254,7 @@ export function PatientPortalView() {
               {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-y border-border bg-muted/40 text-muted-foreground uppercase font-bold text-xs tracking-wider">
+                  <thead className="border-y border-border bg-muted text-muted-foreground uppercase font-bold text-xs tracking-wider">
                     <tr>
                       <th className="px-5 py-3">Patient</th>
                       <th className="px-4 py-3">Portal Email</th>
@@ -268,7 +268,7 @@ export function PatientPortalView() {
                     {portalUsers.map((account) => (
                       <tr
                         key={account.id}
-                        className="hover:bg-muted/30 transition-colors group"
+                        className="hover:bg-muted transition-colors group"
                       >
                         <td className="px-5 py-3.5">
                           <div
@@ -406,7 +406,7 @@ export function PatientPortalView() {
                           size="sm"
                           variant={query.page === pageNum ? "default" : "outline"}
                           className={`size-8 p-0 text-xs rounded-lg ${query.page === pageNum
-                            ? "bg-primary text-white font-bold"
+                            ? "bg-primary text-primary-foreground font-bold"
                             : "text-muted-foreground"
                             }`}
                           onClick={() => updateQuery({ page: pageNum })}
@@ -501,7 +501,7 @@ export function PatientPortalView() {
                 type="submit"
                 size="sm"
                 disabled={inviteMutation.isPending}
-                className="rounded-lg bg-primary text-white font-semibold"
+                className="rounded-lg bg-primary text-primary-foreground font-semibold"
               >
                 {inviteMutation.isPending ? "Sending..." : "Send Invitation"}
               </Button>

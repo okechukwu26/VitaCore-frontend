@@ -1,6 +1,7 @@
 import { Building2, Calendar, Edit2, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth-store";
 import {
   EMPLOYMENT_TYPES,
   formatDate,
@@ -22,6 +23,9 @@ export function StaffCard({
   staff: StaffProfile;
   onEdit: (s: StaffProfile) => void;
 }) {
+  const canEdit = useAuthStore((s) =>
+    s.hasPermission("staff-profile:update"),
+  );
   const location = staffLocation(staff);
   const department = staffDepartment(staff);
   const roles = staff.membership.roles.map((r) => r.role.name);
@@ -89,7 +93,7 @@ export function StaffCard({
       </div>
 
       {/* Placement + contact */}
-      <div className="mt-3 space-y-1 border-t border-border/50 pt-3 text-xs">
+      <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs">
         <div className="flex items-center gap-1.5">
           <MapPin className="h-3 w-3 shrink-0 text-muted-foreground" />
           {location ? location.name : <Muted>Unassigned</Muted>}
@@ -105,7 +109,7 @@ export function StaffCard({
       </div>
 
       {/* License & employment */}
-      <div className="mt-3 space-y-1 border-t border-border/50 pt-3 text-xs">
+      <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs">
         <div className="font-mono text-foreground">
           {staff.licenseNumber ?? <Muted>No license</Muted>}
         </div>
@@ -116,15 +120,17 @@ export function StaffCard({
         </div>
       </div>
 
-      <Button
-        variant="outline"
-        size="sm"
-        className="mt-4 h-9 w-full gap-1 text-xs"
-        onClick={() => onEdit(staff)}
-      >
-        <Edit2 className="h-3 w-3" />
-        Edit
-      </Button>
+      {canEdit && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-4 h-9 w-full gap-1 text-xs"
+          onClick={() => onEdit(staff)}
+        >
+          <Edit2 className="h-3 w-3" />
+          Edit
+        </Button>
+      )}
     </div>
   );
 }

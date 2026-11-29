@@ -227,7 +227,7 @@ export function EditTransferDialog({
               type="submit"
               size="sm"
               disabled={updateMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {updateMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>

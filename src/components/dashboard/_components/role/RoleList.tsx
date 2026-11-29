@@ -76,7 +76,7 @@ export function RoleList({
                 className={`w-full text-left p-3 rounded-lg border transition-all flex items-center justify-between cursor-pointer ${
                   isSelected
                     ? "border-primary bg-accent shadow-sm"
-                    : "border-border hover:bg-muted/40"
+                    : "border-border hover:bg-muted"
                 }`}
               >
                 <div>

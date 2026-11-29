@@ -76,7 +76,7 @@ export function TransferCard({
           className="flex items-center gap-3 min-w-0 cursor-pointer"
           onClick={() => onView?.(transfer)}
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white shadow-xs">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
             <Ambulance className="size-5" />
           </div>
           <div className="min-w-0">

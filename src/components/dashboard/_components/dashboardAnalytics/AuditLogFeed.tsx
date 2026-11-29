@@ -27,7 +27,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
   const handleFilterClick = useCallback((f: AuditFilter) => setFilter(f), []);
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -39,7 +39,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
               and financial transactions
             </CardDescription>
           </div>
-          <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-1">
             {FILTERS.map((f) => (
               <button
                 key={f}
@@ -58,7 +58,7 @@ function AuditLogFeedImpl({ logs }: AuditLogFeedProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border/40 bg-background/40">
+        <div className="divide-y divide-border/40 overflow-hidden rounded-lg border border-border bg-background">
           {filteredLogs.length === 0 && (
             <p className="p-4 text-center text-xs text-muted-foreground">
               No events for this filter.

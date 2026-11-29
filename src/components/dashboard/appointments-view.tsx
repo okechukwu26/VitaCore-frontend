@@ -227,7 +227,7 @@ export function AppointmentsView() {
 
         <Button
           onClick={() => setIsBookOpen(true)}
-          className="rounded-lg bg-primary text-white font-semibold gap-2 self-start sm:self-auto"
+          className="rounded-lg bg-primary text-primary-foreground font-semibold gap-2 self-start sm:self-auto"
         >
           <Plus className="size-4" />
           <span>Book Appointment</span>
@@ -369,7 +369,7 @@ export function AppointmentsView() {
           </div>
 
           {/* Status Tabs (Desktop pills) */}
-          <div className="hidden sm:flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/40">
+          <div className="hidden sm:flex flex-wrap items-center gap-1.5 pt-1 border-t border-border">
             <span className="text-xs font-semibold text-muted-foreground mr-1.5 flex items-center gap-1">
               <Filter className="size-3.5" />
               Status:
@@ -389,7 +389,7 @@ export function AppointmentsView() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "bg-muted/50 text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                      : "bg-muted/50 text-muted-foreground hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   {tab.label}
@@ -402,7 +402,7 @@ export function AppointmentsView() {
 
       {/* Error State Banner */}
       {isError && (
-        <Card className="border-destructive/40 bg-destructive/10 p-4">
+        <Card className="border-destructive bg-destructive/10 p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="size-5 text-destructive shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -417,7 +417,7 @@ export function AppointmentsView() {
               variant="outline"
               size="sm"
               onClick={() => refetch()}
-              className="ml-auto text-xs h-8 border-destructive/30 hover:bg-destructive/20"
+              className="ml-auto text-xs h-8 border-destructive hover:bg-destructive/20"
             >
               Retry
             </Button>
@@ -467,7 +467,7 @@ export function AppointmentsView() {
 
         {/* Pagination Footer */}
         {total > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border/40 text-xs text-muted-foreground bg-muted/20">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border text-xs text-muted-foreground bg-muted/20">
             <div className="flex items-center gap-2">
               <span>
                 Showing <strong className="text-foreground">{startRecord}</strong>-

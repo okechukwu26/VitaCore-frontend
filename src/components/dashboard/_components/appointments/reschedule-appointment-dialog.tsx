@@ -133,7 +133,7 @@ export function RescheduleAppointmentDialog({
               </Label>
               <Input
                 type="datetime-local"
-                className="h-10 rounded-lg bg-background/70 text-xs"
+                className="h-10 rounded-lg bg-background text-xs"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
                 disabled={rescheduleMutation.isPending}
@@ -151,7 +151,7 @@ export function RescheduleAppointmentDialog({
                 onValueChange={(val) => setDurationMinutes(Number(val))}
                 disabled={rescheduleMutation.isPending}
               >
-                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background/70 text-xs">
+                <SelectTrigger size="lg" className="h-10 rounded-lg bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg">
@@ -165,7 +165,7 @@ export function RescheduleAppointmentDialog({
               </Select>
             </div>
 
-            <label className="flex cursor-pointer gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs">
+            <label className="flex cursor-pointer gap-2 rounded-lg border border-border bg-muted p-3 text-xs">
               <input
                 type="checkbox"
                 checked={requestApproval}
@@ -193,7 +193,7 @@ export function RescheduleAppointmentDialog({
             <Button
               type="submit"
               disabled={rescheduleMutation.isPending || requestChangeMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {rescheduleMutation.isPending || requestChangeMutation.isPending ? (
                 <>

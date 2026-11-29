@@ -238,7 +238,7 @@ export function ShiftSwapsView() {
         className="space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-3">
-          <TabsList className="bg-muted/60 p-1 rounded-lg">
+          <TabsList className="bg-muted p-1 rounded-lg">
             <TabsTrigger
               value="INCOMING"
               className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
@@ -246,7 +246,7 @@ export function ShiftSwapsView() {
               <Inbox className="h-3.5 w-3.5" />
               <span>Incoming For Me</span>
               {incomingSwaps.length > 0 && (
-                <span className="ml-1 rounded-full bg-warning-subtle text-white px-1.5 py-0.2 text-xs font-bold">
+                <span className="ml-1 rounded-full bg-warning-subtle text-warning px-1.5 py-0.2 text-xs font-bold">
                   {incomingSwaps.length}
                 </span>
               )}
@@ -273,7 +273,7 @@ export function ShiftSwapsView() {
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Supervisor Approval Queue</span>
                 {approvalSwaps.length > 0 && (
-                  <span className="ml-1 rounded-full bg-info-subtle text-white px-1.5 py-0.2 text-xs font-bold">
+                  <span className="ml-1 rounded-full bg-info-subtle text-info px-1.5 py-0.2 text-xs font-bold">
                     {approvalSwaps.length}
                   </span>
                 )}
@@ -385,7 +385,7 @@ export function ShiftSwapsView() {
                         )}
 
                         {/* People Involved */}
-                        <div className="flex flex-wrap items-center gap-3 text-xs pt-1 border-t border-border/50">
+                        <div className="flex flex-wrap items-center gap-3 text-xs pt-1 border-t border-border">
                           <span className="text-foreground">
                             <strong>Requested by:</strong>{" "}
                             {swap.requestedByName ||
@@ -414,7 +414,7 @@ export function ShiftSwapsView() {
 
                         {/* Reason / Notes */}
                         {swap.reason && (
-                          <p className="text-xs text-muted-foreground bg-muted/30 p-2 rounded-lg italic">
+                          <p className="text-xs text-muted-foreground bg-muted p-2 rounded-lg italic">
                             "{swap.reason}"
                           </p>
                         )}
@@ -448,7 +448,7 @@ export function ShiftSwapsView() {
                               onClick={async () => {
                                 await acceptMutation.mutateAsync(swap.id);
                               }}
-                              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
+                              className="bg-success-subtle hover:bg-success-subtle text-success font-semibold shadow-xs"
                             >
                               <CheckCircle2 className="h-4 w-4 mr-1.5" />
                               {acceptMutation.isPending
@@ -499,7 +499,7 @@ export function ShiftSwapsView() {
                                   decision: "APPROVE",
                                 });
                               }}
-                              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
+                              className="bg-success-subtle hover:bg-success-subtle text-success font-semibold shadow-xs"
                             >
                               <ShieldCheck className="h-4 w-4 mr-1.5" />
                               {decideMutation.isPending

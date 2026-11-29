@@ -173,7 +173,7 @@ export function RotaControlsBar({
                 <Icon className="h-4 w-4 shrink-0" />
                 {label}
                 {value === "MY_SHIFTS" && (
-                  <span className="rounded-full bg-muted px-1.5 text-xs font-semibold leading-5 text-muted-foreground group-data-[state=active]:bg-background/20">
+                  <span className="rounded-full bg-muted px-1.5 text-xs font-semibold leading-5 text-muted-foreground group-data-[state=active]:bg-background">
                     {myShiftsCount}
                   </span>
                 )}

@@ -21,7 +21,7 @@ export function LocationsDepartmentsView() {
         </p>
       </div>
 
-      <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
+      <div className="inline-flex rounded-lg border border-border bg-muted p-1">
         <button
           type="button"
           onClick={() => setTab("locations")}

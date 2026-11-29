@@ -96,7 +96,7 @@ export function SeedStandardShiftsModal({
                 setDepartmentId("");
               }}
             >
-              <SelectTrigger className="bg-muted/30">
+              <SelectTrigger className="bg-muted">
                 <SelectValue placeholder="Select facility location..." />
               </SelectTrigger>
               <SelectContent>
@@ -120,7 +120,7 @@ export function SeedStandardShiftsModal({
               disabled={!locationId}
               onValueChange={(val) => setDepartmentId(val)}
             >
-              <SelectTrigger className="bg-muted/30">
+              <SelectTrigger className="bg-muted">
                 <SelectValue
                   placeholder={
                     !locationId

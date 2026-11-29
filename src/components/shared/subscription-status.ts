@@ -20,33 +20,24 @@ export enum PlanTier {
 const STATUS_STYLES: Partial<Record<SubscriptionStatus, BadgeStyle>> = {
   ACTIVE: {
     label: "Active",
-    className:
-      "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 dark:text-emerald-400",
+    className: "bg-success-subtle text-success border-success",
   },
   TRIALING: {
     label: "Trial",
-    className: "bg-sky-500/10 text-sky-600 border-sky-500/30 dark:text-sky-400",
+    className: "bg-info-subtle text-info border-info",
   },
   PAST_DUE: {
-    label: "Past Due",
-    className:
-      "bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-400",
+    label: "Past due",
+    className: "bg-warning-subtle text-warning border-warning",
   },
-
   CANCELED: {
     label: "Canceled",
-    className:
-      "bg-rose-500/10 text-rose-600 border-rose-500/30 dark:text-rose-400",
+    className: "bg-destructive-subtle text-destructive border-destructive",
   },
   EXPIRED: {
     label: "Expired",
-    className:
-      "bg-rose-500/10 text-rose-600 border-rose-500/30 dark:text-rose-400",
+    className: "bg-destructive-subtle text-destructive border-destructive",
   },
-  // PAUSED: {
-  //   label: "Paused",
-  //   className: "bg-slate-500/10 text-slate-600 border-slate-500/30 dark:text-slate-400",
-  // },
 };
 
 const FALLBACK_STATUS_STYLE: BadgeStyle = {
@@ -64,22 +55,19 @@ export function getStatusBadgeStyle(
 const TIER_STYLES: Partial<Record<PlanTier, BadgeStyle>> = {
   STANDARD: {
     label: "Standard",
-    className:
-      "bg-slate-500/10 text-slate-600 border-slate-500/30 dark:text-slate-400",
+    className: "bg-muted text-muted-foreground border-border",
   },
   BASIC: {
     label: "Basic",
-    className: "bg-sky-500/10 text-sky-600 border-sky-500/30 dark:text-sky-400",
+    className: "bg-info-subtle text-info border-info",
   },
   PROFESSIONAL: {
     label: "Professional",
-    className:
-      "bg-violet-500/10 text-violet-600 border-violet-500/30 dark:text-violet-400",
+    className: "bg-accent text-primary border-primary/30",
   },
   ENTERPRISE: {
     label: "Enterprise",
-    className:
-      "bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-400",
+    className: "bg-warning-subtle text-warning border-warning",
   },
 };
 

@@ -79,21 +79,52 @@ const COMMON_UNITS = [
 ];
 
 const QUALITATIVE_FLAGS = [
-  { label: "Normal", color: "bg-success-subtle text-success dark:text-success border-success" },
-  { label: "High / Elevated", color: "bg-warning-subtle text-warning dark:text-warning border-warning" },
-  { label: "Low / Decreased", color: "bg-warning-subtle text-warning dark:text-warning border-orange-500/30" },
-  { label: "Positive", color: "bg-destructive-subtle text-destructive dark:text-destructive border-destructive" },
-  { label: "Negative", color: "bg-accent text-primary dark:text-primary border-primary" },
-  { label: "Reactive", color: "bg-info-subtle text-info dark:text-info border-purple-500/30" },
-  { label: "Non-Reactive", color: "bg-info-subtle text-info dark:text-info border-info" },
+  {
+    label: "Normal",
+    color: "bg-success-subtle text-success dark:text-success border-success",
+  },
+  {
+    label: "High / Elevated",
+    color: "bg-warning-subtle text-warning dark:text-warning border-warning",
+  },
+  {
+    label: "Low / Decreased",
+    color:
+      "bg-warning-subtle text-warning dark:text-warning border-orange-500/30",
+  },
+  {
+    label: "Positive",
+    color:
+      "bg-destructive-subtle text-destructive dark:text-destructive border-destructive",
+  },
+  {
+    label: "Negative",
+    color: "bg-accent text-primary dark:text-primary border-primary",
+  },
+  {
+    label: "Reactive",
+    color: "bg-info-subtle text-info dark:text-info border-purple-500/30",
+  },
+  {
+    label: "Non-Reactive",
+    color: "bg-info-subtle text-info dark:text-info border-info",
+  },
 ];
+
+type LabTabKey = "ALL" | "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CATALOG";
+
+// One shared active-tab color (#0F5C6E) used across every tab in every view.
+const TAB_ACTIVE_STYLE = "bg-[#0F5C6E] text-white shadow-xs";
+
+const TAB_INACTIVE_STYLE =
+  "text-muted-foreground hover:bg-background/60 hover:text-foreground";
 
 export function LaboratoryView() {
   const tenant = useAuthStore((state) => state.tenant);
   const user = useAuthStore((state) => state.user);
 
   // Navigation, Search & Pagination State
-  const [activeTab, setActiveTab] = useState<"ALL" | "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CATALOG">("ALL");
+  const [activeTab, setActiveTab] = useState<LabTabKey>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebouncedValue(searchQuery, 350);
   const [categoryFilter, setCategoryFilter] = useState("ALL");
@@ -113,7 +144,8 @@ export function LaboratoryView() {
   } = useLabWorklistQuery({
     tenantId: tenant?.id,
     search: debouncedSearch.trim() || undefined,
-    status: activeTab === "ALL" || activeTab === "CATALOG" ? undefined : activeTab,
+    status:
+      activeTab === "ALL" || activeTab === "CATALOG" ? undefined : activeTab,
   });
 
   // Query for all orders for accurate metric badges across tabs
@@ -166,10 +198,14 @@ export function LaboratoryView() {
   // Calculate Real Metrics from complete dataset
   const totalOrders = allLabOrders.length;
   const pendingCount = allLabOrders.filter(
-    (o) => o.status === "PENDING" || o.status === "COLLECTED"
+    (o) => o.status === "PENDING" || o.status === "COLLECTED",
   ).length;
-  const inProgressCount = allLabOrders.filter((o) => o.status === "IN_PROGRESS").length;
-  const completedCount = allLabOrders.filter((o) => o.status === "COMPLETED").length;
+  const inProgressCount = allLabOrders.filter(
+    (o) => o.status === "IN_PROGRESS",
+  ).length;
+  const completedCount = allLabOrders.filter(
+    (o) => o.status === "COMPLETED",
+  ).length;
   const catalogCount = labCatalogs.length;
 
   // Extract distinct categories from catalog
@@ -190,7 +226,8 @@ export function LaboratoryView() {
   // Filtered Catalogs
   const filteredCatalogs = useMemo(() => {
     return labCatalogs.filter((item) => {
-      if (categoryFilter !== "ALL" && item.category !== categoryFilter) return false;
+      if (categoryFilter !== "ALL" && item.category !== categoryFilter)
+        return false;
       if (debouncedSearch.trim()) {
         const q = debouncedSearch.toLowerCase();
         const matchesName = item.name?.toLowerCase().includes(q);
@@ -224,7 +261,9 @@ export function LaboratoryView() {
     if (!activeTest) return;
 
     if (!resultInput.resultValue.trim() && !resultInput.resultFlag.trim()) {
-      toast.error("Please provide at least a quantitative result value or diagnostic finding");
+      toast.error(
+        "Please provide at least a quantitative result value or diagnostic finding",
+      );
       return;
     }
 
@@ -242,7 +281,7 @@ export function LaboratoryView() {
         onSuccess: () => {
           setActiveTest(null);
         },
-      }
+      },
     );
   }
 
@@ -288,7 +327,7 @@ export function LaboratoryView() {
             turnaroundTimeMinutes: "60",
           });
         },
-      }
+      },
     );
   }
 
@@ -314,7 +353,8 @@ export function LaboratoryView() {
             Laboratory Worklist & Pathology
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Manage phlebotomy specimen intake, conduct clinical pathology analysis, and authorize official lab reports.
+            Manage phlebotomy specimen intake, conduct clinical pathology
+            analysis, and authorize official lab reports.
           </p>
         </div>
 
@@ -341,7 +381,7 @@ export function LaboratoryView() {
 
           <Button
             size="sm"
-            className="rounded-lg bg-primary text-white font-bold text-xs gap-1.5"
+            className="rounded-lg bg-primary text-primary-foreground font-bold text-xs gap-1.5"
             onClick={() => setIsOrderModalOpen(true)}
           >
             <FlaskConical className="size-3.5" />
@@ -358,7 +398,8 @@ export function LaboratoryView() {
             value: `${pendingCount} Samples`,
             sub: "Awaiting bench analysis",
             icon: Microscope,
-            color: "from-amber-500/20 to-orange-500/10 text-warning dark:text-warning",
+            color:
+              "from-amber-500/20 to-orange-500/10 text-warning dark:text-warning",
           },
           {
             title: "In-Progress Testing",
@@ -372,30 +413,36 @@ export function LaboratoryView() {
             value: `${completedCount} Released`,
             sub: "Authorized pathology reports",
             icon: CheckCircle2,
-            color: "from-emerald-500/20 to-teal-500/10 text-success dark:text-success",
+            color:
+              "from-emerald-500/20 to-teal-500/10 text-success dark:text-success",
           },
           {
             title: "Test Catalog",
             value: `${catalogCount} Defined`,
             sub: "Standard laboratory panels",
             icon: Layers,
-            color: "from-purple-500/20 to-indigo-500/10 text-info dark:text-info",
+            color:
+              "from-purple-500/20 to-indigo-500/10 text-info dark:text-info",
           },
         ].map((m) => {
           const Icon = m.icon;
           return (
             <Card
               key={m.title}
-              className="border-border bg-card/70 transition-all"
+              className="border-border bg-card transition-all"
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
+                <CardTitle className="text-xs font-semibold text-muted-foreground">
+                  {m.title}
+                </CardTitle>
                 <div className="flex size-8 items-center justify-center rounded-md bg-muted">
                   <Icon className="size-4" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-black text-foreground">{m.value}</div>
+                <div className="text-2xl font-black text-foreground">
+                  {m.value}
+                </div>
                 <p className="mt-1 text-xs text-muted-foreground">{m.sub}</p>
               </CardContent>
             </Card>
@@ -403,29 +450,38 @@ export function LaboratoryView() {
         })}
       </div>
 
-      {/* Navigation Tabs & Search Controls */}
+      {/* Navigation Tabs (on top) & Search Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/50 rounded-lg">
-          {[
-            { key: "ALL", label: `All Orders (${totalOrders})` },
-            { key: "PENDING", label: `Pending Intake (${pendingCount})` },
-            { key: "IN_PROGRESS", label: `In Progress (${inProgressCount})` },
-            { key: "COMPLETED", label: `Completed (${completedCount})` },
-            { key: "CATALOG", label: `Test Catalog (${catalogCount})` },
-          ].map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key as any)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                activeTab === t.key
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          aria-label="Laboratory views"
+          className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/50 rounded-lg"
+        >
+          {(
+            [
+              { key: "ALL", label: `All Orders (${totalOrders})` },
+              { key: "PENDING", label: `Pending Intake (${pendingCount})` },
+              { key: "IN_PROGRESS", label: `In Progress (${inProgressCount})` },
+              { key: "COMPLETED", label: `Completed (${completedCount})` },
+              { key: "CATALOG", label: `Test Catalog (${catalogCount})` },
+            ] as { key: LabTabKey; label: string }[]
+          ).map((t) => {
+            const isActive = activeTab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(t.key)}
+                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                  isActive ? TAB_ACTIVE_STYLE : TAB_INACTIVE_STYLE
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2">
@@ -433,7 +489,7 @@ export function LaboratoryView() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="text-xs rounded-lg border border-input bg-background/80 px-2.5 py-1.5 text-foreground shadow-xs font-medium"
+              className="text-xs rounded-lg border border-input bg-background px-2.5 py-1.5 text-foreground shadow-xs font-medium"
             >
               <option value="ALL">All Categories</option>
               {availableCategories.map((c) => (
@@ -447,7 +503,11 @@ export function LaboratoryView() {
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
-              placeholder={activeTab === "CATALOG" ? "Search catalog tests..." : "Search patient, MRN, test..."}
+              placeholder={
+                activeTab === "CATALOG"
+                  ? "Search catalog tests..."
+                  : "Search patient, MRN, test..."
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-8 pl-8 text-xs rounded-lg bg-background"
@@ -484,13 +544,17 @@ export function LaboratoryView() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-foreground">Registered Laboratory Catalog Tests</h2>
-              <p className="text-xs text-muted-foreground">Standardized clinical pathology panels and pricing</p>
+              <h2 className="text-sm font-bold text-foreground">
+                Registered Laboratory Catalog Tests
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Standardized clinical pathology panels and pricing
+              </p>
             </div>
             <Button
               size="sm"
               onClick={() => setIsAddCatalogModalOpen(true)}
-              className="rounded-lg text-xs bg-warning-subtle hover:bg-warning-subtle text-white font-semibold gap-1.5"
+              className="rounded-lg text-xs bg-warning-subtle hover:bg-warning-subtle text-warning font-semibold gap-1.5"
             >
               <Plus className="size-3.5" />
               <span>Create Test</span>
@@ -498,13 +562,19 @@ export function LaboratoryView() {
           </div>
 
           {isLoadingCatalogs ? (
-            <div className="p-12 text-center text-xs text-muted-foreground">Loading test catalog...</div>
+            <div className="p-12 text-center text-xs text-muted-foreground">
+              Loading test catalog...
+            </div>
           ) : filteredCatalogs.length === 0 ? (
-            <div className="p-12 text-center rounded-lg border border-dashed border-border bg-background/40">
+            <div className="p-12 text-center rounded-lg border border-dashed border-border bg-background">
               <Microscope className="size-8 mx-auto text-muted-foreground/60 mb-2" />
-              <p className="text-xs font-bold text-foreground">No catalog tests found</p>
+              <p className="text-xs font-bold text-foreground">
+                No catalog tests found
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {searchQuery ? "Try refining your search terms" : "Click 'Create Test' above to add your first lab test definition"}
+                {searchQuery
+                  ? "Try refining your search terms"
+                  : "Click 'Create Test' above to add your first lab test definition"}
               </p>
             </div>
           ) : (
@@ -513,12 +583,17 @@ export function LaboratoryView() {
                 {paginatedCatalogs.map((item) => (
                   <Card
                     key={item.id}
-                    className="border-border bg-card/70 hover:border-warning transition-colors p-4 space-y-2 rounded-lg"
+                    className="border-border bg-card hover:border-warning transition-colors p-4 space-y-2 rounded-lg"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-bold text-xs text-foreground">{item.name}</h3>
-                        <Badge variant="outline" className="font-mono text-xs mt-0.5 border-warning text-warning dark:text-warning">
+                        <h3 className="font-bold text-xs text-foreground">
+                          {item.name}
+                        </h3>
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-xs mt-0.5 border-warning text-warning dark:text-warning"
+                        >
                           {item.code}
                         </Badge>
                       </div>
@@ -527,18 +602,24 @@ export function LaboratoryView() {
                           ₦{Number(item.price).toLocaleString()}
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">Routine Panel</span>
+                        <span className="text-xs text-muted-foreground">
+                          Routine Panel
+                        </span>
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-border/40 text-xs text-muted-foreground space-y-1">
+                    <div className="pt-2 border-t border-border text-xs text-muted-foreground space-y-1">
                       <p className="flex items-center justify-between">
                         <span>Category:</span>
-                        <span className="font-semibold text-foreground">{item.category || "General Pathology"}</span>
+                        <span className="font-semibold text-foreground">
+                          {item.category || "General Pathology"}
+                        </span>
                       </p>
                       <p className="flex items-center justify-between">
                         <span>Specimen:</span>
-                        <span className="font-semibold text-foreground">{item.specimenType || "Blood Sample"}</span>
+                        <span className="font-semibold text-foreground">
+                          {item.specimenType || "Blood Sample"}
+                        </span>
                       </p>
                     </div>
                   </Card>
@@ -555,7 +636,7 @@ export function LaboratoryView() {
         </div>
       ) : (
         /* Worklist Cards / Table */
-        <Card className="border-border bg-card/70 rounded-lg">
+        <Card className="border-border bg-card rounded-lg">
           <CardHeader className="border-b border-border pb-3">
             <div className="flex items-center justify-between">
               <div>
@@ -563,23 +644,31 @@ export function LaboratoryView() {
                   Laboratory Testing Queue
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Active diagnostic orders from outpatient consultations and inpatient wards
+                  Active diagnostic orders from outpatient consultations and
+                  inpatient wards
                 </CardDescription>
               </div>
               <Badge variant="outline" className="font-bold text-xs">
-                {labOrders.length} {labOrders.length === 1 ? "Sample" : "Samples"}
+                {labOrders.length}{" "}
+                {labOrders.length === 1 ? "Sample" : "Samples"}
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             {isLoadingOrders ? (
-              <div className="p-12 text-center text-xs text-muted-foreground">Loading laboratory worklist...</div>
+              <div className="p-12 text-center text-xs text-muted-foreground">
+                Loading laboratory worklist...
+              </div>
             ) : labOrders.length === 0 ? (
-              <div className="p-12 text-center rounded-lg border border-dashed border-border bg-background/40">
+              <div className="p-12 text-center rounded-lg border border-dashed border-border bg-background">
                 <FlaskConical className="size-8 mx-auto text-muted-foreground/60 mb-2" />
-                <p className="text-xs font-bold text-foreground">No laboratory orders in this view</p>
+                <p className="text-xs font-bold text-foreground">
+                  No laboratory orders in this view
+                </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {searchQuery ? "Try clearing search filter" : "New lab orders requisitioned by clinicians will automatically route here."}
+                  {searchQuery
+                    ? "Try clearing search filter"
+                    : "New lab orders requisitioned by clinicians will automatically route here."}
                 </p>
                 <Button
                   size="sm"
@@ -594,176 +683,207 @@ export function LaboratoryView() {
             ) : (
               <>
                 {paginatedOrders.map((order) => {
-                const isCompleted = order.status === "COMPLETED";
-                const isCollected = order.status === "COLLECTED";
-                const isInProgress = order.status === "IN_PROGRESS";
-                const isPending = order.status === "PENDING";
+                  const isCompleted = order.status === "COMPLETED";
+                  const isCollected = order.status === "COLLECTED";
+                  const isInProgress = order.status === "IN_PROGRESS";
+                  const isPending = order.status === "PENDING";
 
-                return (
-                  <div
-                    key={order.id}
-                    className="rounded-lg border border-border bg-background p-4 space-y-3 hover:border-warning transition-all shadow-xs"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`size-10 rounded-lg flex items-center justify-center shrink-0 ${
-                            isCompleted
-                              ? "bg-success-subtle text-success dark:text-success"
-                              : isInProgress
-                              ? "bg-info-subtle text-info dark:text-info"
-                              : "bg-warning-subtle text-warning dark:text-warning"
-                          }`}
-                        >
-                          <Microscope className="size-5" />
-                        </div>
-
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-bold text-xs sm:text-sm text-foreground">{order.patient}</h3>
-                            <span className="text-xs text-muted-foreground font-mono">({order.mrn})</span>
-                            <Badge
-                              variant="outline"
-                              className={`text-xs font-bold ${
-                                isCompleted
-                                  ? "bg-success-subtle text-success dark:text-success border-success"
-                                  : isInProgress
-                                  ? "bg-info-subtle text-info dark:text-info border-info"
-                                  : isCollected
-                                  ? "bg-info-subtle text-info dark:text-info border-indigo-500/40"
-                                  : "bg-warning-subtle text-warning dark:text-warning border-warning"
-                              }`}
-                            >
-                              {order.status}
-                            </Badge>
+                  return (
+                    <div
+                      key={order.id}
+                      className="rounded-lg border border-border bg-background p-4 space-y-3 hover:border-warning transition-all shadow-xs"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`size-10 rounded-lg flex items-center justify-center shrink-0 ${
+                              isCompleted
+                                ? "bg-success-subtle text-success dark:text-success"
+                                : isInProgress
+                                  ? "bg-info-subtle text-info dark:text-info"
+                                  : "bg-warning-subtle text-warning dark:text-warning"
+                            }`}
+                          >
+                            <Microscope className="size-5" />
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 mt-1">
-                            <span className="text-xs font-bold text-primary">{order.test}</span>
-                            {order.testCode && (
-                              <Badge variant="secondary" className="font-mono text-xs">
-                                {order.testCode}
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-bold text-xs sm:text-sm text-foreground">
+                                {order.patient}
+                              </h3>
+                              <span className="text-xs text-muted-foreground font-mono">
+                                ({order.mrn})
+                              </span>
+                              <Badge
+                                variant="outline"
+                                className={`text-xs font-bold ${
+                                  isCompleted
+                                    ? "bg-success-subtle text-success dark:text-success border-success"
+                                    : isInProgress
+                                      ? "bg-info-subtle text-info dark:text-info border-info"
+                                      : isCollected
+                                        ? "bg-info-subtle text-info dark:text-info border-indigo-500/40"
+                                        : "bg-warning-subtle text-warning dark:text-warning border-warning"
+                                }`}
+                              >
+                                {order.status}
                               </Badge>
-                            )}
-                            <span className="text-muted-foreground text-xs">•</span>
-                            <span className="text-xs text-muted-foreground">
-                              Tube: <span className="font-semibold text-foreground">{order.specimen}</span>
-                            </span>
-                            <span className="text-muted-foreground text-xs">•</span>
-                            <span className="text-xs text-muted-foreground">
-                              Ordered by <span className="font-semibold text-foreground">{order.doctor}</span>
-                            </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                              <span className="text-xs font-bold text-primary">
+                                {order.test}
+                              </span>
+                              {order.testCode && (
+                                <Badge
+                                  variant="secondary"
+                                  className="font-mono text-xs"
+                                >
+                                  {order.testCode}
+                                </Badge>
+                              )}
+                              <span className="text-muted-foreground text-xs">
+                                •
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                Tube:{" "}
+                                <span className="font-semibold text-foreground">
+                                  {order.specimen}
+                                </span>
+                              </span>
+                              <span className="text-muted-foreground text-xs">
+                                •
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                Ordered by{" "}
+                                <span className="font-semibold text-foreground">
+                                  {order.doctor}
+                                </span>
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Right Action buttons */}
-                      <div className="flex flex-wrap items-center gap-2 self-end sm:self-center shrink-0">
-                        <span className="text-xs text-muted-foreground flex items-center mr-2">
-                          <Clock className="size-3 mr-1" />
-                          {order.ordered}
-                        </span>
+                        {/* Right Action buttons */}
+                        <div className="flex flex-wrap items-center gap-2 self-end sm:self-center shrink-0">
+                          <span className="text-xs text-muted-foreground flex items-center mr-2">
+                            <Clock className="size-3 mr-1" />
+                            {order.ordered}
+                          </span>
 
-                        {isPending && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 rounded-lg text-xs font-semibold border-warning text-warning dark:text-warning"
-                            onClick={() => handleUpdateStatus(order.id, "COLLECTED")}
-                          >
-                            <Check className="size-3.5 mr-1" />
-                            <span>Mark Sample Collected</span>
-                          </Button>
-                        )}
-
-                        {isCollected && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 rounded-lg text-xs font-semibold border-info text-info dark:text-info"
-                            onClick={() => handleUpdateStatus(order.id, "IN_PROGRESS")}
-                          >
-                            <Activity className="size-3.5 mr-1" />
-                            <span>Begin Analysis</span>
-                          </Button>
-                        )}
-
-                        {!isCompleted ? (
-                          <Button
-                            size="sm"
-                            className="h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-xs gap-1.5"
-                            onClick={() => handleOpenResultEntry(order)}
-                          >
-                            <Microscope className="size-3.5" />
-                            <span>Enter Results</span>
-                          </Button>
-                        ) : (
-                          <div className="flex items-center gap-2">
+                          {isPending && (
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-8 rounded-lg text-xs font-semibold gap-1.5 border-success text-success dark:text-success"
-                              onClick={() => setViewingReport(order)}
+                              className="h-8 rounded-lg text-xs font-semibold border-warning text-warning dark:text-warning"
+                              onClick={() =>
+                                handleUpdateStatus(order.id, "COLLECTED")
+                              }
                             >
-                              <FileText className="size-3.5 text-success" />
-                              <span>View Report</span>
+                              <Check className="size-3.5 mr-1" />
+                              <span>Mark Sample Collected</span>
                             </Button>
+                          )}
+
+                          {isCollected && (
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="h-8 rounded-lg text-xs text-muted-foreground"
+                              variant="outline"
+                              className="h-8 rounded-lg text-xs font-semibold border-info text-info dark:text-info"
+                              onClick={() =>
+                                handleUpdateStatus(order.id, "IN_PROGRESS")
+                              }
+                            >
+                              <Activity className="size-3.5 mr-1" />
+                              <span>Begin Analysis</span>
+                            </Button>
+                          )}
+
+                          {!isCompleted ? (
+                            <Button
+                              size="sm"
+                              className="h-8 rounded-lg bg-primary text-primary-foreground font-bold text-xs shadow-xs gap-1.5"
                               onClick={() => handleOpenResultEntry(order)}
                             >
-                              <span>Edit</span>
+                              <Microscope className="size-3.5" />
+                              <span>Enter Results</span>
                             </Button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* If completed, show summary bar */}
-                    {isCompleted && (
-                      <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between text-xs bg-muted/20 px-3 py-1.5 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <span className="font-bold text-foreground">
-                            Value: {order.resultValue || "N/A"} {order.unit || ""}
-                          </span>
-                          {order.referenceRange && (
-                            <span className="text-xs text-muted-foreground">
-                              (Ref: {order.referenceRange})
-                            </span>
-                          )}
-                          {order.result && (
-                            <Badge variant="outline" className="text-xs font-bold">
-                              {order.result}
-                            </Badge>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 rounded-lg text-xs font-semibold gap-1.5 border-success text-success dark:text-success"
+                                onClick={() => setViewingReport(order)}
+                              >
+                                <FileText className="size-3.5 text-success" />
+                                <span>View Report</span>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 rounded-lg text-xs text-muted-foreground"
+                                onClick={() => handleOpenResultEntry(order)}
+                              >
+                                <span>Edit</span>
+                              </Button>
+                            </div>
                           )}
                         </div>
-                        {order.reportedAt && (
-                          <span className="text-xs text-muted-foreground">
-                            Authorized: {new Date(order.reportedAt).toLocaleString()}
-                          </span>
-                        )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-              <AppPagination
-                page={page}
-                limit={pageSize}
-                total={labOrders.length}
-                onPageChange={setPage}
-              />
-            </>
-          )}
+
+                      {/* If completed, show summary bar */}
+                      {isCompleted && (
+                        <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between text-xs bg-muted/20 px-3 py-1.5 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <span className="font-bold text-foreground">
+                              Value: {order.resultValue || "N/A"}{" "}
+                              {order.unit || ""}
+                            </span>
+                            {order.referenceRange && (
+                              <span className="text-xs text-muted-foreground">
+                                (Ref: {order.referenceRange})
+                              </span>
+                            )}
+                            {order.result && (
+                              <Badge
+                                variant="outline"
+                                className="text-xs font-bold"
+                              >
+                                {order.result}
+                              </Badge>
+                            )}
+                          </div>
+                          {order.reportedAt && (
+                            <span className="text-xs text-muted-foreground">
+                              Authorized:{" "}
+                              {new Date(order.reportedAt).toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <AppPagination
+                  page={page}
+                  limit={pageSize}
+                  total={labOrders.length}
+                  onPageChange={setPage}
+                />
+              </>
+            )}
           </CardContent>
         </Card>
       )}
 
       {/* Result Entry Modal */}
       {activeTest && (
-        <Dialog open={!!activeTest} onOpenChange={(open) => !open && setActiveTest(null)}>
+        <Dialog
+          open={!!activeTest}
+          onOpenChange={(open) => !open && setActiveTest(null)}
+        >
           <DialogContent className="sm:max-w-2xl max-w-2xl w-[96vw] max-h-[90vh] flex flex-col p-0 overflow-hidden rounded-lg border-2 border-warning shadow-lg bg-card">
             <DialogHeader className="bg-primary border-b border-border p-5 shrink-0 text-left">
               <div className="flex items-center gap-3">
@@ -775,7 +895,14 @@ export function LaboratoryView() {
                     Record Pathology Result: {activeTest.test}
                   </DialogTitle>
                   <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                    Patient: <span className="font-bold text-foreground">{activeTest.patient}</span> ({activeTest.mrn}) • Specimen: <span className="font-semibold text-foreground">{activeTest.specimen}</span>
+                    Patient:{" "}
+                    <span className="font-bold text-foreground">
+                      {activeTest.patient}
+                    </span>{" "}
+                    ({activeTest.mrn}) • Specimen:{" "}
+                    <span className="font-semibold text-foreground">
+                      {activeTest.specimen}
+                    </span>
                   </DialogDescription>
                 </div>
               </div>
@@ -783,43 +910,68 @@ export function LaboratoryView() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {/* Patient and order details banner */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-muted/40 rounded-lg text-xs border border-border">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-muted rounded-lg text-xs border border-border">
                 <div>
-                  <p className="text-xs text-muted-foreground font-semibold">Test Code</p>
-                  <p className="font-mono font-bold text-foreground">{activeTest.testCode || "LAB-DEF"}</p>
+                  <p className="text-xs text-muted-foreground font-semibold">
+                    Test Code
+                  </p>
+                  <p className="font-mono font-bold text-foreground">
+                    {activeTest.testCode || "LAB-DEF"}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground font-semibold">Ordering Physician</p>
-                  <p className="font-bold text-foreground truncate">{activeTest.doctor}</p>
+                  <p className="text-xs text-muted-foreground font-semibold">
+                    Ordering Physician
+                  </p>
+                  <p className="font-bold text-foreground truncate">
+                    {activeTest.doctor}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground font-semibold">Ordered Date</p>
+                  <p className="text-xs text-muted-foreground font-semibold">
+                    Ordered Date
+                  </p>
                   <p className="text-foreground">{activeTest.ordered}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground font-semibold">Sample Tube</p>
-                  <p className="text-foreground font-semibold">{activeTest.specimen}</p>
+                  <p className="text-xs text-muted-foreground font-semibold">
+                    Sample Tube
+                  </p>
+                  <p className="text-foreground font-semibold">
+                    {activeTest.specimen}
+                  </p>
                 </div>
               </div>
 
               {/* Quantitative values input */}
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5 sm:col-span-1">
-                  <Label className="text-xs font-bold text-foreground">Result Value *</Label>
+                  <Label className="text-xs font-bold text-foreground">
+                    Result Value *
+                  </Label>
                   <Input
                     placeholder="e.g. 13.8 or Positive"
                     value={resultInput.resultValue}
-                    onChange={(e) => setResultInput({ ...resultInput, resultValue: e.target.value })}
+                    onChange={(e) =>
+                      setResultInput({
+                        ...resultInput,
+                        resultValue: e.target.value,
+                      })
+                    }
                     className="text-xs rounded-lg font-bold"
                   />
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-1">
-                  <Label className="text-xs font-bold text-foreground">Unit of Measurement</Label>
+                  <Label className="text-xs font-bold text-foreground">
+                    Unit of Measurement
+                  </Label>
                   <Input
                     placeholder="e.g. g/dL, mmol/L"
                     value={resultInput.unit}
-                    onChange={(e) => setResultInput({ ...resultInput, unit: e.target.value })}
+                    onChange={(e) =>
+                      setResultInput({ ...resultInput, unit: e.target.value })
+                    }
                     className="text-xs rounded-lg"
                   />
                   <div className="flex flex-wrap gap-1 mt-1">
@@ -827,9 +979,13 @@ export function LaboratoryView() {
                       <button
                         key={u}
                         type="button"
-                        onClick={() => setResultInput({ ...resultInput, unit: u })}
+                        onClick={() =>
+                          setResultInput({ ...resultInput, unit: u })
+                        }
                         className={`text-xs px-1.5 py-0.5 rounded border transition-colors ${
-                          resultInput.unit === u ? "bg-warning-subtle text-white border-warning" : "bg-muted text-muted-foreground"
+                          resultInput.unit === u
+                            ? "bg-warning-subtle text-warning border-warning"
+                            : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {u}
@@ -839,30 +995,43 @@ export function LaboratoryView() {
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-1">
-                  <Label className="text-xs font-bold text-foreground">Biological Reference Range</Label>
+                  <Label className="text-xs font-bold text-foreground">
+                    Biological Reference Range
+                  </Label>
                   <Input
                     placeholder="e.g. 12.0 - 16.0"
                     value={resultInput.referenceRange}
-                    onChange={(e) => setResultInput({ ...resultInput, referenceRange: e.target.value })}
+                    onChange={(e) =>
+                      setResultInput({
+                        ...resultInput,
+                        referenceRange: e.target.value,
+                      })
+                    }
                     className="text-xs rounded-lg"
                   />
-                  <span className="text-xs text-muted-foreground">Normal clinical reference interval</span>
+                  <span className="text-xs text-muted-foreground">
+                    Normal clinical reference interval
+                  </span>
                 </div>
               </div>
 
               {/* Qualitative Finding / Flag Selection */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">Diagnostic Impression / Qualitative Flag</Label>
+                <Label className="text-xs font-bold text-foreground">
+                  Diagnostic Impression / Qualitative Flag
+                </Label>
                 <div className="flex flex-wrap gap-2">
                   {QUALITATIVE_FLAGS.map((f) => (
                     <button
                       key={f.label}
                       type="button"
-                      onClick={() => setResultInput({ ...resultInput, resultFlag: f.label })}
+                      onClick={() =>
+                        setResultInput({ ...resultInput, resultFlag: f.label })
+                      }
                       className={`text-xs px-3 py-1.5 rounded-lg border font-bold transition-all ${
                         resultInput.resultFlag === f.label
                           ? `${f.color} shadow-xs`
-                          : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
+                          : "bg-muted text-muted-foreground border-border hover:text-foreground"
                       }`}
                     >
                       {f.label}
@@ -880,7 +1049,12 @@ export function LaboratoryView() {
                   rows={2}
                   placeholder="Notes on sample integrity, analyzer calibration, dilution factors, or clinical correlation..."
                   value={resultInput.clinicalNotes}
-                  onChange={(e) => setResultInput({ ...resultInput, clinicalNotes: e.target.value })}
+                  onChange={(e) =>
+                    setResultInput({
+                      ...resultInput,
+                      clinicalNotes: e.target.value,
+                    })
+                  }
                   className="text-xs rounded-lg"
                 />
               </div>
@@ -897,12 +1071,16 @@ export function LaboratoryView() {
               </Button>
               <Button
                 size="sm"
-                className="bg-primary text-white font-bold text-xs rounded-lg gap-1.5"
+                className="bg-primary text-primary-foreground font-bold text-xs rounded-lg gap-1.5"
                 disabled={enterResultsMutation.isPending}
                 onClick={handleSaveResult}
               >
                 <CheckCircle2 className="size-3.5" />
-                <span>{enterResultsMutation.isPending ? "Authorizing..." : "Authorize & Release Report"}</span>
+                <span>
+                  {enterResultsMutation.isPending
+                    ? "Authorizing..."
+                    : "Authorize & Release Report"}
+                </span>
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -920,13 +1098,16 @@ export function LaboratoryView() {
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs text-muted-foreground">
-              Scan barcode or enter Sample Tube ID to verify phlebotomy reception
+              Scan barcode or enter Sample Tube ID to verify phlebotomy
+              reception
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Sample Barcode / Requisition ID</Label>
+              <Label className="text-xs font-bold">
+                Sample Barcode / Requisition ID
+              </Label>
               <div className="flex gap-2">
                 <Input
                   placeholder="e.g. Scan tube barcode or enter order ID..."
@@ -936,7 +1117,7 @@ export function LaboratoryView() {
                 />
                 <Button
                   size="sm"
-                  className="rounded-lg text-xs bg-warning-subtle text-white"
+                  className="rounded-lg text-xs bg-warning-subtle text-warning"
                   onClick={() => {
                     if (!barcodeQuery.trim()) {
                       toast.error("Please enter or scan a barcode");
@@ -944,16 +1125,26 @@ export function LaboratoryView() {
                     }
                     const found = labOrders.find(
                       (o) =>
-                        o.id.toLowerCase().includes(barcodeQuery.toLowerCase()) ||
-                        o.mrn.toLowerCase().includes(barcodeQuery.toLowerCase()) ||
-                        o.patient.toLowerCase().includes(barcodeQuery.toLowerCase())
+                        o.id
+                          .toLowerCase()
+                          .includes(barcodeQuery.toLowerCase()) ||
+                        o.mrn
+                          .toLowerCase()
+                          .includes(barcodeQuery.toLowerCase()) ||
+                        o.patient
+                          .toLowerCase()
+                          .includes(barcodeQuery.toLowerCase()),
                     );
                     if (found) {
-                      toast.success(`Matched sample for ${found.patient} (${found.test})`);
+                      toast.success(
+                        `Matched sample for ${found.patient} (${found.test})`,
+                      );
                       handleOpenResultEntry(found);
                       setIsBarcodeModalOpen(false);
                     } else {
-                      toast.error("No pending specimen found with this barcode ID");
+                      toast.error(
+                        "No pending specimen found with this barcode ID",
+                      );
                     }
                   }}
                 >
@@ -963,19 +1154,25 @@ export function LaboratoryView() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-bold text-foreground">Samples Awaiting Reception ({pendingCount}):</p>
+              <p className="text-xs font-bold text-foreground">
+                Samples Awaiting Reception ({pendingCount}):
+              </p>
               <div className="max-h-48 overflow-y-auto space-y-2 border border-border rounded-lg p-2 bg-muted/20">
                 {labOrders
-                  .filter((o) => o.status === "PENDING" || o.status === "COLLECTED")
+                  .filter(
+                    (o) => o.status === "PENDING" || o.status === "COLLECTED",
+                  )
                   .slice(0, 6)
                   .map((o) => (
                     <div
                       key={o.id}
-                      className="flex items-center justify-between p-2 rounded-lg bg-background border border-border/40 text-xs"
+                      className="flex items-center justify-between p-2 rounded-lg bg-background border border-border text-xs"
                     >
                       <div>
                         <p className="font-bold text-foreground">{o.patient}</p>
-                        <p className="text-xs text-muted-foreground">{o.test} • Tube: {o.specimen}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {o.test} • Tube: {o.specimen}
+                        </p>
                       </div>
                       <Button
                         size="sm"
@@ -997,7 +1194,10 @@ export function LaboratoryView() {
       </Dialog>
 
       {/* Add Catalog Item Dialog */}
-      <Dialog open={isAddCatalogModalOpen} onOpenChange={setIsAddCatalogModalOpen}>
+      <Dialog
+        open={isAddCatalogModalOpen}
+        onOpenChange={setIsAddCatalogModalOpen}
+      >
         <DialogContent className="sm:max-w-lg max-w-lg w-[96vw] rounded-lg border border-border shadow-lg bg-card">
           <DialogHeader className="text-left">
             <div className="flex items-center gap-2">
@@ -1007,18 +1207,23 @@ export function LaboratoryView() {
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs text-muted-foreground">
-              Define a new clinical pathology examination panel for hospital orders
+              Define a new clinical pathology examination panel for hospital
+              orders
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label className="text-xs font-bold">Investigation / Test Name *</Label>
+                <Label className="text-xs font-bold">
+                  Investigation / Test Name *
+                </Label>
                 <Input
                   placeholder="e.g. Complete Blood Count (CBC) with Differential"
                   value={newCatalog.name}
-                  onChange={(e) => setNewCatalog({ ...newCatalog, name: e.target.value })}
+                  onChange={(e) =>
+                    setNewCatalog({ ...newCatalog, name: e.target.value })
+                  }
                   className="text-xs rounded-lg"
                 />
               </div>
@@ -1028,27 +1233,40 @@ export function LaboratoryView() {
                 <Input
                   placeholder="e.g. CBC-001 (auto-generated if empty)"
                   value={newCatalog.code}
-                  onChange={(e) => setNewCatalog({ ...newCatalog, code: e.target.value })}
+                  onChange={(e) =>
+                    setNewCatalog({ ...newCatalog, code: e.target.value })
+                  }
                   className="text-xs rounded-lg font-mono"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold">Subspecialty Category</Label>
+                <Label className="text-xs font-bold">
+                  Subspecialty Category
+                </Label>
                 <Input
                   placeholder="e.g. Hematology, Microbiology, Biochemistry"
                   value={newCatalog.category}
-                  onChange={(e) => setNewCatalog({ ...newCatalog, category: e.target.value })}
+                  onChange={(e) =>
+                    setNewCatalog({ ...newCatalog, category: e.target.value })
+                  }
                   className="text-xs rounded-lg"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold">Specimen Tube / Source</Label>
+                <Label className="text-xs font-bold">
+                  Specimen Tube / Source
+                </Label>
                 <Input
                   placeholder="e.g. Whole Blood (EDTA), Serum, Midstream Urine"
                   value={newCatalog.specimenType}
-                  onChange={(e) => setNewCatalog({ ...newCatalog, specimenType: e.target.value })}
+                  onChange={(e) =>
+                    setNewCatalog({
+                      ...newCatalog,
+                      specimenType: e.target.value,
+                    })
+                  }
                   className="text-xs rounded-lg"
                 />
               </div>
@@ -1059,7 +1277,9 @@ export function LaboratoryView() {
                   type="number"
                   placeholder="e.g. 5000"
                   value={newCatalog.price}
-                  onChange={(e) => setNewCatalog({ ...newCatalog, price: e.target.value })}
+                  onChange={(e) =>
+                    setNewCatalog({ ...newCatalog, price: e.target.value })
+                  }
                   className="text-xs rounded-lg font-mono"
                 />
               </div>
@@ -1079,9 +1299,11 @@ export function LaboratoryView() {
               size="sm"
               disabled={createCatalogMutation.isPending}
               onClick={handleCreateCatalog}
-              className="rounded-lg text-xs bg-warning-subtle hover:bg-warning-subtle text-white font-bold"
+              className="rounded-lg text-xs bg-warning-subtle hover:bg-warning-subtle text-warning font-bold"
             >
-              {createCatalogMutation.isPending ? "Creating..." : "Save Test to Catalog"}
+              {createCatalogMutation.isPending
+                ? "Creating..."
+                : "Save Test to Catalog"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1089,9 +1311,12 @@ export function LaboratoryView() {
 
       {/* Official Diagnostic Pathology Report Viewer Modal */}
       {viewingReport && (
-        <Dialog open={!!viewingReport} onOpenChange={(open) => !open && setViewingReport(null)}>
+        <Dialog
+          open={!!viewingReport}
+          onOpenChange={(open) => !open && setViewingReport(null)}
+        >
           <DialogContent className="sm:max-w-2xl max-w-2xl w-[96vw] max-h-[90vh] flex flex-col p-0 overflow-hidden rounded-lg border border-border shadow-lg bg-card">
-            <DialogHeader className="p-4 sm:p-5 border-b border-border bg-muted/30 shrink-0 text-left">
+            <DialogHeader className="p-4 sm:p-5 border-b border-border bg-muted shrink-0 text-left">
               <div className="flex items-center justify-between">
                 <div>
                   <DialogTitle className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
@@ -1121,30 +1346,51 @@ export function LaboratoryView() {
                   <h3 className="font-semibold text-base text-foreground tracking-tight">
                     {tenant?.name || "VitalCore Medical Center"}
                   </h3>
-                  <p className="text-xs text-muted-foreground">Department of Clinical Pathology & Diagnostics</p>
-                  <p className="text-xs text-muted-foreground">Accredited Medical Laboratory Facility</p>
+                  <p className="text-xs text-muted-foreground">
+                    Department of Clinical Pathology & Diagnostics
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Accredited Medical Laboratory Facility
+                  </p>
                 </div>
-                <Badge variant="outline" className="border-success bg-success-subtle text-success dark:text-success font-bold text-xs">
+                <Badge
+                  variant="outline"
+                  className="border-success bg-success-subtle text-success dark:text-success font-bold text-xs"
+                >
                   AUTHORIZED REPORT
                 </Badge>
               </div>
 
               {/* Patient Info Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-muted/40 rounded-lg text-xs border border-border">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-muted rounded-lg text-xs border border-border">
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase font-bold">Patient Name</p>
-                  <p className="font-bold text-foreground">{viewingReport.patient}</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">
+                    Patient Name
+                  </p>
+                  <p className="font-bold text-foreground">
+                    {viewingReport.patient}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase font-bold">MRN / Hospital ID</p>
-                  <p className="font-mono font-bold text-foreground">{viewingReport.mrn}</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">
+                    MRN / Hospital ID
+                  </p>
+                  <p className="font-mono font-bold text-foreground">
+                    {viewingReport.mrn}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase font-bold">Requesting Clinician</p>
-                  <p className="font-bold text-foreground">{viewingReport.doctor}</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">
+                    Requesting Clinician
+                  </p>
+                  <p className="font-bold text-foreground">
+                    {viewingReport.doctor}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase font-bold">Sample Collected</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">
+                    Sample Collected
+                  </p>
                   <p className="text-foreground">{viewingReport.ordered}</p>
                 </div>
               </div>
@@ -1156,7 +1402,7 @@ export function LaboratoryView() {
                 </h4>
                 <div className="border border-border rounded-lg overflow-hidden">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-muted/60 text-muted-foreground font-bold border-b border-border">
+                    <thead className="bg-muted text-muted-foreground font-bold border-b border-border">
                       <tr>
                         <th className="p-3">Investigation</th>
                         <th className="p-3">Result Value</th>
@@ -1167,14 +1413,25 @@ export function LaboratoryView() {
                     </thead>
                     <tbody className="divide-y divide-border/60">
                       <tr className="bg-background font-medium">
-                        <td className="p-3 font-bold text-foreground">{viewingReport.test}</td>
-                        <td className="p-3 font-mono font-bold text-primary text-sm">
-                          {viewingReport.resultValue || viewingReport.result || "Reported"}
+                        <td className="p-3 font-bold text-foreground">
+                          {viewingReport.test}
                         </td>
-                        <td className="p-3 text-muted-foreground">{viewingReport.unit || "—"}</td>
-                        <td className="p-3 text-muted-foreground font-mono">{viewingReport.referenceRange || "Normal Range"}</td>
+                        <td className="p-3 font-mono font-bold text-primary text-sm">
+                          {viewingReport.resultValue ||
+                            viewingReport.result ||
+                            "Reported"}
+                        </td>
+                        <td className="p-3 text-muted-foreground">
+                          {viewingReport.unit || "—"}
+                        </td>
+                        <td className="p-3 text-muted-foreground font-mono">
+                          {viewingReport.referenceRange || "Normal Range"}
+                        </td>
                         <td className="p-3">
-                          <Badge variant="outline" className="text-xs font-bold border-success text-success">
+                          <Badge
+                            variant="outline"
+                            className="text-xs font-bold border-success text-success"
+                          >
                             {viewingReport.result || "NORMAL"}
                           </Badge>
                         </td>
@@ -1185,24 +1442,35 @@ export function LaboratoryView() {
               </div>
 
               {/* Remarks */}
-              <div className="p-3.5 bg-muted/30 rounded-lg border border-border text-xs space-y-1">
-                <p className="font-bold text-foreground">Pathology Remarks & Interpretation:</p>
+              <div className="p-3.5 bg-muted rounded-lg border border-border text-xs space-y-1">
+                <p className="font-bold text-foreground">
+                  Pathology Remarks & Interpretation:
+                </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Controls validated in accordance with ISO standard diagnostic protocols. Result verified by automated analyzer and authorized by the attending laboratory scientist.
+                  Controls validated in accordance with ISO standard diagnostic
+                  protocols. Result verified by automated analyzer and
+                  authorized by the attending laboratory scientist.
                 </p>
               </div>
 
               {/* Signature stamp */}
               <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
                 <div>
-                  <p className="font-bold text-foreground">Authorized Laboratory Scientist</p>
+                  <p className="font-bold text-foreground">
+                    Authorized Laboratory Scientist
+                  </p>
                   <p className="text-xs">Directorate of Laboratory Services</p>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-xs">
-                    Validated: {viewingReport.reportedAt ? new Date(viewingReport.reportedAt).toLocaleString() : viewingReport.ordered}
+                    Validated:{" "}
+                    {viewingReport.reportedAt
+                      ? new Date(viewingReport.reportedAt).toLocaleString()
+                      : viewingReport.ordered}
                   </p>
-                  <p className="text-xs text-success dark:text-success font-bold">DIGITALLY SIGNED & RELEASED</p>
+                  <p className="text-xs text-success dark:text-success font-bold">
+                    DIGITALLY SIGNED & RELEASED
+                  </p>
                 </div>
               </div>
             </div>

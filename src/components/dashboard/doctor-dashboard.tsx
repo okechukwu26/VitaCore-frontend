@@ -94,7 +94,6 @@ export function DoctorDashboardView() {
     enabled: !!tenant?.id,
   });
 
-  console.log({ appointmentsQueue })
 
   const {
     data: encountersData,
@@ -462,7 +461,7 @@ export function DoctorDashboardView() {
             size="sm"
             variant="outline"
             onClick={handleRefreshAll}
-            className="rounded-lg text-xs h-9 border-border gap-1.5 hover:bg-muted/60"
+            className="rounded-lg text-xs h-9 border-border gap-1.5 hover:bg-muted"
           >
             <RefreshCw className="size-3.5" />
             <span className="hidden sm:inline">Refresh</span>
@@ -471,7 +470,7 @@ export function DoctorDashboardView() {
           <Button
             size="sm"
             onClick={handleCallNextPatient}
-            className="rounded-lg bg-primary text-white font-semibold text-xs h-9 gap-1.5"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs h-9 gap-1.5"
           >
             <Plus className="size-3.5" />
             <span>Call Next Patient</span>
@@ -513,7 +512,7 @@ export function DoctorDashboardView() {
         ].map((m) => {
           const Icon = m.icon;
           return (
-            <Card key={m.title} className="border-border bg-card/70 transition-all">
+            <Card key={m.title} className="border-border bg-card transition-all">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
                 <div className="flex size-8 items-center justify-center rounded-md bg-muted">
@@ -534,7 +533,7 @@ export function DoctorDashboardView() {
         <Card className="border-2 border-primary bg-accent rounded-lg shadow-lg p-4 transition-all">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-primary/20 text-primary">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-accent text-primary">
                 <Stethoscope className="size-5" />
               </div>
               <div>
@@ -607,8 +606,8 @@ export function DoctorDashboardView() {
       {/* Main Grid: Waiting Room Queue & Diagnostics */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Waiting Room Queue & Consultations */}
-        <Card className="border-border bg-card/70 lg:col-span-2 rounded-lg">
-          <CardHeader className="p-4 sm:p-5 border-b border-border/40">
+        <Card className="border-border bg-card lg:col-span-2 rounded-lg">
+          <CardHeader className="p-4 sm:p-5 border-b border-border">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <CardTitle className="text-base font-bold text-foreground">
@@ -621,7 +620,7 @@ export function DoctorDashboardView() {
 
               <div className="flex items-center gap-2">
                 <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
-                  <TabsList className="h-8 bg-muted/60 p-0.5 rounded-lg">
+                  <TabsList className="h-8 bg-muted p-0.5 rounded-lg">
                     <TabsTrigger value="queue" className="text-xs rounded-lg px-2.5">
                       Waiting Queue ({unifiedQueue.length})
                     </TabsTrigger>
@@ -654,9 +653,9 @@ export function DoctorDashboardView() {
                       onClick={() => setTriageFilter(filter)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition-all ${triageFilter === filter
                         ? filter === "EMERGENCY"
-                          ? "bg-destructive-subtle text-white border-destructive"
+                          ? "bg-destructive-subtle text-destructive border-destructive"
                           : filter === "URGENT"
-                            ? "bg-warning-subtle text-white border-warning"
+                            ? "bg-warning-subtle text-warning border-warning"
                             : "bg-primary text-primary-foreground border-primary"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
                         }`}
@@ -672,8 +671,8 @@ export function DoctorDashboardView() {
           <CardContent className="p-4 sm:p-5 space-y-3">
             {activeTab === "queue" ? (
               filteredQueue.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background/30">
-                  <div className="flex size-12 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground mb-3">
+                <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background">
+                  <div className="flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground mb-3">
                     <Users className="size-6" />
                   </div>
                   <h4 className="text-sm font-bold text-foreground">Waiting Room Queue Clear</h4>
@@ -717,9 +716,9 @@ export function DoctorDashboardView() {
                             </span>
                             <span
                               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${isEmergency
-                                ? "bg-destructive-subtle text-white animate-pulse"
+                                ? "bg-destructive-subtle text-destructive animate-pulse"
                                 : isUrgent
-                                  ? "bg-warning-subtle text-white"
+                                  ? "bg-warning-subtle text-warning"
                                   : "bg-muted text-muted-foreground"
                                 }`}
                             >
@@ -727,7 +726,7 @@ export function DoctorDashboardView() {
                             </span>
                           </div>
 
-                          <p className="text-xs text-foreground/90 font-medium">
+                          <p className="text-xs text-muted-foreground font-medium">
                             Chief Complaint:{" "}
                             <span className="text-muted-foreground">{patient.complaint}</span>
                           </p>
@@ -764,7 +763,7 @@ export function DoctorDashboardView() {
 
                           <Button
                             size="sm"
-                            className="rounded-lg text-xs font-semibold bg-primary text-white shadow-xs h-8 gap-1"
+                            className="rounded-lg text-xs font-semibold bg-primary text-primary-foreground shadow-xs h-8 gap-1"
                             onClick={() => handleStartConsultation(patient)}
                           >
                             <span>Start SOAP</span>
@@ -779,7 +778,7 @@ export function DoctorDashboardView() {
             ) : (
               /* Recent Encounters View */
               encountersList.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background/30">
+                <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background">
                   <FileText className="size-6 text-muted-foreground mb-2" />
                   <p className="text-xs text-muted-foreground">No clinical encounters recorded yet today</p>
                 </div>
@@ -836,8 +835,8 @@ export function DoctorDashboardView() {
         </Card>
 
         {/* Right Column: Diagnostic Findings & Worklist */}
-        <Card className="border-border bg-card/70 rounded-lg lg:col-span-1">
-          <CardHeader className="p-4 sm:p-5 border-b border-border/40">
+        <Card className="border-border bg-card rounded-lg lg:col-span-1">
+          <CardHeader className="p-4 sm:p-5 border-b border-border">
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-base font-bold text-foreground">
@@ -855,7 +854,7 @@ export function DoctorDashboardView() {
 
           <CardContent className="p-4 sm:p-5 space-y-3">
             {diagnosticFindings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-6 text-center rounded-lg border border-dashed border-border bg-background/30">
+              <div className="flex flex-col items-center justify-center p-6 text-center rounded-lg border border-dashed border-border bg-background">
                 <Microscope className="size-5 text-muted-foreground mb-2" />
                 <p className="text-xs font-medium text-foreground">No Pending Reports</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -888,7 +887,7 @@ export function DoctorDashboardView() {
                     ) : null}
                   </div>
 
-                  <div className="flex items-center justify-between pt-1.5 text-xs text-muted-foreground border-t border-border/40">
+                  <div className="flex items-center justify-between pt-1.5 text-xs text-muted-foreground border-t border-border">
                     <span>{finding.ordered}</span>
                     <button
                       type="button"

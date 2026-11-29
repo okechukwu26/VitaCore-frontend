@@ -177,7 +177,6 @@ export function EodReportCard({
     !!r.reviewedAt ||
     breaks.length > 0;
 
-  console.log(r.reviewStatus);
 
   return (
     <article className="overflow-hidden rounded-lg border border-border bg-card shadow-xs transition-all hover:border-border">
@@ -331,7 +330,7 @@ export function EodReportCard({
             className={`rounded-lg border p-3 ${
               r.reviewStatus === "CHANGES_REQUESTED"
                 ? "border-destructive bg-destructive-subtle text-destructive dark:border-destructive dark:bg-destructive-subtle dark:text-destructive"
-                : "border-border bg-muted/30"
+                : "border-border bg-muted"
             }`}
           >
             <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -351,7 +350,7 @@ export function EodReportCard({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="flex w-full items-center justify-between gap-2 border-t bg-muted/20 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
+            className="flex w-full items-center justify-between gap-2 border-t bg-muted/20 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
           >
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {r.pendingTasks && (
@@ -416,7 +415,7 @@ export function EodReportCard({
                   {incidents.map((inc, i) => (
                     <div
                       key={inc.id || i}
-                      className="rounded-md border border-destructive bg-background/80 p-2.5 text-xs"
+                      className="rounded-md border border-destructive bg-background p-2.5 text-xs"
                     >
                       <p className="font-semibold text-destructive dark:text-destructive">
                         Severity: {label(inc.severity)}
@@ -443,7 +442,7 @@ export function EodReportCard({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+            <div className="rounded-lg border bg-muted p-3 text-xs">
               <p className="font-semibold text-foreground">Summary</p>
               <p className="mt-1 text-muted-foreground">{r.summary}</p>
             </div>
@@ -458,7 +457,7 @@ export function EodReportCard({
                   }
                   className={
                     reviewDecision === "APPROVED"
-                      ? "bg-success-subtle text-white hover:bg-success-subtle"
+                      ? "bg-success-subtle text-success hover:bg-success-subtle"
                       : ""
                   }
                   onClick={() => setReviewDecision("APPROVED")}
@@ -475,7 +474,7 @@ export function EodReportCard({
                   }
                   className={
                     reviewDecision === "CHANGES_REQUESTED"
-                      ? "bg-destructive-subtle text-white hover:bg-destructive-subtle"
+                      ? "bg-destructive-subtle text-destructive hover:bg-destructive-subtle"
                       : ""
                   }
                   onClick={() => setReviewDecision("CHANGES_REQUESTED")}

@@ -154,7 +154,7 @@ export function ScheduleShiftModal({
                   }
                 }}
               >
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue placeholder="Select shift definition..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -189,7 +189,7 @@ export function ScheduleShiftModal({
                 }));
               }}
             >
-              <SelectTrigger className="bg-muted/30">
+              <SelectTrigger className="bg-muted">
                 <SelectValue placeholder="Select staff member..." />
               </SelectTrigger>
               <SelectContent>
@@ -233,7 +233,7 @@ export function ScheduleShiftModal({
                 }
               >
                 <SelectTrigger
-                  className={`bg-muted/30 ${!shiftForm.locationId ? "border-warning" : ""
+                  className={`bg-muted ${!shiftForm.locationId ? "border-warning" : ""
                     }`}
                 >
                   <SelectValue placeholder="Select required location..." />
@@ -265,7 +265,7 @@ export function ScheduleShiftModal({
                 }
               >
                 <SelectTrigger
-                  className={`bg-muted/30 ${!shiftForm.departmentId ? "border-warning" : ""
+                  className={`bg-muted ${!shiftForm.departmentId ? "border-warning" : ""
                     }`}
                 >
                   <SelectValue
@@ -299,7 +299,7 @@ export function ScheduleShiftModal({
                 setShiftForm((prev) => ({ ...prev, shiftDate: e.target.value }))
               }
               required
-              className="bg-muted/30"
+              className="bg-muted"
             />
           </div>
 
@@ -318,7 +318,7 @@ export function ScheduleShiftModal({
                       selectedTemplate.color,
                     )}
                   {calculatedDatetime.isOvernight && (
-                    <Badge className="bg-info-subtle text-white text-xs px-1.5 py-0">
+                    <Badge className="bg-info-subtle text-info text-xs px-1.5 py-0">
                       Overnight (+1 day)
                     </Badge>
                   )}
@@ -357,7 +357,7 @@ export function ScheduleShiftModal({
                   }))
                 }
                 placeholder="e.g. ICU Ward 3, ER Triage"
-                className="bg-muted/30"
+                className="bg-muted"
               />
             </div>
 
@@ -369,7 +369,7 @@ export function ScheduleShiftModal({
                   setShiftForm((prev) => ({ ...prev, notes: e.target.value }))
                 }
                 placeholder="Optional duty instructions..."
-                className="bg-muted/30"
+                className="bg-muted"
               />
             </div>
           </div>

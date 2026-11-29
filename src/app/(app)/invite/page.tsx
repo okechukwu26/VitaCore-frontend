@@ -117,8 +117,8 @@ const InviteConfirmation = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-lg border border-black/5 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-lg border border-border bg-card p-8">
         {/* Verifying */}
         {view === "verifying" && (
           <div className="flex flex-col items-center py-8 text-center">
@@ -382,7 +382,7 @@ export default function InvitePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4">
           <div className="flex flex-col items-center py-8 text-center">
             <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
             <p className="font-medium text-slate-900">Loading invite details…</p>

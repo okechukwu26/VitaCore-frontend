@@ -108,7 +108,7 @@ export function TransferDetailsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl  max-h-[90vh] overflow-y-auto p-0 rounded-lg border-border shadow-lg">
         {/* Banner */}
-        <div className="bg-primary p-6 text-white">
+        <div className="bg-primary p-6 text-primary-foreground">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-white/20 text-xl font-bold text-white shadow-inner border border-white/30">
@@ -155,7 +155,7 @@ export function TransferDetailsDialog({
                 <Button
                   size="sm"
                   variant="destructive"
-                  className="rounded-lg text-xs bg-destructive-subtle hover:bg-destructive-subtle text-white font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-destructive-subtle hover:bg-destructive-subtle text-destructive font-semibold gap-1.5"
                   onClick={() => onDelete(transfer)}
                 >
                   <Trash2 className="size-3.5" />
@@ -189,7 +189,7 @@ export function TransferDetailsDialog({
                 {transfer.transportMode.replace("_", " ")}
               </span>
               <div className="flex items-center gap-2 text-primary">
-                <div className="h-0.5 w-12 bg-primary/40" />
+                <div className="h-0.5 w-12 bg-accent" />
                 <ArrowRight className="size-4" />
               </div>
             </div>
@@ -212,7 +212,7 @@ export function TransferDetailsDialog({
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Clinical Information */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <FileText className="size-4 text-info" />
                 Clinical Indication & Urgency
@@ -254,7 +254,7 @@ export function TransferDetailsDialog({
             </div>
 
             {/* Care Team & Dispatch */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <User className="size-4 text-primary" />
                 Medical Escort & Receiving Staff
@@ -290,7 +290,7 @@ export function TransferDetailsDialog({
             </div>
 
             {/* Patient Demographics */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Heart className="size-4 text-destructive" />
                 Patient Demographics
@@ -332,7 +332,7 @@ export function TransferDetailsDialog({
             </div>
 
             {/* Timeline & Timestamps */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Clock className="size-4 text-primary" />
                 Transit Logs & Timestamps
@@ -414,7 +414,7 @@ export function TransferDetailsDialog({
                     </div>
                     <Button
                       size="sm"
-                      className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-white font-semibold gap-1.5"
+                      className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-info font-semibold gap-1.5"
                       disabled={
                         !destinationLocationId || updateStatusMutation.isPending
                       }
@@ -442,7 +442,7 @@ export function TransferDetailsDialog({
                   <>
                     <Button
                       size="sm"
-                      className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-white font-semibold gap-1.5"
+                      className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-info font-semibold gap-1.5"
                       disabled={updateStatusMutation.isPending}
                       onClick={() => setIsAccepting(true)}
                     >
@@ -465,7 +465,7 @@ export function TransferDetailsDialog({
               {transfer.status === "APPROVED" && isSource && (
                 <Button
                   size="sm"
-                  className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-white font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-info-subtle hover:bg-info-subtle text-info font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleStatus("IN_TRANSIT")}
                 >
@@ -477,7 +477,7 @@ export function TransferDetailsDialog({
               {transfer.status === "IN_TRANSIT" && isDestination && (
                 <Button
                   size="sm"
-                  className="rounded-lg text-xs bg-success-subtle hover:bg-success-subtle text-white font-semibold gap-1.5"
+                  className="rounded-lg text-xs bg-success-subtle hover:bg-success-subtle text-success font-semibold gap-1.5"
                   disabled={updateStatusMutation.isPending}
                   onClick={() => handleStatus("COMPLETED")}
                 >

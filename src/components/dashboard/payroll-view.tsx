@@ -225,7 +225,7 @@ export function PayrollView() {
                   </tr>
                 ) : (
                   filteredEntries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-muted/30 transition-colors">
+                    <tr key={entry.id} className="hover:bg-muted transition-colors">
                       <td className="px-4 py-3 font-semibold text-foreground">
                         {entry.staffName}
                       </td>
@@ -316,7 +316,7 @@ export function PayrollView() {
               </div>
             </div>
 
-            <div className="bg-muted/40 p-3 rounded-md text-xs text-muted-foreground space-y-1">
+            <div className="bg-muted p-3 rounded-md text-xs text-muted-foreground space-y-1">
               <div className="font-semibold text-foreground">Disbursement Summary</div>
               <p>
                 Executing this cycle will compute PAYE taxes and pension deductions at statutory rates and generate bank transfer vouchers for all {payroll?.totalStaff ?? 0} active staff members.
@@ -369,7 +369,7 @@ export function PayrollView() {
                 </div>
               </div>
 
-              <div className="bg-muted/30 p-3 rounded-md text-xs space-y-1">
+              <div className="bg-muted p-3 rounded-md text-xs space-y-1">
                 <div>
                   <span className="text-muted-foreground">Employee Name: </span>
                   <span className="font-semibold text-foreground">{selectedEntry.staffName}</span>

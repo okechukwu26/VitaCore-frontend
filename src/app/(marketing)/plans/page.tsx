@@ -242,7 +242,7 @@ export default function PlansPage() {
               <p className="text-sm font-semibold text-warning">
                 No pricing available for {location.countryName}
               </p>
-              <p className="text-sm text-foreground/80">
+              <p className="text-sm text-muted-foreground">
                 Automated subscriptions and local billing are not available in
                 your country yet, so self-service registration is restricted.
                 Contact sales to arrange access.
@@ -421,7 +421,7 @@ export default function PlansPage() {
                 </thead>
                 <tbody className="divide-y">
                   {comparisonRows.map((row) => (
-                    <tr key={row.key} className="hover:bg-muted/40">
+                    <tr key={row.key} className="hover:bg-muted">
                       <td className="px-5 py-3 font-medium">{row.label}</td>
                       {plans.map((plan) => (
                         <td

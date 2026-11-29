@@ -70,7 +70,7 @@ export function PharmacySupplyTabsNav({
 
   return (
     <div className="w-full pb-2">
-      <div className="flex items-center gap-1.5 p-1 rounded-lg bg-muted/60 border border-border overflow-x-auto scrollbar-none shadow-xs">
+      <div className="flex items-center gap-1.5 p-1 rounded-lg bg-muted border border-border overflow-x-auto scrollbar-none shadow-xs">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.key;
@@ -83,7 +83,7 @@ export function PharmacySupplyTabsNav({
               className={`flex-1 min-w-[200px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg transition-all duration-200 text-left cursor-pointer ${
                 isActive
                   ? "bg-card text-foreground shadow-sm ring-1 ring-border border-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-card/50"
+                  : "text-muted-foreground hover:text-foreground hover:bg-card"
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">

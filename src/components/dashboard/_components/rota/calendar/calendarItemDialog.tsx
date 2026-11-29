@@ -22,7 +22,7 @@ const HEADER = {
 
 function SummaryBox({ title, status, children }: { title: string; status?: string; children: ReactNode }) {
     return (
-        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3.5">
+        <div className="space-y-1.5 rounded-lg border bg-muted p-3.5">
             <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{title}</span>
                 {status && <Badge variant="outline">{status}</Badge>}
@@ -72,7 +72,7 @@ function LeaveDetails({ leave: l }: { leave: CalendarLeaveItem }) {
             </SummaryBox>
 
             {l.reason && (
-                <div className="space-y-1 rounded-lg bg-muted/40 p-3">
+                <div className="space-y-1 rounded-lg bg-muted p-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
                         Reason
                     </p>

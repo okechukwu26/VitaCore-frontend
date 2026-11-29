@@ -182,7 +182,7 @@ export function AdmissionsView() {
 
         <Button
           onClick={() => setIsAdmitOpen(true)}
-          className="gap-2 bg-primary text-white hover:opacity-90"
+          className="gap-2 bg-primary text-primary-foreground"
         >
           <Plus className="size-4" />
           Admit Patient
@@ -282,7 +282,7 @@ export function AdmissionsView() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">Patient</th>
                   <th className="px-4 py-3">MRN</th>
@@ -312,7 +312,7 @@ export function AdmissionsView() {
                     const isAdmitted = adm.status === "ADMITTED";
 
                     return (
-                      <tr key={adm.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={adm.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-semibold text-foreground">
                           {adm.patient?.firstName} {adm.patient?.lastName}
                         </td>

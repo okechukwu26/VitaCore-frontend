@@ -63,7 +63,7 @@ export function TimesheetsView({ mine = false }: { mine?: boolean }) {
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 p-1">
+        <div className="flex items-center gap-1.5 rounded-lg border border-border bg-muted p-1">
           <Button
             size="sm"
             variant={activeTab === "container" ? "default" : "ghost"}

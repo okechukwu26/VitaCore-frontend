@@ -218,7 +218,7 @@ export function InitiateTransferDialog({
 
   const toggleClass = (active: boolean) =>
     `px-2.5 py-1 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-      active ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+      active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
     }`;
 
   return (
@@ -258,7 +258,7 @@ export function InitiateTransferDialog({
             </div>
 
             {/* Destination Hospital Selection */}
-            <div className="space-y-2 pt-2 border-t border-border/50">
+            <div className="space-y-2 pt-2 border-t border-border">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-bold">
                   Destination Facility *
@@ -458,7 +458,7 @@ export function InitiateTransferDialog({
               type="submit"
               size="sm"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {createMutation.isPending
                 ? "Dispatching..."

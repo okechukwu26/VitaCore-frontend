@@ -46,7 +46,7 @@ const EVENT_CONFIG: Record<
   CLOCK_OUT: {
     label: "Duty Concluded (Clocked Out)",
     icon: LogOut,
-    tone: "text-muted-foreground bg-muted/40 border-border dark:bg-muted/20",
+    tone: "text-muted-foreground bg-muted border-border dark:bg-muted/20",
     dotClass: "bg-muted-foreground ring-border",
   },
   AUTO_CLOCK_OUT: {
@@ -88,7 +88,6 @@ export function AttendanceEventTimeline({
       </div>
     );
   }
-  console.log({ events });
   return (
     <div className="space-y-2 pt-1">
       <div className="flex items-center justify-between text-xs font-semibold text-foreground">
@@ -106,7 +105,7 @@ export function AttendanceEventTimeline({
           const config = EVENT_CONFIG[evt.eventType] || {
             label: evt.eventType,
             icon: Clock,
-            tone: "text-foreground bg-muted/40 border-border",
+            tone: "text-foreground bg-muted border-border",
             dotClass: "bg-primary ring-primary/20",
           };
           const Icon = config.icon;

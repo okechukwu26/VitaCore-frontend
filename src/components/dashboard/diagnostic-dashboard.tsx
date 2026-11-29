@@ -14,7 +14,7 @@ export function DiagnosticDashboardView({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 p-1 bg-muted/60 rounded-lg w-fit">
+      <div className="flex items-center gap-2 p-1 bg-muted rounded-lg w-fit">
         <button
           type="button"
           onClick={() => setActiveTab("laboratory")}

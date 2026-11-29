@@ -19,7 +19,7 @@ export function MetricTile({
 
     if (variant === "card") {
         return (
-            <div className="rounded-lg border bg-background/80 p-3">
+            <div className="rounded-lg border bg-background p-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {label}
                 </p>
@@ -29,7 +29,7 @@ export function MetricTile({
     }
 
     return (
-        <div className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
+        <div className="rounded-lg bg-muted px-2.5 py-1.5 text-xs">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {label}
             </p>

@@ -116,7 +116,7 @@ export function AppointmentCard({
         </div>
 
         {/* Schedule & Facility Info */}
-        <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-border/40">
+        <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-border">
           <div className="space-y-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
               <Calendar className="size-3 text-info" />
@@ -147,14 +147,14 @@ export function AppointmentCard({
 
         {/* Reason */}
         {appointment.reason && (
-          <div className="rounded-lg bg-muted/40 p-2 text-xs text-muted-foreground">
+          <div className="rounded-lg bg-muted p-2 text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">Reason: </span>
             {appointment.reason}
           </div>
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-border/40">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-border">
           <Button
             size="sm"
             variant="ghost"
@@ -170,7 +170,7 @@ export function AppointmentCard({
             {appointment.status === "CONFIRMED" && (
               <Button
                 size="sm"
-                className="h-8 rounded-lg bg-accent hover:bg-accent text-white text-xs gap-1 font-medium"
+                className="h-8 rounded-lg bg-accent hover:bg-accent text-accent-foreground text-xs gap-1 font-medium"
                 onClick={() => onUpdateStatus(appointment, "CHECKED_IN")}
               >
                 <UserCheck className="size-3" />
@@ -183,7 +183,7 @@ export function AppointmentCard({
               (isAssignedClinician ? (
                 <Button
                   size="sm"
-                  className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-white text-xs gap-1 font-semibold"
+                  className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-warning text-xs gap-1 font-semibold"
                   onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
                 >
                   <Activity className="size-3" />
@@ -208,7 +208,7 @@ export function AppointmentCard({
                 <>
                   <Button
                     size="sm"
-                    className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-white text-xs gap-1 font-semibold"
+                    className="h-8 rounded-lg bg-warning-subtle hover:bg-warning-subtle text-warning text-xs gap-1 font-semibold"
                     onClick={() => onUpdateStatus(appointment, "IN_PROGRESS")}
                     title="Resume Session"
                   >

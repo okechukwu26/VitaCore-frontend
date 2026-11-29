@@ -9,21 +9,22 @@ import {
   Clock,
   Pill,
   ClipboardCheck,
-  AlertCircle,
   FileText,
-  User,
   Filter,
-  Calendar,
-  Building2,
   Sparkles,
   Check,
-  Activity,
   UserCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -54,8 +55,19 @@ import {
   useAdministerMedicationMutation,
   useScheduleMedicationMutation,
 } from "@/hooks/mutation/operations";
-import type { NursingCarePlan, MedicationAdministrationRecord } from "@/lib/api/nursing";
+import type {
+  NursingCarePlan,
+  MedicationAdministrationRecord,
+} from "@/lib/api/nursing";
 import { useAuthStore } from "@/stores/auth-store";
+
+// Shared look for every tab trigger. Active color is shared across all tabs.
+const TAB_BASE =
+  "gap-2 rounded-lg px-4 text-xs font-semibold transition-colors data-[state=active]:shadow-xs dark:data-[state=active]:border-transparent";
+
+// One shared active-tab color (#0F5C6E) used across every tab in every view.
+const TAB_ACTIVE =
+  "data-[state=active]:bg-[#0F5C6E] data-[state=active]:text-white dark:data-[state=active]:bg-[#0F5C6E] dark:data-[state=active]:text-white";
 
 export function NursingCareView() {
   const [activeTab, setActiveTab] = useState("care-plans");
@@ -79,12 +91,17 @@ export function NursingCareView() {
   const [isScheduleMarModalOpen, setIsScheduleMarModalOpen] = useState(false);
 
   // Selected items for modal actions
-  const [selectedPlan, setSelectedPlan] = useState<NursingCarePlan | null>(null);
-  const [selectedMar, setSelectedMar] = useState<MedicationAdministrationRecord | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<NursingCarePlan | null>(
+    null,
+  );
+  const [selectedMar, setSelectedMar] =
+    useState<MedicationAdministrationRecord | null>(null);
 
   // Form states
   const { user } = useAuthStore();
-  const currentNurseName = user ? `${user.firstName} ${user.lastName}, RN` : "Duty Ward Nurse, RN";
+  const currentNurseName = user
+    ? `${user.firstName} ${user.lastName}, RN`
+    : "Duty Ward Nurse, RN";
 
   const [planForm, setPlanForm] = useState({
     patientId: "",
@@ -121,9 +138,11 @@ export function NursingCareView() {
   });
 
   // Queries
-  const { data: carePlans = [], isLoading: isPlansLoading } = useCarePlansQuery({
-    search: debouncedPlanSearch || undefined,
-  });
+  const { data: carePlans = [], isLoading: isPlansLoading } = useCarePlansQuery(
+    {
+      search: debouncedPlanSearch || undefined,
+    },
+  );
   const { data: mar = [], isLoading: isMarLoading } = useMarQuery({
     search: debouncedMarSearch || undefined,
   });
@@ -142,22 +161,33 @@ export function NursingCareView() {
     return (p.evaluatedStatus || "ACTIVE") === planStatusFilter;
   });
   const totalCarePlansCount = filteredCarePlans.length;
-  const paginatedCarePlans = filteredCarePlans.slice((planPage - 1) * planPageSize, planPage * planPageSize);
+  const paginatedCarePlans = filteredCarePlans.slice(
+    (planPage - 1) * planPageSize,
+    planPage * planPageSize,
+  );
 
   // Filter & Pagination for MAR
   const filteredMar = mar.filter((m) => {
     if (marStatusFilter === "ALL") return true;
     const isPending = m.status === "PENDING" || m.status === "DUE";
-    return marStatusFilter === "PENDING" ? isPending : m.status === marStatusFilter;
+    return marStatusFilter === "PENDING"
+      ? isPending
+      : m.status === marStatusFilter;
   });
   const totalMarCount = filteredMar.length;
-  const paginatedMar = filteredMar.slice((marPage - 1) * marPageSize, marPage * marPageSize);
+  const paginatedMar = filteredMar.slice(
+    (marPage - 1) * marPageSize,
+    marPage * marPageSize,
+  );
 
   // Metrics
   const activePlansCount = carePlans.filter(
-    (p) => p.evaluatedStatus === "ACTIVE" || p.evaluatedStatus === "IN_PROGRESS"
+    (p) =>
+      p.evaluatedStatus === "ACTIVE" || p.evaluatedStatus === "IN_PROGRESS",
   ).length;
-  const pendingMarCount = mar.filter((m) => m.status === "PENDING" || m.status === "DUE").length;
+  const pendingMarCount = mar.filter(
+    (m) => m.status === "PENDING" || m.status === "DUE",
+  ).length;
   const administeredTodayCount = mar.filter((m) => m.status === "GIVEN").length;
 
   // Handlers
@@ -171,7 +201,8 @@ export function NursingCareView() {
         ...prev,
         patientId,
         admissionId: admission.id,
-        patientName: `${admission.patient?.firstName ?? ""} ${admission.patient?.lastName ?? ""}`.trim(),
+        patientName:
+          `${admission.patient?.firstName ?? ""} ${admission.patient?.lastName ?? ""}`.trim(),
         mrn: admission.patient?.medicalRecordNo || "",
         ward: `${wardName} • Bed ${bedCode}`,
         nursingDiagnosis: admission.admittingDiagnosis
@@ -197,7 +228,11 @@ export function NursingCareView() {
 
   function handleCreatePlan(e: React.FormEvent) {
     e.preventDefault();
-    if (!planForm.patientName || !planForm.nursingDiagnosis || !planForm.goals) {
+    if (
+      !planForm.patientName ||
+      !planForm.nursingDiagnosis ||
+      !planForm.goals
+    ) {
       toast.error("Please enter patient, nursing diagnosis, and goal");
       return;
     }
@@ -231,11 +266,13 @@ export function NursingCareView() {
             nursingDiagnosis: "",
             goals: "",
             interventions: "",
-            targetDate: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
+            targetDate: new Date(Date.now() + 86400000 * 3)
+              .toISOString()
+              .slice(0, 10),
             assignedNurse: currentNurseName,
           });
         },
-      }
+      },
     );
   }
 
@@ -272,7 +309,7 @@ export function NursingCareView() {
           setIsEvaluateModalOpen(false);
           setSelectedPlan(null);
         },
-      }
+      },
     );
   }
 
@@ -288,7 +325,7 @@ export function NursingCareView() {
           setSelectedMar(null);
           setAdministerNotes("");
         },
-      }
+      },
     );
   }
 
@@ -327,7 +364,7 @@ export function NursingCareView() {
             notes: "",
           });
         },
-      }
+      },
     );
   }
 
@@ -341,7 +378,8 @@ export function NursingCareView() {
             Nursing & Care Plans
           </h1>
           <p className="text-sm text-muted-foreground">
-            Inpatient clinical care plans, scheduled Medication Administration Records (MAR), and nurse handovers.
+            Inpatient clinical care plans, scheduled Medication Administration
+            Records (MAR), and nurse handovers.
           </p>
         </div>
 
@@ -349,7 +387,7 @@ export function NursingCareView() {
           {activeTab === "care-plans" ? (
             <Button
               onClick={() => setIsPlanModalOpen(true)}
-              className="gap-2 bg-primary text-white hover:opacity-90"
+              className="gap-2 bg-primary text-primary-foreground"
             >
               <Plus className="size-4" />
               Create Care Plan
@@ -357,7 +395,7 @@ export function NursingCareView() {
           ) : (
             <Button
               onClick={() => setIsScheduleMarModalOpen(true)}
-              className="gap-2 bg-primary text-white hover:opacity-90"
+              className="gap-2 bg-primary text-primary-foreground"
             >
               <Plus className="size-4" />
               Schedule MAR Dose
@@ -374,9 +412,11 @@ export function NursingCareView() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Active Care Plans
               </p>
-              <p className="text-2xl font-semibold text-foreground mt-1">{activePlansCount}</p>
+              <p className="text-2xl font-semibold text-foreground mt-1">
+                {activePlansCount}
+              </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-lg bg-destructive-subtle text-destructive dark:text-destructive">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive-subtle text-destructive dark:text-destructive">
               <ClipboardCheck className="size-5" />
             </div>
           </CardContent>
@@ -392,7 +432,7 @@ export function NursingCareView() {
                 {pendingMarCount}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-lg bg-warning-subtle text-warning dark:text-warning">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-warning-subtle text-warning dark:text-warning">
               <Clock className="size-5" />
             </div>
           </CardContent>
@@ -408,7 +448,7 @@ export function NursingCareView() {
                 {administeredTodayCount}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-lg bg-success-subtle text-success dark:text-success">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-success-subtle text-success dark:text-success">
               <CheckCircle2 className="size-5" />
             </div>
           </CardContent>
@@ -424,28 +464,38 @@ export function NursingCareView() {
                 {activeAdmissions.length || carePlans.length}
               </p>
             </div>
-            <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info dark:text-info">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info-subtle text-info dark:text-info">
               <UserCheck className="size-5" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="bg-card/70 border border-border">
-          <TabsTrigger value="care-plans" className="gap-2 text-xs">
+      {/* Tabs: tab list on top, content stacked below */}
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="flex w-full flex-col items-stretch gap-4 data-[orientation=horizontal]:flex-col"
+      >
+        <TabsList className="h-auto w-full max-w-full flex-wrap justify-start gap-1 self-start border border-border bg-card p-1 sm:w-fit">
+          <TabsTrigger
+            value="care-plans"
+            className={`${TAB_BASE} ${TAB_ACTIVE}`}
+          >
             <ClipboardCheck className="size-4" />
             Nursing Care Plans ({carePlans.length})
           </TabsTrigger>
-          <TabsTrigger value="mar" className="gap-2 text-xs">
+          <TabsTrigger value="mar" className={`${TAB_BASE} ${TAB_ACTIVE}`}>
             <Pill className="size-4" />
             Medication Administration Record (MAR) ({mar.length})
           </TabsTrigger>
         </TabsList>
 
         {/* Tab 1: Care Plans */}
-        <TabsContent value="care-plans" className="space-y-4">
+        <TabsContent
+          value="care-plans"
+          className="m-0 w-full flex-none space-y-4"
+        >
           {/* Filter Bar */}
           <Card className="border-border bg-card">
             <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -495,9 +545,12 @@ export function NursingCareView() {
             ) : paginatedCarePlans.length === 0 ? (
               <Card className="col-span-full border-border bg-card text-center py-12">
                 <ClipboardCheck className="mx-auto size-8 text-muted-foreground/50 mb-2" />
-                <p className="text-sm font-semibold text-foreground">No care plans found</p>
+                <p className="text-sm font-semibold text-foreground">
+                  No care plans found
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Click "Create Care Plan" to initiate a care plan for any admitted patient.
+                  Click "Create Care Plan" to initiate a care plan for any
+                  admitted patient.
                 </p>
               </Card>
             ) : (
@@ -506,17 +559,17 @@ export function NursingCareView() {
                   plan.evaluatedStatus === "ACTIVE"
                     ? "bg-success-subtle text-success border-success"
                     : plan.evaluatedStatus === "IN_PROGRESS"
-                    ? "bg-info-subtle text-info border-info"
-                    : plan.evaluatedStatus === "RESOLVED"
-                    ? "bg-info-subtle text-info border-purple-500/30"
-                    : "bg-warning-subtle text-warning border-warning";
+                      ? "bg-info-subtle text-info border-info"
+                      : plan.evaluatedStatus === "RESOLVED"
+                        ? "bg-info-subtle text-info border-purple-500/30"
+                        : "bg-warning-subtle text-warning border-warning";
 
                 return (
                   <Card
                     key={plan.id}
-                    className="border-border bg-card/70 transition-all flex flex-col justify-between"
+                    className="border-border bg-card transition-all flex flex-col justify-between"
                   >
-                    <CardHeader className="pb-3 border-b border-border/40">
+                    <CardHeader className="pb-3 border-b border-border">
                       <div className="flex items-start justify-between">
                         <div>
                           <CardTitle className="text-base font-bold text-foreground">
@@ -537,17 +590,19 @@ export function NursingCareView() {
                         <p className="font-semibold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
                           Nursing Diagnosis:
                         </p>
-                        <p className="text-foreground/90 font-medium mt-0.5">
+                        <p className="text-muted-foreground font-medium mt-0.5">
                           {plan.nursingDiagnosis}
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-muted/40 p-2.5 border border-border/40">
+                      <div className="rounded-lg bg-muted p-2.5 border border-border">
                         <p className="font-semibold text-foreground text-xs flex items-center gap-1.5">
                           <Sparkles className="size-3 text-primary" />
                           Expected Clinical Goal:
                         </p>
-                        <p className="text-muted-foreground text-xs mt-1">{plan.goals}</p>
+                        <p className="text-muted-foreground text-xs mt-1">
+                          {plan.goals}
+                        </p>
                       </div>
 
                       <div>
@@ -555,8 +610,11 @@ export function NursingCareView() {
                           Interventions:
                         </p>
                         <ul className="list-disc pl-4 space-y-1 mt-1 text-muted-foreground">
-                          {plan.interventions && plan.interventions.length > 0 ? (
-                            plan.interventions.map((int, i) => <li key={i}>{int}</li>)
+                          {plan.interventions &&
+                          plan.interventions.length > 0 ? (
+                            plan.interventions.map((int, i) => (
+                              <li key={i}>{int}</li>
+                            ))
                           ) : (
                             <li>Standard nursing observation</li>
                           )}
@@ -575,12 +633,17 @@ export function NursingCareView() {
                       )}
                     </CardContent>
 
-                    <div className="p-3 border-t border-border/40 bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="p-3 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
                       <div className="flex flex-col">
-                        <span className="font-medium text-foreground">{plan.assignedNurse}</span>
+                        <span className="font-medium text-foreground">
+                          {plan.assignedNurse}
+                        </span>
                         <span className="flex items-center gap-1 text-xs">
                           <Clock className="size-3" />
-                          Target: {plan.targetDate ? new Date(plan.targetDate).toLocaleDateString() : "Ongoing"}
+                          Target:{" "}
+                          {plan.targetDate
+                            ? new Date(plan.targetDate).toLocaleDateString()
+                            : "Ongoing"}
                         </span>
                       </div>
 
@@ -600,10 +663,15 @@ export function NursingCareView() {
             )}
           </div>
           {totalCarePlansCount > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border border-border/40 rounded-lg bg-card/40 text-xs text-muted-foreground mt-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border border-border rounded-lg bg-card text-xs text-muted-foreground mt-4">
               <span>
-                Showing {Math.min((planPage - 1) * planPageSize + 1, totalCarePlansCount)} to{" "}
-                {Math.min(planPage * planPageSize, totalCarePlansCount)} of {totalCarePlansCount} care plans
+                Showing{" "}
+                {Math.min(
+                  (planPage - 1) * planPageSize + 1,
+                  totalCarePlansCount,
+                )}{" "}
+                to {Math.min(planPage * planPageSize, totalCarePlansCount)} of{" "}
+                {totalCarePlansCount} care plans
               </span>
               <AppPagination
                 page={planPage}
@@ -616,7 +684,7 @@ export function NursingCareView() {
         </TabsContent>
 
         {/* Tab 2: MAR */}
-        <TabsContent value="mar" className="space-y-4">
+        <TabsContent value="mar" className="m-0 w-full flex-none space-y-4">
           {/* MAR Filter Bar */}
           <Card className="border-border bg-card">
             <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -664,13 +732,14 @@ export function NursingCareView() {
                 Scheduled Medication Administrations
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground">
-                {totalMarCount} scheduled administration{totalMarCount === 1 ? "" : "s"} linked to inpatient beds
+                {totalMarCount} scheduled administration
+                {totalMarCount === 1 ? "" : "s"} linked to inpatient beds
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+                  <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                     <tr>
                       <th className="px-4 py-3">Patient & MRN</th>
                       <th className="px-4 py-3">Bed / Location</th>
@@ -685,22 +754,33 @@ export function NursingCareView() {
                   <tbody className="divide-y divide-border/40">
                     {isMarLoading ? (
                       <tr>
-                        <td colSpan={8} className="py-10 text-center text-muted-foreground">
+                        <td
+                          colSpan={8}
+                          className="py-10 text-center text-muted-foreground"
+                        >
                           Loading MAR records...
                         </td>
                       </tr>
                     ) : paginatedMar.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-muted-foreground">
+                        <td
+                          colSpan={8}
+                          className="py-12 text-center text-muted-foreground"
+                        >
                           <Pill className="mx-auto size-8 text-muted-foreground/50 mb-2" />
                           No medication administration records matching filter.
                         </td>
                       </tr>
                     ) : (
                       paginatedMar.map((record) => {
-                        const isPending = record.status === "PENDING" || record.status === "DUE";
+                        const isPending =
+                          record.status === "PENDING" ||
+                          record.status === "DUE";
                         return (
-                          <tr key={record.id} className="hover:bg-muted/30 transition-colors">
+                          <tr
+                            key={record.id}
+                            className="hover:bg-muted transition-colors"
+                          >
                             <td className="px-4 py-3 font-semibold text-foreground">
                               {record.patientName}
                               <span className="block text-xs text-muted-foreground font-mono">
@@ -711,7 +791,9 @@ export function NursingCareView() {
                               {record.bed || "Inpatient Ward"}
                             </td>
                             <td className="px-4 py-3">
-                              <span className="font-semibold text-foreground">{record.medication}</span>
+                              <span className="font-semibold text-foreground">
+                                {record.medication}
+                              </span>
                               {record.dosage && (
                                 <span className="block text-xs text-muted-foreground">
                                   {record.dosage}
@@ -719,7 +801,9 @@ export function NursingCareView() {
                               )}
                             </td>
                             <td className="px-4 py-3 text-muted-foreground">
-                              <span className="font-medium text-foreground">{record.route || "Oral"}</span>
+                              <span className="font-medium text-foreground">
+                                {record.route || "Oral"}
+                              </span>
                               <span className="block text-xs text-muted-foreground">
                                 {record.frequency || "Daily"}
                               </span>
@@ -734,8 +818,8 @@ export function NursingCareView() {
                                   record.status === "GIVEN"
                                     ? "bg-success-subtle text-success border-success"
                                     : isPending
-                                    ? "bg-warning-subtle text-warning border-warning"
-                                    : "bg-muted text-muted-foreground"
+                                      ? "bg-warning-subtle text-warning border-warning"
+                                      : "bg-muted text-muted-foreground"
                                 }
                               >
                                 {record.status}
@@ -749,7 +833,9 @@ export function NursingCareView() {
                                   </span>
                                   {record.administeredAt && (
                                     <span className="block text-xs text-muted-foreground">
-                                      {new Date(record.administeredAt).toLocaleTimeString([], {
+                                      {new Date(
+                                        record.administeredAt,
+                                      ).toLocaleTimeString([], {
                                         hour: "2-digit",
                                         minute: "2-digit",
                                       })}
@@ -764,7 +850,7 @@ export function NursingCareView() {
                               {isPending ? (
                                 <Button
                                   size="sm"
-                                  className="h-7 px-2.5 text-xs gap-1 bg-success-subtle hover:bg-success-subtle text-white"
+                                  className="h-7 px-2.5 text-xs gap-1 bg-success-subtle hover:bg-success-subtle text-success"
                                   onClick={() => {
                                     setSelectedMar(record);
                                     setIsAdministerModalOpen(true);
@@ -787,10 +873,12 @@ export function NursingCareView() {
                 </table>
               </div>
               {totalMarCount > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
                   <span>
-                    Showing {Math.min((marPage - 1) * marPageSize + 1, totalMarCount)} to{" "}
-                    {Math.min(marPage * marPageSize, totalMarCount)} of {totalMarCount} MAR records
+                    Showing{" "}
+                    {Math.min((marPage - 1) * marPageSize + 1, totalMarCount)}{" "}
+                    to {Math.min(marPage * marPageSize, totalMarCount)} of{" "}
+                    {totalMarCount} MAR records
                   </span>
                   <AppPagination
                     page={marPage}
@@ -815,14 +903,18 @@ export function NursingCareView() {
                 Create Inpatient Care Plan
               </DialogTitle>
               <DialogDescription>
-                Select an admitted or registered patient to initiate a structured clinical care plan.
+                Select an admitted or registered patient to initiate a
+                structured clinical care plan.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
                 <Label>Select Patient *</Label>
-                <Select value={planForm.patientId} onValueChange={handlePatientSelect}>
+                <Select
+                  value={planForm.patientId}
+                  onValueChange={handlePatientSelect}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose admitted or registered patient" />
                   </SelectTrigger>
@@ -833,8 +925,12 @@ export function NursingCareView() {
                           Currently Admitted Inpatients
                         </div>
                         {activeAdmissions.map((a) => (
-                          <SelectItem key={`adm-${a.patientId}`} value={a.patientId}>
-                            {a.patient?.firstName} {a.patient?.lastName} ({a.patient?.medicalRecordNo}) - Bed {a.bed?.code}
+                          <SelectItem
+                            key={`adm-${a.patientId}`}
+                            value={a.patientId}
+                          >
+                            {a.patient?.firstName} {a.patient?.lastName} (
+                            {a.patient?.medicalRecordNo}) - Bed {a.bed?.code}
                           </SelectItem>
                         ))}
                       </>
@@ -857,7 +953,9 @@ export function NursingCareView() {
                   <Input
                     placeholder="Patient full name"
                     value={planForm.patientName}
-                    onChange={(e) => setPlanForm({ ...planForm, patientName: e.target.value })}
+                    onChange={(e) =>
+                      setPlanForm({ ...planForm, patientName: e.target.value })
+                    }
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -865,7 +963,9 @@ export function NursingCareView() {
                   <Input
                     placeholder="e.g. Female Surgical • Bed 04"
                     value={planForm.ward}
-                    onChange={(e) => setPlanForm({ ...planForm, ward: e.target.value })}
+                    onChange={(e) =>
+                      setPlanForm({ ...planForm, ward: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -875,7 +975,12 @@ export function NursingCareView() {
                 <Input
                   placeholder="e.g. Acute pain r/t post-op tissue trauma"
                   value={planForm.nursingDiagnosis}
-                  onChange={(e) => setPlanForm({ ...planForm, nursingDiagnosis: e.target.value })}
+                  onChange={(e) =>
+                    setPlanForm({
+                      ...planForm,
+                      nursingDiagnosis: e.target.value,
+                    })
+                  }
                 />
               </div>
 
@@ -884,7 +989,9 @@ export function NursingCareView() {
                 <Input
                   placeholder="e.g. Patient ambulates 20 meters with minimal assistance within 24h"
                   value={planForm.goals}
-                  onChange={(e) => setPlanForm({ ...planForm, goals: e.target.value })}
+                  onChange={(e) =>
+                    setPlanForm({ ...planForm, goals: e.target.value })
+                  }
                 />
               </div>
 
@@ -893,7 +1000,9 @@ export function NursingCareView() {
                 <Textarea
                   placeholder="Administer prescribed analgesia 30 mins prior to mobilization&#10;Assist patient with deep breathing exercises q4h&#10;Inspect surgical dressing for strike-through exudate q2h"
                   value={planForm.interventions}
-                  onChange={(e) => setPlanForm({ ...planForm, interventions: e.target.value })}
+                  onChange={(e) =>
+                    setPlanForm({ ...planForm, interventions: e.target.value })
+                  }
                   rows={3}
                 />
               </div>
@@ -904,27 +1013,38 @@ export function NursingCareView() {
                   <Input
                     type="date"
                     value={planForm.targetDate}
-                    onChange={(e) => setPlanForm({ ...planForm, targetDate: e.target.value })}
+                    onChange={(e) =>
+                      setPlanForm({ ...planForm, targetDate: e.target.value })
+                    }
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Primary Assigned Nurse</Label>
                   <Input
                     value={planForm.assignedNurse}
-                    onChange={(e) => setPlanForm({ ...planForm, assignedNurse: e.target.value })}
+                    onChange={(e) =>
+                      setPlanForm({
+                        ...planForm,
+                        assignedNurse: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsPlanModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsPlanModalOpen(false)}
+              >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={createPlanMutation.isPending}
-                className="bg-destructive-subtle hover:bg-destructive-subtle text-white"
+                className="bg-destructive-subtle hover:bg-destructive-subtle text-destructive"
               >
                 {createPlanMutation.isPending ? "Saving..." : "Save Care Plan"}
               </Button>
@@ -943,7 +1063,8 @@ export function NursingCareView() {
                 Evaluate Care Plan: {selectedPlan?.patientName}
               </DialogTitle>
               <DialogDescription>
-                Record nurse evaluation notes, patient progress, or revise clinical goals.
+                Record nurse evaluation notes, patient progress, or revise
+                clinical goals.
               </DialogDescription>
             </DialogHeader>
 
@@ -961,9 +1082,15 @@ export function NursingCareView() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ACTIVE">Active (Ongoing)</SelectItem>
-                    <SelectItem value="IN_PROGRESS">In Progress (Improving)</SelectItem>
-                    <SelectItem value="RESOLVED">Resolved (Goal Met)</SelectItem>
-                    <SelectItem value="REVISED">Revised (Modifying Interventions)</SelectItem>
+                    <SelectItem value="IN_PROGRESS">
+                      In Progress (Improving)
+                    </SelectItem>
+                    <SelectItem value="RESOLVED">
+                      Resolved (Goal Met)
+                    </SelectItem>
+                    <SelectItem value="REVISED">
+                      Revised (Modifying Interventions)
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -973,7 +1100,12 @@ export function NursingCareView() {
                 <Textarea
                   placeholder="e.g. Pain well-controlled at 2/10; tolerated ambulation well. Dressing clean and dry."
                   value={evaluateForm.evaluation}
-                  onChange={(e) => setEvaluateForm({ ...evaluateForm, evaluation: e.target.value })}
+                  onChange={(e) =>
+                    setEvaluateForm({
+                      ...evaluateForm,
+                      evaluation: e.target.value,
+                    })
+                  }
                   rows={3}
                 />
               </div>
@@ -983,7 +1115,10 @@ export function NursingCareView() {
                 <Textarea
                   value={evaluateForm.interventions}
                   onChange={(e) =>
-                    setEvaluateForm({ ...evaluateForm, interventions: e.target.value })
+                    setEvaluateForm({
+                      ...evaluateForm,
+                      interventions: e.target.value,
+                    })
                   }
                   rows={3}
                 />
@@ -995,18 +1130,27 @@ export function NursingCareView() {
                   type="date"
                   value={evaluateForm.targetDate}
                   onChange={(e) =>
-                    setEvaluateForm({ ...evaluateForm, targetDate: e.target.value })
+                    setEvaluateForm({
+                      ...evaluateForm,
+                      targetDate: e.target.value,
+                    })
                   }
                 />
               </div>
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsEvaluateModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEvaluateModalOpen(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={updatePlanMutation.isPending}>
-                {updatePlanMutation.isPending ? "Updating..." : "Save Evaluation"}
+                {updatePlanMutation.isPending
+                  ? "Updating..."
+                  : "Save Evaluation"}
               </Button>
             </DialogFooter>
           </form>
@@ -1014,7 +1158,10 @@ export function NursingCareView() {
       </Dialog>
 
       {/* Administer Medication Modal */}
-      <Dialog open={isAdministerModalOpen} onOpenChange={setIsAdministerModalOpen}>
+      <Dialog
+        open={isAdministerModalOpen}
+        onOpenChange={setIsAdministerModalOpen}
+      >
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleAdminister}>
             <DialogHeader>
@@ -1023,15 +1170,19 @@ export function NursingCareView() {
                 Record Medication Administration
               </DialogTitle>
               <DialogDescription>
-                Confirm administration of {selectedMar?.medication} {selectedMar?.dosage} to{" "}
-                {selectedMar?.patientName} ({selectedMar?.bed || "Inpatient Ward"}).
+                Confirm administration of {selectedMar?.medication}{" "}
+                {selectedMar?.dosage} to {selectedMar?.patientName} (
+                {selectedMar?.bed || "Inpatient Ward"}).
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="rounded-lg bg-success-subtle border border-success p-3 text-xs space-y-1 text-success dark:text-success">
                 <p className="font-semibold">{selectedMar?.medication}</p>
-                <p>Route: {selectedMar?.route || "Oral"} • Dosage: {selectedMar?.dosage || "Standard"}</p>
+                <p>
+                  Route: {selectedMar?.route || "Oral"} • Dosage:{" "}
+                  {selectedMar?.dosage || "Standard"}
+                </p>
                 <p>Administering Nurse: {currentNurseName}</p>
               </div>
 
@@ -1056,9 +1207,11 @@ export function NursingCareView() {
               <Button
                 type="submit"
                 disabled={administerMutation.isPending}
-                className="bg-success-subtle hover:bg-success-subtle text-white"
+                className="bg-success-subtle hover:bg-success-subtle text-success"
               >
-                {administerMutation.isPending ? "Recording..." : "Confirm Administration"}
+                {administerMutation.isPending
+                  ? "Recording..."
+                  : "Confirm Administration"}
               </Button>
             </DialogFooter>
           </form>
@@ -1066,7 +1219,10 @@ export function NursingCareView() {
       </Dialog>
 
       {/* Schedule Medication Modal */}
-      <Dialog open={isScheduleMarModalOpen} onOpenChange={setIsScheduleMarModalOpen}>
+      <Dialog
+        open={isScheduleMarModalOpen}
+        onOpenChange={setIsScheduleMarModalOpen}
+      >
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleScheduleMarSubmit}>
             <DialogHeader>
@@ -1075,7 +1231,8 @@ export function NursingCareView() {
                 Schedule Inpatient MAR Dose
               </DialogTitle>
               <DialogDescription>
-                Add a scheduled medication round to the Medication Administration Record.
+                Add a scheduled medication round to the Medication
+                Administration Record.
               </DialogDescription>
             </DialogHeader>
 
@@ -1086,7 +1243,10 @@ export function NursingCareView() {
                   placeholder="e.g. Folake Bakare"
                   value={scheduleMarForm.patientName}
                   onChange={(e) =>
-                    setScheduleMarForm({ ...scheduleMarForm, patientName: e.target.value })
+                    setScheduleMarForm({
+                      ...scheduleMarForm,
+                      patientName: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -1098,7 +1258,10 @@ export function NursingCareView() {
                     placeholder="MRN-2026-..."
                     value={scheduleMarForm.mrn}
                     onChange={(e) =>
-                      setScheduleMarForm({ ...scheduleMarForm, mrn: e.target.value })
+                      setScheduleMarForm({
+                        ...scheduleMarForm,
+                        mrn: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -1108,7 +1271,10 @@ export function NursingCareView() {
                     placeholder="e.g. Bed 04 (FSW)"
                     value={scheduleMarForm.bed}
                     onChange={(e) =>
-                      setScheduleMarForm({ ...scheduleMarForm, bed: e.target.value })
+                      setScheduleMarForm({
+                        ...scheduleMarForm,
+                        bed: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -1120,7 +1286,10 @@ export function NursingCareView() {
                   placeholder="e.g. IV Ceftriaxone 1g"
                   value={scheduleMarForm.medication}
                   onChange={(e) =>
-                    setScheduleMarForm({ ...scheduleMarForm, medication: e.target.value })
+                    setScheduleMarForm({
+                      ...scheduleMarForm,
+                      medication: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -1132,7 +1301,10 @@ export function NursingCareView() {
                     placeholder="e.g. 1g in 100ml NS"
                     value={scheduleMarForm.dosage}
                     onChange={(e) =>
-                      setScheduleMarForm({ ...scheduleMarForm, dosage: e.target.value })
+                      setScheduleMarForm({
+                        ...scheduleMarForm,
+                        dosage: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -1166,7 +1338,10 @@ export function NursingCareView() {
                     placeholder="e.g. q12h, q8h, Daily"
                     value={scheduleMarForm.frequency}
                     onChange={(e) =>
-                      setScheduleMarForm({ ...scheduleMarForm, frequency: e.target.value })
+                      setScheduleMarForm({
+                        ...scheduleMarForm,
+                        frequency: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -1176,7 +1351,10 @@ export function NursingCareView() {
                     placeholder="e.g. 08:00 AM"
                     value={scheduleMarForm.scheduledTime}
                     onChange={(e) =>
-                      setScheduleMarForm({ ...scheduleMarForm, scheduledTime: e.target.value })
+                      setScheduleMarForm({
+                        ...scheduleMarForm,
+                        scheduledTime: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -1194,9 +1372,11 @@ export function NursingCareView() {
               <Button
                 type="submit"
                 disabled={scheduleMarMutation.isPending}
-                className="bg-success-subtle hover:bg-success-subtle text-white"
+                className="bg-success-subtle hover:bg-success-subtle text-success"
               >
-                {scheduleMarMutation.isPending ? "Scheduling..." : "Schedule Dose"}
+                {scheduleMarMutation.isPending
+                  ? "Scheduling..."
+                  : "Schedule Dose"}
               </Button>
             </DialogFooter>
           </form>

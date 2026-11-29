@@ -79,7 +79,7 @@ export function CancelAppointmentDialog({
             </Label>
             <Textarea
               placeholder="e.g. Patient called to cancel, Physician unavailable, Rescheduled to another date..."
-              className="rounded-lg bg-background/70 text-xs min-h-[80px]"
+              className="rounded-lg bg-background text-xs min-h-[80px]"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               disabled={cancelMutation.isPending}

@@ -56,7 +56,7 @@ export function WeeklyMatrixView({
       <CardContent className="p-0 overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm min-w-[900px]">
           <thead>
-            <tr className="border-b bg-muted/40 text-xs font-semibold text-muted-foreground">
+            <tr className="border-b bg-muted text-xs font-semibold text-muted-foreground">
               <th className="p-3.5 pl-5 w-[220px]">Clinical Staff</th>
               {weekDays.map((d) => (
                 <th
@@ -92,7 +92,7 @@ export function WeeklyMatrixView({
               activeStaffList.map((staff) => (
                 <tr
                   key={staff.userId}
-                  className="hover:bg-muted/30 transition-colors group"
+                  className="hover:bg-muted transition-colors group"
                 >
                   <td className="p-3.5 pl-5">
                     <div className="font-semibold text-foreground text-sm flex items-center gap-1.5">

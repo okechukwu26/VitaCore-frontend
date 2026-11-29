@@ -69,13 +69,13 @@ export default function PatientLayout({
   return (
     <div className="flex min-h-screen flex-col bg-background selection:bg-success-subtle">
       {/* Patient Portal Header */}
-      <header className="border-b border-success bg-card/80 sticky top-0 z-40">
+      <header className="border-b border-success bg-card sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand & Portal Badge */}
           <div className="flex items-center gap-3">
             <Link
               href="/patient/dashboard"
-              className="flex size-9 items-center justify-center rounded-lg bg-primary text-white"
+              className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
             >
               <HeartHandshake className="size-5" />
             </Link>

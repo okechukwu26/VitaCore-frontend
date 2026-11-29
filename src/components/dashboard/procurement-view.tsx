@@ -266,7 +266,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
       <PharmacySupplyTabsNav activeTab="procurement" onSelectTab={onSelectTab} />
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
         <div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-info bg-info-subtle text-info dark:text-info">
@@ -297,7 +297,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
             });
             setIsCreateOpen(true);
           }}
-          className="rounded-lg bg-primary text-white font-semibold text-xs"
+          className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
         >
           <Plus className="size-3.5 mr-1.5" />
           <span>Create Purchase Order</span>
@@ -439,7 +439,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="px-4 py-3">PO Number</th>
                   <th className="px-4 py-3">Vendor / Supplier</th>
@@ -475,7 +475,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                       "Central Store";
 
                     return (
-                      <tr key={po.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={po.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-mono font-bold text-foreground">
                           <button
                             type="button"
@@ -543,7 +543,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                               <>
                                 <Button
                                   size="sm"
-                                  className="h-7 px-2.5 text-xs gap-1 bg-success-subtle hover:bg-success-subtle text-white font-semibold"
+                                  className="h-7 px-2.5 text-xs gap-1 bg-success-subtle hover:bg-success-subtle text-success font-semibold"
                                   disabled={updateStatusMutation.isPending}
                                   onClick={() => handleUpdateStatus(po, "APPROVED")}
                                 >
@@ -566,7 +566,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                             {isApproved && (
                               <Button
                                 size="sm"
-                                className="h-7 px-2.5 text-xs gap-1 bg-info-subtle hover:bg-info-subtle text-white font-semibold shadow-xs"
+                                className="h-7 px-2.5 text-xs gap-1 bg-info-subtle hover:bg-info-subtle text-info font-semibold shadow-xs"
                                 disabled={updateStatusMutation.isPending}
                                 onClick={() => handleUpdateStatus(po, "RECEIVED")}
                               >
@@ -584,7 +584,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
             </table>
           </div>
           {totalOrdersCount > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
               <span>
                 Showing {Math.min((currentPage - 1) * pageSize + 1, totalOrdersCount)} to{" "}
                 {Math.min(currentPage * pageSize, totalOrdersCount)} of {totalOrdersCount} orders
@@ -615,7 +615,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
 
           {selectedPO && (
             <div className="space-y-4 py-2 text-xs">
-              <div className="grid grid-cols-2 gap-2 bg-muted/40 p-3 rounded-lg border border-border/40">
+              <div className="grid grid-cols-2 gap-2 bg-muted p-3 rounded-lg border border-border">
                 <div>
                   <span className="text-muted-foreground">Supplier / Vendor:</span>
                   <p className="font-bold text-foreground">{selectedPO.supplier}</p>
@@ -649,7 +649,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                       total: selectedPO.totalAmount,
                     },
                   ]).map((item, idx) => (
-                    <div key={idx} className="flex justify-between items-center p-2.5 rounded-lg bg-background border border-border/50">
+                    <div key={idx} className="flex justify-between items-center p-2.5 rounded-lg bg-background border border-border">
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="font-semibold text-foreground">{item.description}</p>
@@ -678,13 +678,13 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
               </div>
 
               {selectedPO.notes && (
-                <div className="p-2.5 rounded-lg bg-muted/30 border border-border/40">
+                <div className="p-2.5 rounded-lg bg-muted border border-border">
                   <span className="text-muted-foreground font-semibold">Delivery & Terms:</span>
                   <p className="text-foreground mt-0.5">{selectedPO.notes}</p>
                 </div>
               )}
 
-              <div className="flex justify-between items-center border-t border-border/50 pt-2 text-sm font-bold">
+              <div className="flex justify-between items-center border-t border-border pt-2 text-sm font-bold">
                 <span>Grand Total:</span>
                 <span className="text-base text-primary font-mono">
                   ₦{selectedPO.totalAmount.toLocaleString()}
@@ -700,7 +700,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
             {selectedPO?.status === "PENDING_APPROVAL" && (
               <Button
                 type="button"
-                className="bg-success-subtle hover:bg-success-subtle text-white font-semibold"
+                className="bg-success-subtle hover:bg-success-subtle text-success font-semibold"
                 onClick={() => {
                   handleUpdateStatus(selectedPO, "APPROVED");
                   setIsDetailsOpen(false);
@@ -712,7 +712,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
             {selectedPO?.status === "APPROVED" && (
               <Button
                 type="button"
-                className="bg-info-subtle hover:bg-info-subtle text-white font-semibold"
+                className="bg-info-subtle hover:bg-info-subtle text-info font-semibold"
                 onClick={() => {
                   handleUpdateStatus(selectedPO, "RECEIVED");
                   setIsDetailsOpen(false);
@@ -821,7 +821,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                   {poItems.map((item, index) => (
                     <div
                       key={index}
-                      className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2"
+                      className="p-3 rounded-lg bg-muted border border-border space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         {/* Toggle Mode: Existing vs New */}
@@ -924,7 +924,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-12 gap-2 items-center pt-1 border-t border-border/30">
+                      <div className="grid grid-cols-12 gap-2 items-center pt-1 border-t border-border">
                         <div className="col-span-4 flex items-center gap-1.5">
                           <span className="text-xs text-muted-foreground">Qty:</span>
                           <Input
@@ -957,7 +957,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
                   ))}
                 </div>
 
-                <div className="flex justify-between items-center text-xs font-semibold px-1 pt-2 border-t border-border/50">
+                <div className="flex justify-between items-center text-xs font-semibold px-1 pt-2 border-t border-border">
                   <span className="text-muted-foreground">Estimated Requisition Spend:</span>
                   <span className="font-mono text-primary font-semibold text-sm">
                     ₦{computedTotal.toLocaleString()}
@@ -970,7 +970,7 @@ export function ProcurementView({ onSelectTab }: ProcurementViewProps) {
               <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createMutation.isPending} className="bg-primary text-white font-semibold">
+              <Button type="submit" disabled={createMutation.isPending} className="bg-primary text-primary-foreground font-semibold">
                 {createMutation.isPending ? "Submitting..." : "Submit PO for Approval"}
               </Button>
             </DialogFooter>

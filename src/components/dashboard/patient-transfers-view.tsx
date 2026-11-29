@@ -2,27 +2,20 @@
 
 import { useState } from "react";
 import {
-  Activity,
-  AlertTriangle,
   Ambulance,
-  ArrowRight,
   Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Eye,
-  Globe,
   MoreVertical,
   Network,
   Pencil,
   Plus,
-  Radio,
   Search,
   Trash2,
   Truck,
-  UserCheck,
-  XCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,9 +46,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import {
   useGetPaginatedTransfers,
   useGetPaginatedTenantConnections,
-  useGetPaginatedTenantWithoutConnections,
 } from "@/hooks/query/transfers";
-import { useUpdateTransferStatusMutation } from "@/hooks/mutation/transfers";
 import type {
   PatientTransfer,
   PatientTransferStatus,
@@ -74,15 +65,15 @@ const URGENCY_STYLES: Record<TransferUrgency, string> = {
   LOW: "bg-slate-500/10 text-slate-600 border-slate-500/30",
   MEDIUM: "bg-info-subtle text-info border-info",
   HIGH: "bg-warning-subtle text-warning border-warning font-semibold",
-  EMERGENCY: "bg-destructive-subtle text-destructive border-destructive font-bold",
+  EMERGENCY:
+    "bg-destructive-subtle text-destructive border-destructive font-bold",
 };
 
 const STATUS_STYLES: Record<PatientTransferStatus, string> = {
   PENDING: "bg-warning-subtle text-warning border-warning",
   APPROVED: "bg-info-subtle text-info border-info",
   IN_TRANSIT: "bg-info-subtle text-info border-indigo-500/30 font-bold",
-  COMPLETED:
-    "bg-success-subtle text-success border-success font-bold",
+  COMPLETED: "bg-success-subtle text-success border-success font-bold",
   REJECTED: "bg-destructive-subtle text-destructive border-destructive",
   CANCELLED: "bg-slate-500/10 text-slate-600 border-slate-500/30",
 };
@@ -197,7 +188,7 @@ export function PatientTransfersView() {
               setInitiatedPartner({ partnerId: "", partnerName: "" });
               setIsInitiateOpen(true);
             }}
-            className="gap-2 bg-primary text-white rounded-lg font-semibold"
+            className="gap-2 bg-primary text-primary-foreground rounded-lg font-semibold"
           >
             <Plus className="size-4" />
             <span>Initiate Transfer</span>
@@ -205,13 +196,13 @@ export function PatientTransfersView() {
         </div>
       </div>
 
-      {/* Main Tabs Navigation */}
+      {/* Main Tabs Navigation: tabs on top, content stacked below */}
       <Tabs
         value={activeMainTab}
-        onValueChange={(v) => setActiveMainTab(v as any)}
-        className="w-full space-y-6"
+        onValueChange={(v) => setActiveMainTab(v as "transfers" | "network")}
+        className="flex w-full flex-col items-stretch gap-6 data-[orientation=horizontal]:flex-col"
       >
-        <TabsList className="grid grid-cols-2 max-w-md h-11 p-1 bg-muted/60 rounded-lg">
+        <TabsList className="grid h-11 w-full max-w-md grid-cols-2 self-start rounded-lg bg-muted p-1">
           <TabsTrigger
             value="transfers"
             className="rounded-lg text-xs font-bold gap-2 data-[state=active]:bg-card data-[state=active]:shadow-xs"
@@ -229,9 +220,12 @@ export function PatientTransfersView() {
         </TabsList>
 
         {/* TAB 1: TRANSFERS */}
-        <TabsContent value="transfers" className="space-y-6">
+        <TabsContent
+          value="transfers"
+          className="m-0 w-full flex-none space-y-6"
+        >
           {/* KPI Cards */}
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card className="border-border bg-card rounded-lg shadow-xs">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
@@ -242,7 +236,7 @@ export function PatientTransfersView() {
                     {transfers.filter((t) => t.status === "IN_TRANSIT").length}
                   </p>
                 </div>
-                <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info-subtle text-info">
                   <Ambulance className="size-5" />
                 </div>
               </CardContent>
@@ -258,7 +252,7 @@ export function PatientTransfersView() {
                     {transfers.filter((t) => t.status === "PENDING").length}
                   </p>
                 </div>
-                <div className="flex size-10 items-center justify-center rounded-lg bg-warning-subtle text-warning">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-warning-subtle text-warning">
                   <Clock className="size-5" />
                 </div>
               </CardContent>
@@ -274,7 +268,7 @@ export function PatientTransfersView() {
                     {transfers.filter((t) => t.status === "COMPLETED").length}
                   </p>
                 </div>
-                <div className="flex size-10 items-center justify-center rounded-lg bg-success-subtle text-success">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-success-subtle text-success">
                   <CheckCircle2 className="size-5" />
                 </div>
               </CardContent>
@@ -290,7 +284,7 @@ export function PatientTransfersView() {
                     {transfersTotal}
                   </p>
                 </div>
-                <div className="flex size-10 items-center justify-center rounded-lg bg-info-subtle text-info">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info-subtle text-info">
                   <Truck className="size-5" />
                 </div>
               </CardContent>
@@ -369,7 +363,7 @@ export function PatientTransfersView() {
               </div>
 
               {/* Status Filter Pills */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/50">
+              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border">
                 <span className="text-xs font-bold text-muted-foreground mr-1 uppercase tracking-wider">
                   Status:
                 </span>
@@ -390,8 +384,8 @@ export function PatientTransfersView() {
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                       currentTransferStatus === st ||
                       (st === "ALL" && !transferQuery.status)
-                        ? "bg-info-subtle text-white shadow-xs"
-                        : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        ? "bg-info-subtle text-info shadow-xs"
+                        : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
                     {st === "ALL" ? "All Transfers" : st.replace("_", " ")}
@@ -437,7 +431,7 @@ export function PatientTransfersView() {
                   {/* Desktop Table */}
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-y border-border bg-muted/40 text-muted-foreground uppercase font-bold text-xs tracking-wider">
+                      <thead className="border-y border-border bg-muted text-muted-foreground uppercase font-bold text-xs tracking-wider">
                         <tr>
                           <th className="px-5 py-3">Patient & MRN</th>
                           <th className="px-4 py-3">Destination Hospital</th>
@@ -452,7 +446,7 @@ export function PatientTransfersView() {
                         {transfers.map((t) => (
                           <tr
                             key={t.id}
-                            className="hover:bg-muted/30 transition-colors group"
+                            className="hover:bg-muted transition-colors group"
                           >
                             <td className="px-5 py-3.5">
                               <div
@@ -632,7 +626,7 @@ export function PatientTransfersView() {
                               }
                               className={`size-8 p-0 text-xs rounded-lg ${
                                 transferQuery.page === pageNum
-                                  ? "bg-info-subtle text-white font-bold"
+                                  ? "bg-info-subtle text-info font-bold"
                                   : "text-muted-foreground"
                               }`}
                               onClick={() =>
@@ -665,7 +659,7 @@ export function PatientTransfersView() {
         </TabsContent>
 
         {/* TAB 2: CONNECTED FACILITIES NETWORK */}
-        <TabsContent value="network" className="space-y-6">
+        <TabsContent value="network" className="m-0 w-full flex-none space-y-6">
           {/* Top Network Controls */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -681,7 +675,7 @@ export function PatientTransfersView() {
 
             <Button
               onClick={() => setIsConnectOpen(true)}
-              className="rounded-lg bg-primary text-white font-semibold gap-2"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold gap-2"
             >
               <Plus className="size-4" />
               Connect New Facility
@@ -707,8 +701,8 @@ export function PatientTransfersView() {
                 }
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   (connectionQuery.type || "all") === f.val
-                    ? "bg-accent text-white shadow-xs"
-                    : "bg-muted/60 text-muted-foreground hover:bg-muted"
+                    ? "bg-accent text-accent-foreground shadow-xs"
+                    : "bg-muted text-muted-foreground hover:bg-muted"
                 }`}
               >
                 {f.label}
@@ -736,7 +730,7 @@ export function PatientTransfersView() {
               <Button
                 onClick={() => setIsConnectOpen(true)}
                 size="sm"
-                className="mt-4 rounded-lg bg-accent hover:bg-accent text-white font-semibold"
+                className="mt-4 rounded-lg bg-accent hover:bg-accent text-accent-foreground font-semibold"
               >
                 Connect Hospital
               </Button>

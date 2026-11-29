@@ -89,10 +89,10 @@ export function PortalAccountDetailsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 rounded-lg border-border shadow-lg">
         {/* Banner Header */}
-        <div className="bg-primary p-6 text-white">
+        <div className="bg-primary p-6 text-primary-foreground">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-white/20 text-xl font-bold text-white shadow-inner border border-white/30">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/20 text-xl font-semibold text-primary-foreground border border-primary-foreground/30">
                 <Radio className="size-7" />
               </div>
               <div>
@@ -124,7 +124,7 @@ export function PortalAccountDetailsDialog({
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Account Credentials & Status */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <KeyRound className="size-4 text-info" />
                 Portal Access Status
@@ -164,7 +164,7 @@ export function PortalAccountDetailsDialog({
             </div>
 
             {/* Linked Patient Profile */}
-            <div className="p-4 rounded-lg border border-border bg-card/50 space-y-3">
+            <div className="p-4 rounded-lg border border-border bg-card space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <User className="size-4 text-primary" />
                 Linked Patient Profile
@@ -204,7 +204,7 @@ export function PortalAccountDetailsDialog({
               {account.status === "PENDING" && (
                 <Button
                   size="sm"
-                  className="rounded-lg text-xs bg-primary text-white font-semibold gap-1.5 shadow-xs"
+                  className="rounded-lg text-xs bg-primary text-primary-foreground font-semibold gap-1.5 shadow-xs"
                   disabled={resendInviteMutation.isPending}
                   onClick={() => resendInviteMutation.mutate(account.id)}
                 >

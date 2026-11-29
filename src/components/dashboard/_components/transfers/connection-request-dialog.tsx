@@ -115,7 +115,7 @@ export function ConnectionRequestDialog({
                       className={`p-3 flex items-center justify-between cursor-pointer text-xs transition-colors ${
                         isSelected
                           ? "bg-accent border-l-4 border-primary"
-                          : "hover:bg-muted/30"
+                          : "hover:bg-muted"
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -182,7 +182,7 @@ export function ConnectionRequestDialog({
               type="submit"
               size="sm"
               disabled={!selectedTenant || sendRequestMutation.isPending}
-              className="rounded-lg bg-primary text-white font-semibold"
+              className="rounded-lg bg-primary text-primary-foreground font-semibold"
             >
               {sendRequestMutation.isPending ? "Sending Request..." : "Send Connection Request"}
             </Button>

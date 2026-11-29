@@ -30,12 +30,12 @@ export function BedCard({
     <Card
       className={`transition-all duration-200 border-l-4 ${
         isAvailable
-          ? "border-l-emerald-500 hover:border-success bg-card/70"
+          ? "border-l-emerald-500 hover:border-success bg-card"
           : isOccupied
             ? "border-l-rose-500 hover:border-destructive bg-destructive-subtle"
             : isMaintenance
               ? "border-l-amber-500 hover:border-warning bg-warning-subtle"
-              : "border-l-purple-500 hover:border-purple-500/80 bg-card/70"
+              : "border-l-purple-500 hover:border-purple-500/80 bg-card"
       }`}
     >
       <CardContent className="p-4 space-y-3">
@@ -80,7 +80,7 @@ export function BedCard({
           </div>
         </div>
 
-        <div className="rounded-lg bg-muted/40 p-2.5 text-xs min-h-[52px] flex flex-col justify-center">
+        <div className="rounded-lg bg-muted p-2.5 text-xs min-h-[52px] flex flex-col justify-center">
           {isOccupied ? (
             <div>
               <p className="font-semibold text-foreground truncate">
@@ -107,7 +107,7 @@ export function BedCard({
           {isAvailable && (
             <Button
               size="sm"
-              className="w-full h-7 text-xs bg-success-subtle hover:bg-success-subtle text-white gap-1"
+              className="w-full h-7 text-xs bg-success-subtle hover:bg-success-subtle text-success gap-1"
               onClick={() => onCheckIn(bed)}
             >
               <UserCheck className="size-3" />

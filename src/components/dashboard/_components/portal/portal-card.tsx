@@ -72,7 +72,7 @@ export function PortalCard({ account, onView, onDelete }: PortalCardProps) {
           className="flex items-center gap-3 min-w-0 cursor-pointer"
           onClick={() => onView?.(account)}
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-xs">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs">
             <Radio className="size-5" />
           </div>
           <div className="min-w-0">

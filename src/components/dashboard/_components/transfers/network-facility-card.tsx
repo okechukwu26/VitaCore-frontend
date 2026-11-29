@@ -69,7 +69,7 @@ export function NetworkFacilityCard({
     <div className="p-4 rounded-lg border border-border bg-card shadow-xs flex flex-col justify-between gap-4 hover:border-border transition-all">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-11 rounded-lg bg-primary text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+          <div className="size-11 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shadow-xs shrink-0">
             <Building2 className="size-5" />
           </div>
           <div className="min-w-0">
@@ -79,7 +79,7 @@ export function NetworkFacilityCard({
               </h3>
               <Badge
                 variant="outline"
-                className="font-mono text-xs bg-muted/60 text-muted-foreground"
+                className="font-mono text-xs bg-muted text-muted-foreground"
               >
                 @{partner.slug}
               </Badge>
@@ -110,13 +110,13 @@ export function NetworkFacilityCard({
       </div>
 
       {connection.notes && (
-        <p className="text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-lg italic">
+        <p className="text-xs text-muted-foreground bg-muted p-2.5 rounded-lg italic">
           "{connection.notes}"
         </p>
       )}
 
       {/* Action Footer */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
         <div className="text-xs text-muted-foreground">
           {partner.phone && <span>{partner.phone}</span>}
           {partner.email && <span className="ml-2">· {partner.email}</span>}
@@ -127,7 +127,7 @@ export function NetworkFacilityCard({
             <>
               <Button
                 size="sm"
-                className="h-8 px-3 text-xs bg-success-subtle hover:bg-success-subtle text-white font-semibold rounded-lg gap-1"
+                className="h-8 px-3 text-xs bg-success-subtle hover:bg-success-subtle text-success font-semibold rounded-lg gap-1"
                 disabled={respondMutation.isPending}
                 onClick={handleAccept}
               >
@@ -164,7 +164,7 @@ export function NetworkFacilityCard({
               {onInitiateTransfer && (
                 <Button
                   size="sm"
-                  className="h-8 px-3 text-xs bg-info-subtle hover:bg-info-subtle text-white font-semibold rounded-lg"
+                  className="h-8 px-3 text-xs bg-info-subtle hover:bg-info-subtle text-info font-semibold rounded-lg"
                   onClick={() => onInitiateTransfer(partner.id, partner.name)}
                 >
                   Dispatch Patient

@@ -51,6 +51,14 @@ import { TransferModal } from "./_components/ward-bed-room/modals/TransferModal"
 import { BedHistoryModal } from "./_components/ward-bed-room/BedHistoryModal";
 import { BedOccupancyHistoryPanel } from "./_components/ward-bed-room/BedOccupancyHistoryPanel";
 
+// Shared look for every tab trigger. Active color is shared across all tabs.
+const TAB_BASE =
+  "gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors data-[state=active]:shadow-xs dark:data-[state=active]:border-transparent";
+
+// One shared active-tab color (#0F5C6E) used across every tab in every view.
+const TAB_ACTIVE =
+  "data-[state=active]:bg-[#0F5C6E] data-[state=active]:text-white dark:data-[state=active]:bg-[#0F5C6E] dark:data-[state=active]:text-white";
+
 export function WardsBedsView() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -247,7 +255,7 @@ export function WardsBedsView() {
           <Button
             size="sm"
             onClick={() => setIsCreateBedOpen(true)}
-            className="gap-1.5 bg-primary text-white"
+            className="gap-1.5 bg-primary text-primary-foreground"
           >
             <Plus className="size-4" />
             Add Bed
@@ -263,20 +271,31 @@ export function WardsBedsView() {
         occupancyRate={stats?.occupancyRate ?? 0}
       />
 
-      <Tabs defaultValue="wards" className="space-y-4">
-        <TabsList className="h-11 rounded-lg bg-muted/60 p-1">
-          <TabsTrigger value="wards" className="rounded-lg px-4">
+      {/* Tabs: tab list on top, content stacked below */}
+      <Tabs
+        defaultValue="wards"
+        className="flex w-full flex-col items-stretch gap-4 data-[orientation=horizontal]:flex-col"
+      >
+        <TabsList className="h-auto w-full max-w-full flex-wrap justify-start gap-1 self-start rounded-lg bg-muted p-1 sm:w-fit">
+          <TabsTrigger value="wards" className={`${TAB_BASE} ${TAB_ACTIVE}`}>
+            <Building2 className="size-3.5" />
             Wards ({wardTotal})
           </TabsTrigger>
-          <TabsTrigger value="rooms">Rooms ({rooms.length})</TabsTrigger>
-          <TabsTrigger value="beds">Beds ({beds.length})</TabsTrigger>
-          <TabsTrigger value="history" className="gap-1.5 rounded-lg px-4">
+          <TabsTrigger value="rooms" className={`${TAB_BASE} ${TAB_ACTIVE}`}>
+            <DoorClosed className="size-3.5" />
+            Rooms ({rooms.length})
+          </TabsTrigger>
+          <TabsTrigger value="beds" className={`${TAB_BASE} ${TAB_ACTIVE}`}>
+            <BedDouble className="size-3.5" />
+            Beds ({beds.length})
+          </TabsTrigger>
+          <TabsTrigger value="history" className={`${TAB_BASE} ${TAB_ACTIVE}`}>
             <History className="size-3.5" />
             Occupancy History
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="wards" className="mt-4">
+        <TabsContent value="wards" className="m-0 w-full flex-none">
           <WardsPanel
             wards={wards}
             rooms={rooms}
@@ -315,11 +334,11 @@ export function WardsBedsView() {
           )}
         </TabsContent>
 
-        <TabsContent value="rooms" className="mt-4">
+        <TabsContent value="rooms" className="m-0 w-full flex-none">
           <RoomsPanel rooms={rooms} isLoading={false} />
         </TabsContent>
 
-        <TabsContent value="beds" className="mt-4">
+        <TabsContent value="beds" className="m-0 w-full flex-none">
           <BedsPanel
             beds={beds}
             isLoading={isBedsLoading}
@@ -335,7 +354,7 @@ export function WardsBedsView() {
           />
         </TabsContent>
 
-        <TabsContent value="history" className="mt-4">
+        <TabsContent value="history" className="m-0 w-full flex-none">
           <BedOccupancyHistoryPanel />
         </TabsContent>
       </Tabs>

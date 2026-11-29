@@ -318,7 +318,7 @@ export function InsuranceHmoView() {
                     </tr>
                   ) : (
                     paginatedClaims.map((claim) => (
-                      <tr key={claim.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={claim.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-mono font-medium text-foreground">
                           {claim.claimNumber}
                         </td>
@@ -388,7 +388,7 @@ export function InsuranceHmoView() {
               </table>
             </div>
             {totalClaimsCount > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
                 <span>
                   Showing {Math.min((claimsPage - 1) * pageSize + 1, totalClaimsCount)} to{" "}
                   {Math.min(claimsPage * pageSize, totalClaimsCount)} of {totalClaimsCount} claims
@@ -456,7 +456,7 @@ export function InsuranceHmoView() {
                     </tr>
                   ) : (
                     paginatedProviders.map((hmo) => (
-                      <tr key={hmo.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={hmo.id} className="hover:bg-muted transition-colors">
                         <td className="px-4 py-3 font-mono font-medium text-foreground">
                           {hmo.code}
                         </td>
@@ -480,7 +480,7 @@ export function InsuranceHmoView() {
               </table>
             </div>
             {totalProvidersCount > 0 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/40 text-xs text-muted-foreground">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-muted-foreground">
                 <span>
                   Showing {Math.min((providersPage - 1) * pageSize + 1, totalProvidersCount)} to{" "}
                   {Math.min(providersPage * pageSize, totalProvidersCount)} of {totalProvidersCount} providers

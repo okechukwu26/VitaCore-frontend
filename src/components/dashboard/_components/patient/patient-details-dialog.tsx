@@ -415,7 +415,7 @@ export function PatientDetailsDialog({
                   {appointments.map((apt) => (
                     <li
                       key={apt.id}
-                      className="flex flex-col gap-2 p-4 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 p-4 hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{apt.specialty}</p>
@@ -462,7 +462,7 @@ export function PatientDetailsDialog({
                     {prescriptions.map((rx) => (
                       <li
                         key={rx.id}
-                        className="flex items-center justify-between gap-3 p-4 hover:bg-muted/40"
+                        className="flex items-center justify-between gap-3 p-4 hover:bg-muted"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium">{rx.name}</p>
@@ -497,7 +497,7 @@ export function PatientDetailsDialog({
                     {labReports.map((lab) => (
                       <li
                         key={lab.id}
-                        className="flex items-center justify-between gap-3 p-4 hover:bg-muted/40"
+                        className="flex items-center justify-between gap-3 p-4 hover:bg-muted"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium">{lab.test}</p>

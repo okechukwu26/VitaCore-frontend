@@ -138,9 +138,9 @@ export function SignupForm() {
   };
 
   return (
-    <Card className="w-full max-w-lg border-border bg-card/80 shadow-lg rounded-lg">
+    <Card className="w-full max-w-lg border-border bg-card shadow-lg rounded-lg">
       <CardHeader className="text-center pb-2">
-        <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-white">
+        <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Building2 className="size-5" />
         </div>
         <CardTitle className="text-2xl font-semibold tracking-tight">
@@ -153,7 +153,7 @@ export function SignupForm() {
 
         <div className="mt-3 flex items-center justify-center text-xs">
           <div
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 font-semibold text-muted-foreground shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 font-semibold text-muted-foreground shadow-xs"
             aria-live="polite"
           >
             {isChecking ? (
@@ -295,7 +295,7 @@ export function SignupForm() {
 
           <Button
             type="submit"
-            className="w-full h-10 rounded-lg bg-primary text-white font-semibold mt-2 gap-2"
+            className="w-full h-10 rounded-lg bg-primary text-primary-foreground font-semibold mt-2 gap-2"
             disabled={fieldsDisabled}
           >
             {(isChecking || isSubmitting) && (

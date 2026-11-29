@@ -182,7 +182,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useAttendanceSSE();
 
   const { data: liveSub } = useGetCurrentSubscription();
-  console.log(liveSub);
   const trialEndsAt =
     liveSub?.trialEndsAt || tenant?.currentSubscription?.trialEndsAt;
 
@@ -223,12 +222,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="border-b border-border bg-card/80 sticky top-0 z-40">
+      <header className="border-b border-border bg-card sticky top-0 z-40">
         <div className="flex h-14 sm:h-16 w-full items-center justify-between px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/"
-              className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg sm:rounded-lg bg-primary text-white"
+              className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg sm:rounded-lg bg-primary text-primary-foreground"
             >
               <Activity className="size-4 sm:size-5" />
             </Link>

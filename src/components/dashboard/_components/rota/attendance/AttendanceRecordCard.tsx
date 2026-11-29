@@ -165,7 +165,7 @@ function EodBlock({
       )}
 
       {eod.supervisorFeedback && (
-        <div className="rounded-md border bg-muted/40 p-2.5">
+        <div className="rounded-md border bg-muted p-2.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Supervisor feedback {eod.reviewedByName ? `(by ${eod.reviewedByName})` : ""}
           </p>
@@ -298,7 +298,7 @@ export function AttendanceRecordCard({
 
         {/* Scheduled vs actual */}
         <div className="grid gap-2 sm:grid-cols-3">
-          <div className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
+          <div className="rounded-lg bg-muted px-2.5 py-1.5 text-xs">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Scheduled
             </p>
@@ -308,7 +308,7 @@ export function AttendanceRecordCard({
             </p>
           </div>
 
-          <div className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
+          <div className="rounded-lg bg-muted px-2.5 py-1.5 text-xs">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Clock in
             </p>
@@ -333,7 +333,7 @@ export function AttendanceRecordCard({
             </p>
           </div>
 
-          <div className="rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
+          <div className="rounded-lg bg-muted px-2.5 py-1.5 text-xs">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Clock out
             </p>
@@ -389,7 +389,7 @@ export function AttendanceRecordCard({
 
         {/* Action Row for EOD Handover and Accidental Clockout Resumption */}
         {r.clockOutTime && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
             <div className="flex flex-wrap items-center gap-2">
               {isMine && !r.eodReport && (
                 <Button
@@ -441,7 +441,7 @@ export function AttendanceRecordCard({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="flex w-full items-center justify-between gap-2 border-t bg-muted/20 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
+            className="flex w-full items-center justify-between gap-2 border-t bg-muted/20 px-3 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
           >
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {breaks.length > 0 && (

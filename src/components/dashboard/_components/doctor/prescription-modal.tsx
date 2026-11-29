@@ -415,7 +415,7 @@ export function PrescriptionModal({
               size="sm"
               disabled={createPrescriptionMutation.isPending}
               onClick={handleSubmit}
-              className="bg-primary text-white font-semibold text-xs rounded-lg gap-1.5"
+              className="bg-primary text-primary-foreground font-semibold text-xs rounded-lg gap-1.5"
             >
               <CheckCircle2 className="size-3.5" />
               <span>

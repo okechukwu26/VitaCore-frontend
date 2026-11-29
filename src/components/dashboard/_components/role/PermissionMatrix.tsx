@@ -153,7 +153,7 @@ export function PermissionMatrix({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 rounded-lg text-xs border-destructive/40 text-destructive hover:bg-destructive/5"
+                    className="h-7 rounded-lg text-xs border-destructive text-destructive hover:bg-destructive/5"
                     onClick={() => {
                       setToRemove([]);
                       setIsRemoveModalOpen(true);
@@ -197,7 +197,7 @@ export function PermissionMatrix({
                     {perms.map((p) => (
                       <div
                         key={p.id}
-                        className="flex items-start gap-2 p-2 rounded-lg border border-border/40 bg-background/40 text-xs"
+                        className="flex items-start gap-2 p-2 rounded-lg border border-border bg-background text-xs"
                       >
                         <CheckCircle2 className="size-3.5 text-success mt-0.5 shrink-0" />
                         <div className="flex-1 min-w-0">
@@ -270,7 +270,7 @@ export function PermissionMatrix({
                           className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-colors ${
                             isChecked
                               ? "border-primary bg-accent"
-                              : "border-border/40 bg-background/40 hover:bg-muted/40"
+                              : "border-border bg-background hover:bg-muted"
                           }`}
                         >
                           <input
@@ -309,7 +309,7 @@ export function PermissionMatrix({
                 </Button>
                 <Button
                   size="sm"
-                  className="rounded-lg bg-primary text-white"
+                  className="rounded-lg bg-primary text-primary-foreground"
                   disabled={toAdd.length === 0 || isPending}
                   onClick={handleAssignDone}
                 >
@@ -365,8 +365,8 @@ export function PermissionMatrix({
                           key={p.id}
                           className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-colors ${
                             isChecked
-                              ? "border-destructive/50 bg-destructive/5"
-                              : "border-border/40 bg-background/40 hover:bg-muted/40"
+                              ? "border-destructive bg-destructive/5"
+                              : "border-border bg-background hover:bg-muted"
                           }`}
                         >
                           <input

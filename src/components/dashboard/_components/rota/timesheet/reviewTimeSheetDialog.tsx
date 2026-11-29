@@ -58,7 +58,7 @@ export function ReviewTimesheetDialog({
                 </DialogHeader>
 
                 <div className="space-y-4 py-2 text-xs">
-                    <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/30 p-3">
+                    <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted p-3">
                         <SummaryStat label="Shifts" value={ts.shiftsWorked} />
                         <SummaryStat
                             label="Worked Hours"
@@ -80,7 +80,7 @@ export function ReviewTimesheetDialog({
                                 variant={decision === "APPROVED" ? "default" : "outline"}
                                 className={
                                     decision === "APPROVED"
-                                        ? "bg-success-subtle text-white hover:bg-success-subtle"
+                                        ? "bg-success-subtle text-success hover:bg-success-subtle"
                                         : ""
                                 }
                                 onClick={() => setDecision("APPROVED")}
@@ -93,7 +93,7 @@ export function ReviewTimesheetDialog({
                                 variant={decision === "REJECTED" ? "default" : "outline"}
                                 className={
                                     decision === "REJECTED"
-                                        ? "bg-destructive-subtle text-white hover:bg-destructive-subtle"
+                                        ? "bg-destructive-subtle text-destructive hover:bg-destructive-subtle"
                                         : ""
                                 }
                                 onClick={() => setDecision("REJECTED")}

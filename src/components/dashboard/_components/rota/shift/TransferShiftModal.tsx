@@ -87,7 +87,7 @@ export function TransferShiftModal({
 
         <div className="space-y-4 py-2">
           {/* Shift summary banner */}
-          <div className="rounded-lg border border-border bg-muted/40 p-3.5 space-y-2 text-xs">
+          <div className="rounded-lg border border-border bg-muted p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between font-semibold text-foreground">
               <span>{shift.shiftTemplateName || shift.shiftType}</span>
               <span className="text-muted-foreground">Currently: {shift.staffName || "Assigned Staff"}</span>

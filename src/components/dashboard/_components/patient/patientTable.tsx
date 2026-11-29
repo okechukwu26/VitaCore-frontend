@@ -95,7 +95,7 @@ export function PatientTable({
             {/* Desktop / tablet table — hidden below md */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-muted/40 text-muted-foreground uppercase font-bold text-xs tracking-wider border-y border-border">
+                <thead className="bg-muted text-muted-foreground uppercase font-bold text-xs tracking-wider border-y border-border">
                   <tr>
                     <th className="px-6 py-3">Patient Name & MRN</th>
                     <th className="px-4 py-3">Demographics</th>
@@ -111,7 +111,7 @@ export function PatientTable({
                   {patients.map((patient) => (
                     <tr
                       key={patient.id}
-                      className="hover:bg-muted/30 transition-colors group"
+                      className="hover:bg-muted transition-colors group"
                     >
                       <td className="px-6 py-4">
                         <div
@@ -135,7 +135,7 @@ export function PatientTable({
                               />
                             </button>
                           ) : (
-                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-xs">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs">
                               {getInitials(patient)}
                             </div>
                           )}

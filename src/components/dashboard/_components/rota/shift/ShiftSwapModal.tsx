@@ -136,7 +136,7 @@ export function ShiftSwapModal({
           )}
 
           {activeShift && (
-            <div className="rounded-lg border bg-muted/30 p-3.5 space-y-2 text-xs">
+            <div className="rounded-lg border bg-muted p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-foreground flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 text-primary" />

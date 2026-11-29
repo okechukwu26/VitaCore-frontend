@@ -69,7 +69,7 @@ export function DailyTimelineView({
               <div
                 key={shift.id}
                 onClick={() => onSelectShift(shift)}
-                className="p-4 rounded-lg border bg-card hover:bg-muted/30 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer shadow-xs"
+                className="p-4 rounded-lg border bg-card hover:bg-muted transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer shadow-xs"
                 style={{
                   borderLeftColor: shift.shiftColor || "#3b82f6",
                   borderLeftWidth: "6px",
@@ -88,7 +88,7 @@ export function DailyTimelineView({
                     {getStatusBadge(shift.status)}
                   </div>
                   <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-3">
-                    <span className="flex items-center gap-1 font-medium text-foreground/80">
+                    <span className="flex items-center gap-1 font-medium text-muted-foreground">
                       <Clock className="w-3.5 h-3.5 text-primary" />
                       {shift.startTime} – {shift.endTime}
                     </span>

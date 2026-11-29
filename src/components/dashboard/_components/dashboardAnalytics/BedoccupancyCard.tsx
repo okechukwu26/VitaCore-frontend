@@ -17,7 +17,7 @@ function BedOccupancyCardImpl({ byWard }: BedOccupancyCardProps) {
   );
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-sm font-bold">
           Bed Occupancy by Ward
@@ -35,7 +35,7 @@ function BedOccupancyCardImpl({ byWard }: BedOccupancyCardProps) {
                 {w.occupied}/{w.total}
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-muted/60 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full rounded-full bg-warning-subtle"
                 style={{ width: `${w.percent}%` }}

@@ -191,7 +191,7 @@ function CallbackContent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 px-6 pb-8">
-              <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-2.5">
+              <div className="rounded-lg border border-border bg-muted p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Transaction Reference</span>
                   <span className="font-mono font-bold text-foreground truncate max-w-[200px]">
@@ -244,7 +244,7 @@ function CallbackContent() {
 
             <CardContent className="space-y-4 px-6 pb-6">
               {/* Summary Box */}
-              <div className="rounded-lg border border-border bg-muted/40 p-5 space-y-3">
+              <div className="rounded-lg border border-border bg-muted p-5 space-y-3">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="text-muted-foreground">Plan Tier</span>
                   <div className="flex items-center gap-2">
@@ -313,7 +313,7 @@ function CallbackContent() {
             </CardHeader>
 
             <CardContent className="space-y-4 px-6 pb-6 text-center">
-              <div className="rounded-lg border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
+              <div className="rounded-lg border border-border bg-muted p-4 text-xs text-muted-foreground">
                 Reference: <span className="font-mono font-bold text-foreground">{referenceParam}</span>
               </div>
             </CardContent>
@@ -365,7 +365,7 @@ function CallbackContent() {
 
             <CardContent className="px-6 pb-6">
               {referenceParam && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3 text-center text-xs text-muted-foreground font-mono">
+                <div className="rounded-lg border border-border bg-muted p-3 text-center text-xs text-muted-foreground font-mono">
                   Ref: {referenceParam}
                 </div>
               )}

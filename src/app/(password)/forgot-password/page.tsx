@@ -92,7 +92,7 @@ const ForgotPassword = () => {
 
               <a
                 href="/reset-password"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity"
               >
                 Enter code
               </a>
@@ -164,7 +164,7 @@ const ForgotPassword = () => {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPending && <Loader2 size={16} className="animate-spin" />}
                   {isPending ? "Sending code..." : "Send reset code"}

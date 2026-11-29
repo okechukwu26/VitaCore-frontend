@@ -341,7 +341,7 @@ export function ShiftDefinitionsView({
                 </CardHeader>
 
                 <CardContent className="p-5 pt-0 space-y-3">
-                  <div className="p-3 bg-muted/40 rounded-lg space-y-2 border border-border/50">
+                  <div className="p-3 bg-muted rounded-lg space-y-2 border border-border">
                     <div className="flex items-center justify-between text-xs font-medium">
                       <span className="text-muted-foreground flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-primary" />

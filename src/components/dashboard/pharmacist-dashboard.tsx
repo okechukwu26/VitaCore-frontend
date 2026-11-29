@@ -245,7 +245,7 @@ export function PharmacistDashboardView({
       <PharmacySupplyTabsNav activeTab="pharmacy" onSelectTab={onSelectTab} />
 
       {/* Top Banner */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
         <div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-violet-500/40 bg-info-subtle text-info dark:text-info">
@@ -277,7 +277,7 @@ export function PharmacistDashboardView({
 
           <Button
             size="sm"
-            className="rounded-lg bg-primary text-white font-semibold text-xs"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
             onClick={() => setIsRestockOpen(true)}
           >
             <Plus className="size-3.5 mr-1.5" />
@@ -320,7 +320,7 @@ export function PharmacistDashboardView({
         ].map((m) => {
           const Icon = m.icon;
           return (
-            <Card key={m.title} className="border-border bg-card/70 shadow-xs">
+            <Card key={m.title} className="border-border bg-card shadow-xs">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">{m.title}</CardTitle>
                 <div className="flex size-8 items-center justify-center rounded-md bg-muted">
@@ -339,7 +339,7 @@ export function PharmacistDashboardView({
       {/* Main Grid: Prescription Dispense Queue & Stock Depletion Monitor */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Prescription Dispense Queue */}
-        <Card className="border-border bg-card/70 lg:col-span-2">
+        <Card className="border-border bg-card lg:col-span-2">
           <CardHeader className="space-y-3 pb-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -407,9 +407,9 @@ export function PharmacistDashboardView({
                 return (
                   <div
                     key={rx.id}
-                    className="rounded-lg border border-border/50 bg-background p-4 space-y-3 hover:border-primary transition-all shadow-2xs"
+                    className="rounded-lg border border-border bg-background p-4 space-y-3 hover:border-primary transition-all shadow-2xs"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border/40 pb-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border pb-2.5">
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="font-bold text-sm text-foreground">{rx.patient}</p>
@@ -446,7 +446,7 @@ export function PharmacistDashboardView({
                       {rx.items.map((item, idx) => (
                         <div
                           key={`${item.name}-${idx}`}
-                          className="flex items-center justify-between text-xs rounded-lg bg-muted/40 p-2.5 border border-border/30"
+                          className="flex items-center justify-between text-xs rounded-lg bg-muted p-2.5 border border-border"
                         >
                           <div>
                             <p className="font-semibold text-foreground flex items-center gap-1.5">
@@ -465,7 +465,7 @@ export function PharmacistDashboardView({
                     </div>
 
                     {/* Action buttons */}
-                    <div className="flex justify-end gap-2 pt-1 border-t border-border/30">
+                    <div className="flex justify-end gap-2 pt-1 border-t border-border">
                       {!isCompleted && !isCancelled && (
                         <>
                           <Button
@@ -483,7 +483,7 @@ export function PharmacistDashboardView({
 
                           <Button
                             size="sm"
-                            className="h-8 rounded-lg bg-primary text-white font-semibold shadow-xs text-xs"
+                            className="h-8 rounded-lg bg-primary text-primary-foreground font-semibold shadow-xs text-xs"
                             onClick={() => handleOpenDispenseModal(rx)}
                           >
                             <ShieldCheck className="size-3.5 mr-1.5" />
@@ -500,7 +500,7 @@ export function PharmacistDashboardView({
         </Card>
 
         {/* Stock Inventory Monitor */}
-        <Card className="border-border bg-card/70 lg:col-span-1">
+        <Card className="border-border bg-card lg:col-span-1">
           <CardHeader className="space-y-3 pb-3">
             <div className="flex items-center justify-between">
               <div>
@@ -548,7 +548,7 @@ export function PharmacistDashboardView({
                 return (
                   <div
                     key={drug.name}
-                    className="rounded-lg border border-border/50 bg-background p-3 space-y-1.5 hover:border-primary transition-colors"
+                    className="rounded-lg border border-border bg-background p-3 space-y-1.5 hover:border-primary transition-colors"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <p className="font-semibold text-xs text-foreground truncate max-w-[170px]" title={drug.name}>
@@ -557,9 +557,9 @@ export function PharmacistDashboardView({
                       <span
                         className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${
                           isCritical
-                            ? "bg-destructive-subtle text-white animate-pulse"
+                            ? "bg-destructive-subtle text-destructive animate-pulse"
                             : isLow
-                            ? "bg-warning-subtle text-white"
+                            ? "bg-warning-subtle text-warning"
                             : "bg-success-subtle text-success dark:text-success"
                         }`}
                       >
@@ -573,7 +573,7 @@ export function PharmacistDashboardView({
                     </div>
 
                     {(isCritical || isLow) && (
-                      <div className="pt-1 border-t border-border/40 flex justify-between items-center text-xs">
+                      <div className="pt-1 border-t border-border flex justify-between items-center text-xs">
                         <span className="text-warning dark:text-warning font-bold">
                           {isCritical ? "Stock Depleted" : "Low Stock Alert"}
                         </span>
@@ -620,7 +620,7 @@ export function PharmacistDashboardView({
 
           {selectedRx && (
             <div className="space-y-4 py-2">
-              <div className="rounded-lg bg-muted/40 p-3 text-xs space-y-1.5 border border-border/40">
+              <div className="rounded-lg bg-muted p-3 text-xs space-y-1.5 border border-border">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Patient:</span>
                   <span className="font-bold text-foreground">{selectedRx.patient} ({selectedRx.mrn})</span>
@@ -639,7 +639,7 @@ export function PharmacistDashboardView({
                 <Label className="text-xs font-bold text-foreground">Prescription Items to Dispense:</Label>
                 <div className="mt-1.5 space-y-2">
                   {selectedRx.items.map((item, i) => (
-                    <div key={i} className="p-2.5 rounded-lg border border-border/50 bg-background text-xs flex justify-between items-center">
+                    <div key={i} className="p-2.5 rounded-lg border border-border bg-background text-xs flex justify-between items-center">
                       <div>
                         <p className="font-bold text-foreground">{item.name}</p>
                         <p className="text-muted-foreground text-xs">{item.dosage}</p>
@@ -679,7 +679,7 @@ export function PharmacistDashboardView({
             </Button>
             <Button
               type="button"
-              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold"
+              className="bg-success-subtle hover:bg-success-subtle text-success font-semibold"
               onClick={handleConfirmDispense}
               disabled={dispenseMutation.isPending || !confirmedSafety}
             >
@@ -804,7 +804,7 @@ export function PharmacistDashboardView({
               <Button type="button" variant="outline" onClick={() => setIsRestockOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={restockMutation.isPending} className="bg-primary text-white">
+              <Button type="submit" disabled={restockMutation.isPending} className="bg-primary text-primary-foreground">
                 {restockMutation.isPending ? "Recording Intake..." : "Receive Stock"}
               </Button>
             </DialogFooter>
@@ -872,7 +872,7 @@ export function PharmacistDashboardView({
               <Button type="button" variant="outline" onClick={() => setIsOtcOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={directDispenseMutation.isPending} className="bg-primary text-white">
+              <Button type="submit" disabled={directDispenseMutation.isPending} className="bg-primary text-primary-foreground">
                 {directDispenseMutation.isPending ? "Dispensing..." : "Dispense Item"}
               </Button>
             </DialogFooter>

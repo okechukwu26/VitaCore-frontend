@@ -331,7 +331,7 @@ export function ShiftAttendanceView() {
             <div
               className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 1
                 ? "border-primary bg-accent text-primary font-semibold shadow-xs"
-                : "border-border/50 bg-muted/30 text-muted-foreground"
+                : "border-border bg-muted text-muted-foreground"
                 }`}
             >
               <div
@@ -354,7 +354,7 @@ export function ShiftAttendanceView() {
             <div
               className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 2
                 ? "border-primary bg-accent text-primary font-semibold shadow-xs"
-                : "border-border/50 bg-muted/30 text-muted-foreground"
+                : "border-border bg-muted text-muted-foreground"
                 }`}
             >
               <div
@@ -377,12 +377,12 @@ export function ShiftAttendanceView() {
             <div
               className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 3
                 ? "border-success bg-success-subtle text-success dark:text-success font-semibold shadow-xs"
-                : "border-border/50 bg-muted/30 text-muted-foreground"
+                : "border-border bg-muted text-muted-foreground"
                 }`}
             >
               <div
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 3
-                  ? "bg-success-subtle text-white"
+                  ? "bg-success-subtle text-success"
                   : "bg-muted text-muted-foreground"
                   }`}
               >
@@ -400,7 +400,7 @@ export function ShiftAttendanceView() {
             <div
               className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 4
                 ? "border-primary bg-accent text-primary font-semibold shadow-xs"
-                : "border-border/50 bg-muted/30 text-muted-foreground"
+                : "border-border bg-muted text-muted-foreground"
                 }`}
             >
               <div
@@ -423,12 +423,12 @@ export function ShiftAttendanceView() {
             <div
               className={`flex items-center gap-2 rounded-lg p-2.5 border transition-all ${currentStep === 5
                 ? "border-warning bg-warning-subtle text-warning dark:text-warning font-semibold shadow-xs"
-                : "border-border/50 bg-muted/30 text-muted-foreground"
+                : "border-border bg-muted text-muted-foreground"
                 }`}
             >
               <div
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${currentStep === 5
-                  ? "bg-warning-subtle text-white"
+                  ? "bg-warning-subtle text-warning"
                   : "bg-muted text-muted-foreground"
                   }`}
               >
@@ -443,7 +443,7 @@ export function ShiftAttendanceView() {
             </div>
 
             {/* Step 6 */}
-            <div className="flex items-center gap-2 rounded-lg p-2.5 border border-border/50 bg-muted/30 text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-lg p-2.5 border border-border bg-muted text-muted-foreground">
               <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground text-xs font-bold">
                 6
               </div>
@@ -498,7 +498,7 @@ export function ShiftAttendanceView() {
                 handleReopenAttendance(accidentalClockoutCandidate.id)
               }
               disabled={reopenAttendance.isPending}
-              className="bg-warning-subtle hover:bg-warning-subtle text-white font-semibold shrink-0 gap-1.5 shadow-sm"
+              className="bg-warning-subtle hover:bg-warning-subtle text-warning font-semibold shrink-0 gap-1.5 shadow-sm"
             >
               <RotateCcw className="h-4 w-4" />
               {reopenAttendance.isPending ? "Resuming…" : "Resume Shift Session"}
@@ -607,7 +607,7 @@ export function ShiftAttendanceView() {
                   <div
                     className={`rounded-lg border p-5 ${shiftWindow.canClockIn
                       ? "border-primary bg-accent"
-                      : "border-border bg-muted/30"
+                      : "border-border bg-muted"
                       }`}
                   >
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -770,7 +770,7 @@ export function ShiftAttendanceView() {
                             startBreak.isPending || endBreak.isPending
                           }
                           className={`font-semibold shadow-xs ${isOnBreak
-                            ? "bg-warning-subtle hover:bg-warning-subtle text-white"
+                            ? "bg-warning-subtle hover:bg-warning-subtle text-warning"
                             : "border-border hover:bg-muted"
                             }`}
                         >
@@ -792,7 +792,7 @@ export function ShiftAttendanceView() {
                         <Button
                           onClick={() => setShowClockOutModal(true)}
                           disabled={isOnBreak || clockOut.isPending}
-                          className="bg-success-subtle hover:bg-success-subtle text-white font-semibold shadow-xs"
+                          className="bg-success-subtle hover:bg-success-subtle text-success font-semibold shadow-xs"
                         >
                           {clockOut.isPending ? (
                             "Clocking out…"
@@ -1018,7 +1018,7 @@ export function ShiftAttendanceView() {
                 await handleClockOut();
               }}
               disabled={clockOut.isPending}
-              className="bg-success-subtle hover:bg-success-subtle text-white font-semibold"
+              className="bg-success-subtle hover:bg-success-subtle text-success font-semibold"
             >
               {clockOut.isPending ? "Clocking out…" : "Yes, Clock Out"}
             </AlertDialogAction>

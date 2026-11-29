@@ -293,12 +293,12 @@ export function TrialExpiredView() {
   }
 
   return (
-    <div className="min-h-screen bg-radial from-background via-background to-muted/20 text-foreground flex flex-col selection:bg-primary/20">
+    <div className="min-h-screen bg-radial from-background via-background to-muted/20 text-foreground flex flex-col selection:bg-accent">
       {/* Top Facility Bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-card/85">
+      <header className="sticky top-0 z-40 border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Activity className="size-5" />
             </div>
             <div>
@@ -370,7 +370,7 @@ export function TrialExpiredView() {
             </div>
 
             {/* Quick Status Pill */}
-            <div className="shrink-0 flex flex-col items-start md:items-end gap-1.5 bg-card/80 border border-border px-4 py-3 rounded-lg shadow-xs">
+            <div className="shrink-0 flex flex-col items-start md:items-end gap-1.5 bg-card border border-border px-4 py-3 rounded-lg shadow-xs">
               <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                 <Building2 className="size-3.5 text-primary" />
                 <span>Facility Status</span>
@@ -415,7 +415,7 @@ export function TrialExpiredView() {
           </div>
 
           {/* Monthly / Annual Toggle */}
-          <div className="flex items-center rounded-lg bg-muted/80 p-1 border border-border">
+          <div className="flex items-center rounded-lg bg-muted p-1 border border-border">
             <button
               type="button"
               onClick={() => setInterval("MONTH")}
@@ -450,7 +450,7 @@ export function TrialExpiredView() {
             Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-96 rounded-lg border border-border bg-card/50 p-6 animate-pulse"
+                className="h-96 rounded-lg border border-border bg-card p-6 animate-pulse"
               />
             ))
           ) : activePlans.length === 0 ? (
@@ -477,7 +477,7 @@ export function TrialExpiredView() {
                 >
                   {/* Card Highlights */}
                   {isPopular && (
-                    <div className="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-3 py-1 rounded-bl-xl shadow-xs">
+                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-bl-xl shadow-xs">
                       Popular Choice
                     </div>
                   )}
@@ -549,7 +549,7 @@ export function TrialExpiredView() {
                         ))}
                       </ul>
 
-                      <div className="pt-3 border-t border-border/50">
+                      <div className="pt-3 border-t border-border">
                         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                           Key Features
                         </p>
@@ -600,7 +600,7 @@ export function TrialExpiredView() {
         </div>
 
         {/* Checkout & Payment Configuration Panel */}
-        <section className="rounded-lg border border-border bg-card/85 p-6 sm:p-8 shadow-lg mb-12">
+        <section className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-lg mb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Payment Gateway & Details */}
             <div className="lg:col-span-7 space-y-6">
@@ -642,7 +642,7 @@ export function TrialExpiredView() {
                           <div
                             className={`size-4 rounded-full border flex items-center justify-center ${
                               isPicked
-                                ? "border-primary bg-primary text-white"
+                                ? "border-primary bg-primary text-primary-foreground"
                                 : "border-muted-foreground/30"
                             }`}
                           >
@@ -705,7 +705,7 @@ export function TrialExpiredView() {
             </div>
 
             {/* Right: Order Summary Card */}
-            <div className="lg:col-span-5 bg-muted/40 border border-border rounded-lg p-6 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-muted border border-border rounded-lg p-6 flex flex-col justify-between">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
                   Subscription Summary
@@ -769,7 +769,7 @@ export function TrialExpiredView() {
                     !selectedPrice
                   }
                   onClick={handleCheckout}
-                  className="w-full h-12 rounded-lg text-sm font-semibold bg-primary text-white shadow-lg transition-all"
+                  className="w-full h-12 rounded-lg text-sm font-semibold bg-primary text-primary-foreground shadow-lg transition-all"
                 >
                   {initializePaymentMutation.isPending ? (
                     <>

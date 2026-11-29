@@ -212,7 +212,7 @@ export function AuditLogView() {
                   </tr>
                 ) : (
                   filteredLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-muted/30 transition-colors font-mono text-xs">
+                    <tr key={log.id} className="hover:bg-muted transition-colors font-mono text-xs">
                       <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
                         {new Date(log.timestamp).toLocaleString()}
                       </td>

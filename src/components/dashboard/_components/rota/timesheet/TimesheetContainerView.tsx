@@ -280,7 +280,7 @@ export function TimesheetContainerView({
           /* Staff Breakdown Table */
           <Card className="border-border shadow-xs overflow-hidden">
             <Table>
-              <TableHeader className="bg-muted/40">
+              <TableHeader className="bg-muted">
                 <TableRow>
                   <TableHead className="text-xs font-bold">Staff Member</TableHead>
                   <TableHead className="text-xs font-bold text-center">
@@ -341,7 +341,7 @@ export function TimesheetContainerView({
           /* Detailed Entries Ledger */
           <Card className="border-border shadow-xs overflow-hidden">
             <Table>
-              <TableHeader className="bg-muted/40">
+              <TableHeader className="bg-muted">
                 <TableRow>
                   <TableHead className="text-xs font-bold">Date & Staff</TableHead>
                   <TableHead className="text-xs font-bold">Time Window</TableHead>

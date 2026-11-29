@@ -499,7 +499,7 @@ export function TriageVitalsView() {
             onClick={() => {
               if (activeQueue.length > 0) handleStartTriage(activeQueue[0]);
             }}
-            className="rounded-lg bg-primary text-white font-semibold text-xs"
+            className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
           >
             <Plus className="size-3.5 mr-1.5" />
             <span>Triage Next Patient</span>
@@ -547,7 +547,7 @@ export function TriageVitalsView() {
           return (
             <Card
               key={m.title}
-              className={`border bg-card/70 transition-all ${m.border}`}
+              className={`border bg-card transition-all ${m.border}`}
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground">
@@ -623,7 +623,7 @@ export function TriageVitalsView() {
 
       {/* TAB 1: Live Intake Queue */}
       {activeTab === "queue" && (
-        <Card className="border-border bg-card/70">
+        <Card className="border-border bg-card">
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -677,7 +677,7 @@ export function TriageVitalsView() {
                 {activeQueue.map((p, idx) => (
                   <div
                     key={p.appointmentId || p.patientId || p.mrn || idx}
-                    className="flex flex-col justify-between rounded-lg border border-border bg-background p-4 hover:border-primary hover:bg-background/80 transition-all shadow-xs"
+                    className="flex flex-col justify-between rounded-lg border border-border bg-background p-4 hover:border-primary hover:bg-background transition-all shadow-xs"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -699,7 +699,7 @@ export function TriageVitalsView() {
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-muted/40 p-2.5 text-xs space-y-1">
+                      <div className="rounded-lg bg-muted p-2.5 text-xs space-y-1">
                         <div className="flex items-center justify-between text-xs text-muted-foreground">
                           <span>Complaint / Reason:</span>
                           <span className="text-primary dark:text-primary font-medium">
@@ -712,11 +712,11 @@ export function TriageVitalsView() {
                       </div>
                     </div>
 
-                    <div className="pt-3 mt-3 border-t border-border/50">
+                    <div className="pt-3 mt-3 border-t border-border">
                       <Button
                         size="sm"
                         onClick={() => handleStartTriage(p)}
-                        className="w-full rounded-lg bg-primary text-white font-semibold text-xs shadow-xs"
+                        className="w-full rounded-lg bg-primary text-primary-foreground font-semibold text-xs shadow-xs"
                       >
                         <Activity className="size-3.5 mr-1.5" />
                         Take Vitals & Triage
@@ -732,7 +732,7 @@ export function TriageVitalsView() {
 
       {/* TAB 2: Vitals Audit History */}
       {activeTab === "history" && (
-        <Card className="border-border bg-card/70">
+        <Card className="border-border bg-card">
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -768,7 +768,7 @@ export function TriageVitalsView() {
             ) : (
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-muted/60 text-muted-foreground font-semibold border-b border-border">
+                  <thead className="bg-muted text-muted-foreground font-semibold border-b border-border">
                     <tr>
                       <th className="py-2.5 px-3">Patient</th>
                       <th className="py-2.5 px-3">Time Recorded</th>
@@ -802,7 +802,7 @@ export function TriageVitalsView() {
                         return (
                           <tr
                             key={rec.id}
-                            className={`hover:bg-muted/30 transition-colors ${
+                            className={`hover:bg-muted transition-colors ${
                               isAbnormal ? "bg-warning-subtle dark:bg-warning-subtle" : ""
                             }`}
                           >
@@ -913,7 +913,7 @@ export function TriageVitalsView() {
 
       {/* TAB 3: Abnormal & Critical Alerts */}
       {activeTab === "alerts" && (
-        <Card className="border-warning bg-card/70">
+        <Card className="border-warning bg-card">
           <CardHeader>
             <div className="flex items-center gap-2">
               <div className="flex size-8 items-center justify-center rounded-lg bg-warning-subtle text-warning">
@@ -970,7 +970,7 @@ export function TriageVitalsView() {
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         {sys && dia && (sys >= 140 || sys < 90 || dia >= 90 || dia < 60) && (
-                          <div className="rounded-lg bg-background/80 p-2 border border-destructive">
+                          <div className="rounded-lg bg-background p-2 border border-destructive">
                             <span className="text-xs text-muted-foreground block">
                               Blood Pressure
                             </span>
@@ -981,7 +981,7 @@ export function TriageVitalsView() {
                         )}
 
                         {spo2 && spo2 < 95 && (
-                          <div className="rounded-lg bg-background/80 p-2 border border-destructive">
+                          <div className="rounded-lg bg-background p-2 border border-destructive">
                             <span className="text-xs text-muted-foreground block">
                               Oxygen Saturation
                             </span>
@@ -990,7 +990,7 @@ export function TriageVitalsView() {
                         )}
 
                         {temp && (temp >= 38.0 || temp < 35.5) && (
-                          <div className="rounded-lg bg-background/80 p-2 border border-destructive">
+                          <div className="rounded-lg bg-background p-2 border border-destructive">
                             <span className="text-xs text-muted-foreground block">
                               Body Temp
                             </span>
@@ -999,7 +999,7 @@ export function TriageVitalsView() {
                         )}
 
                         {pulse && (pulse > 100 || pulse < 55) && (
-                          <div className="rounded-lg bg-background/80 p-2 border border-destructive">
+                          <div className="rounded-lg bg-background p-2 border border-destructive">
                             <span className="text-xs text-muted-foreground block">
                               Heart Rate
                             </span>
@@ -1222,11 +1222,11 @@ export function TriageVitalsView() {
                           className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                             vitalsForm.painScore === score
                               ? parseInt(score) >= 7
-                                ? "bg-destructive-subtle text-white border-destructive shadow-xs"
+                                ? "bg-destructive-subtle text-destructive border-destructive shadow-xs"
                                 : parseInt(score) >= 4
-                                ? "bg-warning-subtle text-white border-warning shadow-xs"
-                                : "bg-accent text-white border-primary shadow-xs"
-                              : "bg-muted/40 border-border hover:bg-muted"
+                                ? "bg-warning-subtle text-warning border-warning shadow-xs"
+                                : "bg-accent text-accent-foreground border-primary shadow-xs"
+                              : "bg-muted border-border hover:bg-muted"
                           }`}
                         >
                           {score}
@@ -1290,7 +1290,7 @@ export function TriageVitalsView() {
                   size="sm"
                   disabled={recordVitalsMutation.isPending}
                   onClick={handleSaveVitals}
-                  className="rounded-lg bg-primary text-white font-semibold text-xs"
+                  className="rounded-lg bg-primary text-primary-foreground font-semibold text-xs"
                 >
                   {recordVitalsMutation.isPending ? (
                     <>
@@ -1347,7 +1347,7 @@ export function TriageVitalsView() {
                 paginatedPatients.data.result.map((pt) => (
                   <div
                     key={pt.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/40 transition-colors"
+                    className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted transition-colors"
                   >
                     <div>
                       <h5 className="font-bold text-xs text-foreground">
@@ -1374,7 +1374,7 @@ export function TriageVitalsView() {
                           reason: "Walk-In Triage Intake",
                         });
                       }}
-                      className="rounded-lg text-xs bg-accent hover:bg-accent text-white font-semibold h-8"
+                      className="rounded-lg text-xs bg-accent hover:bg-accent text-accent-foreground font-semibold h-8"
                     >
                       <Plus className="size-3.5 mr-1" />
                       Take Vitals
@@ -1407,7 +1407,7 @@ export function TriageVitalsView() {
               </div>
 
               {/* Patient Info */}
-              <div className="rounded-lg bg-muted/40 p-3 space-y-1 text-xs">
+              <div className="rounded-lg bg-muted p-3 space-y-1 text-xs">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Patient:</span>
                   <span className="font-bold text-foreground">{viewingSlip.patientName}</span>
@@ -1487,7 +1487,7 @@ export function TriageVitalsView() {
               <Button
                 size="sm"
                 onClick={() => window.print()}
-                className="rounded-lg text-xs bg-accent hover:bg-accent text-white font-semibold"
+                className="rounded-lg text-xs bg-accent hover:bg-accent text-accent-foreground font-semibold"
               >
                 <Printer className="size-3.5 mr-1.5" />
                 Print Slip

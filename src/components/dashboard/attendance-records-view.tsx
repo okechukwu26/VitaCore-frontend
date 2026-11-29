@@ -314,7 +314,7 @@ export function AttendanceRecordsView({ mine = false }: { mine?: boolean }) {
           </div>
 
           {/* Date range row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-muted-foreground font-medium">Date range:</span>

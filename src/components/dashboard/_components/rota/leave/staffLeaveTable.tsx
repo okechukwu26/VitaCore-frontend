@@ -28,7 +28,7 @@ function StaffLeaveRow({
     const location = leave.location?.name;
 
     return (
-        <tr className="hover:bg-muted/40">
+        <tr className="hover:bg-muted">
             <td className="px-4 py-3">
                 <p className="text-sm font-medium">{staffNameOf(leave)}</p>
                 <p className="text-xs text-muted-foreground">{staffEmailOf(leave)}</p>

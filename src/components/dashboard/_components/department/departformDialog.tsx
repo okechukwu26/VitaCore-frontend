@@ -268,7 +268,7 @@ export function DepartmentFormDialog({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 hover:bg-muted/60 transition-colors"
+                  className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-muted hover:bg-muted transition-colors"
                 >
                   <ImagePlus className="size-5 text-muted-foreground" />
                 </button>

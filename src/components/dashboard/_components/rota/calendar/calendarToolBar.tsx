@@ -62,7 +62,7 @@ export function CalendarToolbar({
                 </Button>
             </div>
 
-            <div className="flex items-center gap-1 self-start rounded-lg bg-muted/60 p-1 sm:self-auto">
+            <div className="flex items-center gap-1 self-start rounded-lg bg-muted p-1 sm:self-auto">
                 {VIEW_OPTIONS.map((o) => (
                     <button
                         key={o.value}

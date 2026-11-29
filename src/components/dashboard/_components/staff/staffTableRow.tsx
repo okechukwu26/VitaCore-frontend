@@ -1,6 +1,7 @@
 import { Building2, Calendar, Edit2, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth-store";
 import {
   EMPLOYMENT_TYPES,
   formatDate,
@@ -22,6 +23,9 @@ export function StaffTableRow({
   staff: StaffProfile;
   onEdit: (s: StaffProfile) => void;
 }) {
+  const canEdit = useAuthStore((s) =>
+    s.hasPermission("staff-profile:update"),
+  );
   const location = staffLocation(staff);
   const department = staffDepartment(staff);
   const roles = staff.membership.roles.map((r) => r.role.name);
@@ -30,7 +34,7 @@ export function StaffTableRow({
   )?.label;
 
   return (
-    <tr className="transition-colors hover:bg-muted/30">
+    <tr className="transition-colors hover:bg-muted">
       {/* Identity */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
@@ -123,15 +127,17 @@ export function StaffTableRow({
 
       {/* Actions */}
       <td className="px-4 py-3 text-right">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 gap-1 text-xs"
-          onClick={() => onEdit(staff)}
-        >
-          <Edit2 className="h-3 w-3" />
-          Edit
-        </Button>
+        {canEdit && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1 text-xs"
+            onClick={() => onEdit(staff)}
+          >
+            <Edit2 className="h-3 w-3" />
+            Edit
+          </Button>
+        )}
       </td>
     </tr>
   );

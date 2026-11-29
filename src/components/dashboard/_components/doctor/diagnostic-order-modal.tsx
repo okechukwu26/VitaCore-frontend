@@ -305,7 +305,7 @@ export function DiagnosticOrderModal({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Encounter Selection if not pre-passed */}
           {!encounterId && (
-            <div className="space-y-1.5 p-3.5 rounded-lg border border-border bg-muted/40">
+            <div className="space-y-1.5 p-3.5 rounded-lg border border-border bg-muted">
               <Label className="text-xs font-bold text-foreground flex items-center justify-between">
                 <span>Select Patient & Clinical Encounter *</span>
                 {encounters.length > 0 && (
@@ -338,7 +338,7 @@ export function DiagnosticOrderModal({
           {/* Category Tabs: LAB vs RADIOLOGY */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {!lockType ? (
-              <div className="flex items-center gap-2 p-1 bg-muted/60 rounded-lg w-full sm:w-auto">
+              <div className="flex items-center gap-2 p-1 bg-muted rounded-lg w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleSwitchType("LAB")}
@@ -381,10 +381,10 @@ export function DiagnosticOrderModal({
                   onClick={() => setPriority(p)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold border transition-all ${priority === p
                       ? p === "STAT"
-                        ? "bg-destructive-subtle text-white border-destructive animate-pulse"
+                        ? "bg-destructive-subtle text-destructive border-destructive animate-pulse"
                         : p === "URGENT"
-                          ? "bg-warning-subtle text-white border-warning"
-                          : "bg-info-subtle text-white border-info"
+                          ? "bg-warning-subtle text-warning border-warning"
+                          : "bg-info-subtle text-info border-info"
                       : "border-border bg-background text-muted-foreground hover:text-foreground"
                     }`}
                 >
@@ -422,7 +422,7 @@ export function DiagnosticOrderModal({
             <div className="p-4 rounded-lg border border-primary bg-accent space-y-3.5 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-6 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+                  <div className="size-6 rounded-lg bg-accent flex items-center justify-center text-primary">
                     <Sparkles className="size-3.5" />
                   </div>
                   <div>
@@ -559,14 +559,14 @@ export function DiagnosticOrderModal({
             </div>
 
             {isLoadingCatalogs ? (
-              <div className="flex flex-col items-center justify-center p-8 rounded-lg border border-border bg-background/40 gap-2">
+              <div className="flex flex-col items-center justify-center p-8 rounded-lg border border-border bg-background gap-2">
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
                 <p className="text-xs text-muted-foreground font-medium">
                   Loading investigations from database...
                 </p>
               </div>
             ) : availableItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-8 rounded-lg border border-dashed border-border bg-background/40 text-center gap-3">
+              <div className="flex flex-col items-center justify-center p-8 rounded-lg border border-dashed border-border bg-background text-center gap-3">
                 <div className="size-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
                   {orderType === "LAB" ? <Microscope className="size-5" /> : <Radio className="size-5" />}
                 </div>
@@ -598,7 +598,7 @@ export function DiagnosticOrderModal({
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto p-1 border border-border rounded-lg bg-background/40">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto p-1 border border-border rounded-lg bg-background">
                 {availableItems.map((item: any) => {
                   const isSelected = selectedCatalogIds.includes(item.id);
                   return (
@@ -607,7 +607,7 @@ export function DiagnosticOrderModal({
                       onClick={() => handleToggleSelect(item.id)}
                       className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${isSelected
                           ? "border-primary bg-accent shadow-xs"
-                          : "border-border bg-card hover:border-border hover:bg-muted/40"
+                          : "border-border bg-card hover:border-border hover:bg-muted"
                         }`}
                     >
                       <Checkbox
@@ -675,7 +675,7 @@ export function DiagnosticOrderModal({
               size="sm"
               disabled={isPending || selectedCatalogIds.length === 0}
               onClick={handleSubmit}
-              className="bg-primary text-white font-semibold text-xs rounded-lg gap-1.5"
+              className="bg-primary text-primary-foreground font-semibold text-xs rounded-lg gap-1.5"
             >
               <CheckCircle2 className="size-3.5" />
               <span>

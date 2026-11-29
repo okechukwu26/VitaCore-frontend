@@ -9,7 +9,7 @@ import { PatientRecord } from "@/lib/api/patient";
 
 export function PatientTableRow({ patient: p }: { patient: PatientRecord }) {
   return (
-    <tr className="hover:bg-muted/30 transition-colors">
+    <tr className="hover:bg-muted transition-colors">
       <td className="px-6 py-4">
         <div className="font-bold text-foreground text-sm">
           {p.firstName} {p.lastName} {p.otherNames ? `(${p.otherNames})` : ""}

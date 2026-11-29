@@ -23,7 +23,7 @@ function MetricCardImpl({
   const TrendIcon = trend === "down" ? TrendingDown : TrendingUp;
 
   return (
-    <Card className="border-border bg-card/70">
+    <Card className="border-border bg-card">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xs font-semibold text-muted-foreground">
           {title}

@@ -27,7 +27,7 @@ type Decision = "APPROVED" | "REJECTED";
 
 function LeaveRecap({ leave }: { leave: LeaveRequestRecord }) {
     return (
-        <div className="space-y-2 rounded-lg border bg-muted/30 p-3.5 text-xs">
+        <div className="space-y-2 rounded-lg border bg-muted p-3.5 text-xs">
             <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">{staffNameOf(leave)}</span>
                 <LeaveTypeBadge type={leave.leaveType} compact />
@@ -135,7 +135,7 @@ export function ReviewLeaveDialog({
                                     type="button"
                                     variant={approving ? "default" : "outline"}
                                     onClick={() => setDecision("APPROVED")}
-                                    className={`gap-2 font-semibold ${approving ? "bg-success-subtle text-white hover:bg-success-subtle" : ""
+                                    className={`gap-2 font-semibold ${approving ? "bg-success-subtle text-success hover:bg-success-subtle" : ""
                                         }`}
                                 >
                                     <Check className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function ReviewLeaveDialog({
                                     type="button"
                                     variant={!approving ? "default" : "outline"}
                                     onClick={() => setDecision("REJECTED")}
-                                    className={`gap-2 font-semibold ${!approving ? "bg-destructive-subtle text-white hover:bg-destructive-subtle" : ""
+                                    className={`gap-2 font-semibold ${!approving ? "bg-destructive-subtle text-destructive hover:bg-destructive-subtle" : ""
                                         }`}
                                 >
                                     <X className="h-4 w-4" />
