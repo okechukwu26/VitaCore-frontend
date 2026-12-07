@@ -2,6 +2,26 @@ import { apiClient, unwrapApiResponse } from "@/lib/api/client";
 
 export type PaymentProvider = "PAYSTACK" | "FLUTTERWAVE" | "STRIPE";
 
+export const PAYMENT_PROVIDER_CONFIG: Record<
+  PaymentProvider,
+  { label: string; enabled: boolean; disabledReason?: string }
+> = {
+  PAYSTACK: {
+    label: "Paystack",
+    enabled: true,
+  },
+  FLUTTERWAVE: {
+    label: "Flutterwave",
+    enabled: false,
+    disabledReason: "Coming soon (API keys pending)",
+  },
+  STRIPE: {
+    label: "Stripe",
+    enabled: false,
+    disabledReason: "Coming soon (API keys pending)",
+  },
+};
+
 export interface InitializeSubscriptionPaymentInput {
   planId: string;
   planPriceId: string;

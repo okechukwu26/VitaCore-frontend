@@ -56,7 +56,10 @@ import {
   getTrialDaysRemaining,
 } from "@/lib/subscription-utils";
 import type { SubscriptionPlan, PlanPrice } from "@/lib/api/plans";
-import type { PaymentProvider } from "@/lib/api/payment";
+import {
+  PAYMENT_PROVIDER_CONFIG,
+  type PaymentProvider,
+} from "@/lib/api/payment";
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   NGN: "₦",
@@ -144,10 +147,13 @@ export function TrialExpiredView() {
     }
   }, [user, billingEmail]);
 
-  // Set default provider based on facility currency
+  // Set default provider based on facility currency (fallback to enabled provider)
   useEffect(() => {
     const cur = tenant?.defaultCurrency || "NGN";
-    if (cur === "USD" || cur === "EUR" || cur === "GBP") {
+    if (
+      (cur === "USD" || cur === "EUR" || cur === "GBP") &&
+      PAYMENT_PROVIDER_CONFIG.STRIPE.enabled
+    ) {
       setSelectedProvider("STRIPE");
     } else {
       setSelectedProvider("PAYSTACK");
@@ -627,16 +633,23 @@ export function TrialExpiredView() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(["PAYSTACK", "FLUTTERWAVE", "STRIPE"] as PaymentProvider[]).map((prov) => {
                     const info = PROVIDER_INFO[prov];
-                    const isPicked = selectedProvider === prov;
+                    const config = PAYMENT_PROVIDER_CONFIG[prov];
+                    const isDisabled = !config.enabled;
+                    const isPicked = !isDisabled && selectedProvider === prov;
 
                     return (
                       <div
                         key={prov}
-                        onClick={() => setSelectedProvider(prov)}
-                        className={`cursor-pointer rounded-lg border p-4 transition-all ${
-                          isPicked
-                            ? "border-primary bg-accent ring-1 ring-primary shadow-xs"
-                            : "border-border hover:border-primary bg-card"
+                        aria-disabled={isDisabled}
+                        onClick={() => {
+                          if (!isDisabled) setSelectedProvider(prov);
+                        }}
+                        className={`rounded-lg border p-4 transition-all ${
+                          isDisabled
+                            ? "cursor-not-allowed border-border bg-muted/40 opacity-60"
+                            : isPicked
+                              ? "cursor-pointer border-primary bg-accent ring-1 ring-primary shadow-xs"
+                              : "cursor-pointer border-border hover:border-primary bg-card"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
@@ -659,10 +672,17 @@ export function TrialExpiredView() {
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                           {info.description}
                         </p>
-                        {info.badge && targetCurrency === "NGN" && (
-                          <span className="mt-2 inline-block rounded-md bg-success-subtle px-1.5 py-0.5 text-xs font-bold text-success dark:text-success">
-                            {info.badge}
+                        {isDisabled ? (
+                          <span className="mt-2 inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                            {config.disabledReason ?? "Coming soon"}
                           </span>
+                        ) : (
+                          info.badge &&
+                          targetCurrency === "NGN" && (
+                            <span className="mt-2 inline-block rounded-md bg-success-subtle px-1.5 py-0.5 text-xs font-bold text-success dark:text-success">
+                              {info.badge}
+                            </span>
+                          )
                         )}
                       </div>
                     );

@@ -50,7 +50,10 @@ import {
   getTierBadgeStyle,
 } from "@/components/shared/subscription-status";
 import type { SubscriptionPlan, PlanPrice } from "@/lib/api/plans";
-import type { PaymentProvider } from "@/lib/api/payment";
+import {
+  PAYMENT_PROVIDER_CONFIG,
+  type PaymentProvider,
+} from "@/lib/api/payment";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -716,11 +719,19 @@ export function TenantSettingsView() {
                               "FLUTTERWAVE",
                               "STRIPE",
                             ] as PaymentProvider[]
-                          ).map((p) => (
-                            <SelectItem key={p} value={p}>
-                              {PROVIDER_LABELS[p]}
-                            </SelectItem>
-                          ))}
+                          ).map((p) => {
+                            const cfg = PAYMENT_PROVIDER_CONFIG[p];
+                            return (
+                              <SelectItem
+                                key={p}
+                                value={p}
+                                disabled={!cfg.enabled}
+                              >
+                                {PROVIDER_LABELS[p]}
+                                {!cfg.enabled ? " (Coming soon)" : ""}
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                     </div>

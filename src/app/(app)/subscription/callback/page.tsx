@@ -39,7 +39,10 @@ function CallbackContent() {
   const queryClient = useQueryClient();
 
   const referenceParam =
-    searchParams.get("reference") || searchParams.get("trxref") || "";
+    searchParams.get("reference") ||
+    searchParams.get("trxref") ||
+    searchParams.get("tx_ref") ||
+    "";
 
   const tenant = useAuthStore((state) => state.tenant);
   const user = useAuthStore((state) => state.user);
