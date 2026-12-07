@@ -2,8 +2,11 @@ import { apiClient, unwrapApiResponse } from "./client";
 
 export interface UploadedImage {
   url: string;
-  key: string;
-  provider: string;
+  key?: string;
+  provider?: string;
+  fileName?: string;
+  mimeType?: string;
+  size?: number;
 }
 
 export function uploadImage(file: File): Promise<UploadedImage> {

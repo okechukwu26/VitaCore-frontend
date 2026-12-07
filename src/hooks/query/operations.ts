@@ -238,6 +238,16 @@ export function usePayrollSummaryQuery(
 }
 
 // Staff
+export function useMyStaffProfileQuery(
+  options?: Omit<UseQueryOptions<StaffProfile, Error>, "queryKey" | "queryFn">,
+) {
+  return useQuery<StaffProfile, Error>({
+    queryKey: ["staff-profile", "me"],
+    queryFn: () => StaffApi.getMyProfile(),
+    ...options,
+  });
+}
+
 export function useStaffProfilesQuery(
   options?: Omit<
     UseQueryOptions<PaginatedDataRes<StaffProfile>, Error>,

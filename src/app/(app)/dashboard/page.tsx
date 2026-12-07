@@ -31,6 +31,7 @@ import { BillingInvoicesView } from "@/components/dashboard/billing-invoices-vie
 import { InsuranceHmoView } from "@/components/dashboard/insurance-hmo-view";
 import { PayrollView } from "@/components/dashboard/payroll-view";
 import { StaffDirectoryView } from "@/components/dashboard/staff-directory-view";
+import { MyCredentialsView } from "@/components/dashboard/my-credentials-view";
 import { RotaShiftsView } from "@/components/dashboard/rota-shifts-view";
 import { AttendanceLeaveView } from "@/components/dashboard/attendance-leave-view";
 import { MyEodView } from "@/components/dashboard/my-eod-view";
@@ -136,6 +137,8 @@ export default function StaffDashboardPage() {
       // Human Resources & Staff Management
       case "staff-directory":
         return <StaffDirectoryView />;
+      case "my-credentials":
+        return <MyCredentialsView />;
       case "my-calendar":
         return <CalendarView mine={true} />;
       case "facility-calendar":

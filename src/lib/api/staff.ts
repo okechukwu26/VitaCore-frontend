@@ -40,6 +40,10 @@ export const StaffApi = {
     return data?.data;
   },
 
+  async getMyProfile(): Promise<StaffProfile> {
+    return unwrapApiResponse<StaffProfile>(apiClient.get("/staff-profile/me"));
+  },
+
   async createStaffProfile(
     input: Partial<StaffProfile>,
   ): Promise<StaffProfile> {
