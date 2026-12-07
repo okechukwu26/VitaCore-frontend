@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -252,9 +253,12 @@ export function TenantSettingsView() {
       },
       {
         onSuccess: (data) => {
-          if (data.authorizationUrl) {
+          const safeUrl = getSafeHttpUrl(data.authorizationUrl);
+          if (safeUrl) {
             toast.success("Redirecting to payment checkout…");
-            window.location.href = data.authorizationUrl;
+            window.location.href = safeUrl;
+          } else if (data.authorizationUrl) {
+            toast.error("Invalid payment checkout URL received.");
           } else {
             toast.info(
               data.message || "Subscription updated.",

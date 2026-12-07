@@ -40,6 +40,7 @@ import {
   type StaffCredential,
 } from "@/lib/api/staff-credential";
 import { uploadImage } from "@/lib/api/upload";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 
 export const CREDENTIAL_TYPE_OPTIONS: {
   value: CredentialType;
@@ -471,15 +472,21 @@ export function CredentialList({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                <a
-                  href={c.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-primary hover:bg-muted transition-colors"
-                >
-                  <ExternalLink className="h-3 w-3" />
-                  View document
-                </a>
+                {getSafeHttpUrl(c.fileUrl) ? (
+                  <a
+                    href={getSafeHttpUrl(c.fileUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-primary hover:bg-muted transition-colors"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    View document
+                  </a>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    Invalid URL
+                  </span>
+                )}
               </div>
             </div>
 

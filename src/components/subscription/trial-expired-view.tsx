@@ -25,6 +25,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -256,9 +257,12 @@ export function TrialExpiredView() {
       },
       {
         onSuccess: (data) => {
-          if (data.authorizationUrl) {
+          const safeUrl = getSafeHttpUrl(data.authorizationUrl);
+          if (safeUrl) {
             toast.success("Redirecting to secure payment checkout...");
-            window.location.href = data.authorizationUrl;
+            window.location.href = safeUrl;
+          } else if (data.authorizationUrl) {
+            toast.error("Invalid payment checkout URL received.");
           } else {
             toast.info(data.message || "Subscription plan updated successfully.");
             router.push("/dashboard");

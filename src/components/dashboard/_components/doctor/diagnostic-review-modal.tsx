@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 
 import {
   Dialog,
@@ -168,10 +169,10 @@ export function DiagnosticReviewModal({
                     {finding.resultSummary || "No acute radiographic abnormalities observed. Bilateral lung fields clear. Cardiac contour within normal limits."}
                   </p>
                 </div>
-                {finding.reportUrl && (
+                {getSafeHttpUrl(finding.reportUrl) && (
                   <div className="pt-2">
                     <a
-                      href={finding.reportUrl}
+                      href={getSafeHttpUrl(finding.reportUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs text-primary font-semibold hover:underline"
