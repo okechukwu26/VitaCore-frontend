@@ -85,7 +85,7 @@ export function BulkInviteDialog({
     setFileName(file.name);
 
     const buffer = await file.arrayBuffer();
-    const { rows: parsedRows, fileError: err } = parseInviteExcel(
+    const { rows: parsedRows, fileError: err } = await parseInviteExcel(
       buffer,
       roles,
     );

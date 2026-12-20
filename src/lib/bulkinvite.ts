@@ -1,8 +1,7 @@
 // lib/bulkInvite.ts
 import ExcelJS from "exceljs";
-import * as XLSX from "xlsx";
 import { Role } from "@/interface/role";
-import { MembershipType } from "@/components/dashboard/_components/user/invite.schema"; // adjust path
+import { MembershipType } from "@/components/dashboard/_components/user/invite.schema";
 
 export const MAX_BULK_ROWS = 10;
 
@@ -73,27 +72,53 @@ export async function buildInviteTemplate(roles: Role[]): Promise<Blob> {
   });
 }
 
-export function parseInviteExcel(
+function cellToString(val: ExcelJS.CellValue): string {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "object") {
+    if ("text" in val && typeof val.text === "string") return val.text;
+    if ("result" in val) return String(val.result ?? "");
+  }
+  return String(val);
+}
+
+export async function parseInviteExcel(
   arrayBuffer: ArrayBuffer,
   roles: Role[],
-): { rows: BulkInviteRow[]; fileError?: string } {
-  const workbook = XLSX.read(arrayBuffer, { type: "array" });
+): Promise<{ rows: BulkInviteRow[]; fileError?: string }> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(arrayBuffer);
+
   const sheet =
-    workbook.Sheets["Invites"] ?? workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet)
+    workbook.getWorksheet("Invites") ?? workbook.worksheets[0];
+  if (!sheet) {
     return {
       rows: [],
       fileError: "Could not find an 'Invites' sheet in this file.",
     };
+  }
 
-  const raw = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, {
-    defval: "",
+  const headerRow = sheet.getRow(1);
+  const colMap = new Map<string, number>();
+  headerRow.eachCell((cell, colNumber) => {
+    const label = cellToString(cell.value).trim();
+    if (label) colMap.set(label, colNumber);
   });
-  const dataRows = raw.filter(
+
+  const rawRows: Record<string, string>[] = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const record: Record<string, string> = {};
+    for (const [header, colIdx] of colMap.entries()) {
+      record[header] = cellToString(row.getCell(colIdx).value).trim();
+    }
+    rawRows.push(record);
+  });
+
+  const dataRows = rawRows.filter(
     (r) =>
-      String(r["First Name"] ?? "").trim() ||
-      String(r["Last Name"] ?? "").trim() ||
-      String(r["Email"] ?? "").trim(),
+      (r["First Name"] ?? "").trim() ||
+      (r["Last Name"] ?? "").trim() ||
+      (r["Email"] ?? "").trim(),
   );
 
   if (dataRows.length === 0) {
@@ -114,17 +139,15 @@ export function parseInviteExcel(
   );
 
   const rows: BulkInviteRow[] = dataRows.map((r) => {
-    const roleName = String(r["Role"] ?? "").trim();
-    const type = String(r["Membership Type"] ?? "")
-      .trim()
-      .toUpperCase();
+    const roleName = (r["Role"] ?? "").trim();
+    const type = (r["Membership Type"] ?? "").trim().toUpperCase();
     const matchedRole = roleByName.get(roleName.toLowerCase());
 
     const row: BulkInviteRow = {
       id: crypto.randomUUID(),
-      firstName: String(r["First Name"] ?? "").trim(),
-      lastName: String(r["Last Name"] ?? "").trim(),
-      email: String(r["Email"] ?? "").trim(),
+      firstName: (r["First Name"] ?? "").trim(),
+      lastName: (r["Last Name"] ?? "").trim(),
+      email: (r["Email"] ?? "").trim(),
       roleId: matchedRole?.id ?? "",
       roleName: matchedRole?.name ?? roleName,
       type:

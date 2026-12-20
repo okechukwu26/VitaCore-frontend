@@ -87,7 +87,7 @@ export default function PatientLayout({
                 </span>
                 <Badge
                   variant="outline"
-                  className="bg-success-subtle text-success dark:text-success border-success text-xs font-bold py-0"
+                  className="bg-success-subtle text-success dark:text-success border-success text-xs font-semibold py-0"
                 >
                   <ShieldCheck className="size-3 mr-1" />
                   Patient Portal

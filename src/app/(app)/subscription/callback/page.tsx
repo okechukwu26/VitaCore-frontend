@@ -181,7 +181,7 @@ function CallbackContent() {
 
         {/* Verification in Progress */}
         {status === "verifying" && (
-          <Card className="rounded-lg border-border bg-card shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+          <Card className="rounded-lg border-border bg-card  overflow-hidden animate-in fade-in zoom-in-95 duration-300">
             <CardHeader className="text-center pb-4 pt-8">
               <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-accent text-primary mb-4 border border-primary">
                 <RefreshCw className="size-8 animate-spin" />
@@ -197,7 +197,7 @@ function CallbackContent() {
               <div className="rounded-lg border border-border bg-muted p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Transaction Reference</span>
-                  <span className="font-mono font-bold text-foreground truncate max-w-[200px]">
+                  <span className="font-mono font-semibold text-foreground truncate max-w-[200px]">
                     {referenceParam}
                   </span>
                 </div>
@@ -225,7 +225,7 @@ function CallbackContent() {
 
         {/* Success & Celebration State */}
         {status === "success" && (
-          <Card className="rounded-lg border-success bg-card shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-400">
+          <Card className="rounded-lg border-success bg-card  overflow-hidden animate-in fade-in zoom-in-95 duration-400">
             <div className="h-2 bg-primary" />
             <CardHeader className="text-center pb-4 pt-8">
               <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-success-subtle text-success dark:text-success mb-4 border border-success">
@@ -254,7 +254,7 @@ function CallbackContent() {
                     <span className="font-semibold text-foreground">{planName}</span>
                     <Badge
                       variant="outline"
-                      className="bg-accent text-primary border-primary text-xs font-bold py-0"
+                      className="bg-accent text-primary border-primary text-xs font-semibold py-0"
                     >
                       {planTier}
                     </Badge>
@@ -270,7 +270,7 @@ function CallbackContent() {
 
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="text-muted-foreground">Status</span>
-                  <span className="font-bold text-success dark:text-success flex items-center gap-1.5">
+                  <span className="font-semibold text-success dark:text-success flex items-center gap-1.5">
                     <span className="size-2 rounded-full bg-success" />
                     Active
                   </span>
@@ -302,7 +302,7 @@ function CallbackContent() {
 
         {/* Pending Provider Confirmation */}
         {status === "pending" && (
-          <Card className="rounded-lg border-warning bg-card shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+          <Card className="rounded-lg border-warning bg-card  overflow-hidden animate-in fade-in zoom-in-95 duration-300">
             <CardHeader className="text-center pb-4 pt-8">
               <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-warning-subtle text-warning dark:text-warning mb-4 border border-warning">
                 <RefreshCw className="size-8" />
@@ -317,7 +317,7 @@ function CallbackContent() {
 
             <CardContent className="space-y-4 px-6 pb-6 text-center">
               <div className="rounded-lg border border-border bg-muted p-4 text-xs text-muted-foreground">
-                Reference: <span className="font-mono font-bold text-foreground">{referenceParam}</span>
+                Reference: <span className="font-mono font-semibold text-foreground">{referenceParam}</span>
               </div>
             </CardContent>
 
@@ -352,7 +352,7 @@ function CallbackContent() {
 
         {/* Failed Verification State */}
         {status === "failed" && (
-          <Card className="rounded-lg border-destructive bg-card shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+          <Card className="rounded-lg border-destructive bg-card  overflow-hidden animate-in fade-in zoom-in-95 duration-300">
             <CardHeader className="text-center pb-4 pt-8">
               <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-destructive-subtle text-destructive dark:text-destructive mb-4 border border-destructive">
                 <AlertCircle className="size-8" />

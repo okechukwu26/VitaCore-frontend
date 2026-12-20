@@ -14,7 +14,7 @@ export default function MemberDetailPage() {
   return (
     <div className="min-h-screen">
       <div className="rounded-lg p-3 sm:p-5">
-        <div className="rounded-lg border border-black/5 bg-white p-4 shadow-sm sm:p-6">
+        <div className="rounded-lg border border-border bg-card p-4  sm:p-6">
           <Button
             type="button"
             variant="ghost"
