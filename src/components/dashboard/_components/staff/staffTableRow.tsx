@@ -1,6 +1,7 @@
 import { Building2, Calendar, Edit2, Eye, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/dashboard/_components/profile-avatar-upload";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   EMPLOYMENT_TYPES,
@@ -50,9 +51,12 @@ export function StaffTableRow({
       {/* Identity */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">
-            {staffInitials(staff)}
-          </div>
+          <UserAvatar
+            src={staff.membership.user.profileUrl}
+            alt={staffFullName(staff)}
+            initials={staffInitials(staff)}
+            className="h-9 w-9"
+          />
           <div className="min-w-0">
             <div className="truncate font-semibold text-foreground">
               {staffFullName(staff)}

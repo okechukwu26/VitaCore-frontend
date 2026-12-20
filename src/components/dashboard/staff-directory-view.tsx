@@ -647,6 +647,7 @@ function CredentialApprovalsTab() {
 }
 
 // ─── Main Staff Directory View ───────────────────────────────────────────
+// ─── Main Staff Directory View ───────────────────────────────────────────
 export function StaffDirectoryView() {
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const hasAnyPermission = useAuthStore((s) => s.hasAnyPermission);
@@ -738,8 +739,13 @@ export function StaffDirectoryView() {
         ? "approvals"
         : "directory";
 
+  const triggerClass =
+    "gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground " +
+    "data-[state=active]:bg-primary/10 data-[state=active]:text-primary " +
+    "data-[state=active]:shadow-none";
+
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground">
@@ -753,32 +759,42 @@ export function StaffDirectoryView() {
         </div>
       </div>
 
-      <Tabs defaultValue={defaultTab} className="space-y-4">
-        <TabsList>
-          {canViewDirectory && (
-            <TabsTrigger value="directory">Staff directory</TabsTrigger>
-          )}
-          {canViewAssignments && (
-            <TabsTrigger value="assignments" className="gap-1.5">
-              <MapPin className="h-3.5 w-3.5" />
-              Location assignments
-            </TabsTrigger>
-          )}
-          {canApproveCredentials && (
-            <TabsTrigger value="approvals" className="gap-1.5">
-              <FileCheck2 className="h-3.5 w-3.5" />
-              Credential approvals
-              {pendingCount > 0 && (
-                <Badge className="ml-1 border-warning bg-warning-subtle px-1.5 py-0 text-xs text-warning tabular-nums">
-                  {pendingCount}
-                </Badge>
-              )}
-            </TabsTrigger>
-          )}
-        </TabsList>
+      <Tabs
+        defaultValue={defaultTab}
+        orientation="horizontal"
+        className="flex w-full min-w-0 flex-col gap-4"
+      >
+        {/* Tab bar: its own block at the top */}
+        <div className="w-full overflow-x-auto rounded-xl border border-border bg-card p-1.5">
+          <TabsList className="flex h-auto w-full min-w-max justify-start gap-1 bg-transparent p-0">
+            {canViewDirectory && (
+              <TabsTrigger value="directory" className={triggerClass}>
+                <Users className="h-4 w-4" />
+                Staff directory
+              </TabsTrigger>
+            )}
+            {canViewAssignments && (
+              <TabsTrigger value="assignments" className={triggerClass}>
+                <MapPin className="h-4 w-4" />
+                Location assignments
+              </TabsTrigger>
+            )}
+            {canApproveCredentials && (
+              <TabsTrigger value="approvals" className={triggerClass}>
+                <FileCheck2 className="h-4 w-4" />
+                Credential approvals
+                {pendingCount > 0 && (
+                  <Badge className="ml-1 border-warning bg-warning-subtle px-1.5 py-0 text-xs text-warning tabular-nums">
+                    {pendingCount}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </div>
 
         {canViewDirectory && (
-          <TabsContent value="directory" className="space-y-6">
+          <TabsContent value="directory" className="mt-0 space-y-6">
             <StaffSummaryCards staff={staff} total={total} />
 
             <Card className="border-border">
@@ -840,13 +856,13 @@ export function StaffDirectoryView() {
         )}
 
         {canViewAssignments && (
-          <TabsContent value="assignments">
+          <TabsContent value="assignments" className="mt-0">
             <LocationAssignmentsTab />
           </TabsContent>
         )}
 
         {canApproveCredentials && (
-          <TabsContent value="approvals">
+          <TabsContent value="approvals" className="mt-0">
             <CredentialApprovalsTab />
           </TabsContent>
         )}

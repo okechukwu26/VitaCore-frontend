@@ -25,6 +25,7 @@ import { useMyStaffProfileQuery } from "@/hooks/query/operations";
 import { useMyStaffAssignments } from "@/hooks/query/staff-assignment";
 import { useMyCredentials } from "@/hooks/query/staff-credential";
 import { useAuthStore } from "@/stores/auth-store";
+import { ProfileAvatarUpload } from "./_components/profile-avatar-upload";
 import {
   CredentialList,
   CredentialUploadForm,
@@ -151,14 +152,17 @@ export function MyCredentialsView() {
 
       {/* Staff Profile Summary */}
       <Card className="border-border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <UserCheck className="h-4 w-4 text-primary" />
-            Staff profile summary
-          </CardTitle>
-          <CardDescription>
-            Profile updates are managed by staff with profile update authority.
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <UserCheck className="h-4 w-4 text-primary" />
+              Staff profile summary
+            </CardTitle>
+            <CardDescription>
+              Profile updates are managed by staff with profile update authority.
+            </CardDescription>
+          </div>
+          <ProfileAvatarUpload variant="profile" />
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">

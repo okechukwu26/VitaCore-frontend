@@ -1,6 +1,7 @@
 import { Building2, Calendar, Edit2, Eye, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/dashboard/_components/profile-avatar-upload";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   EMPLOYMENT_TYPES,
@@ -50,9 +51,12 @@ export function StaffCard({
       {/* Identity + status */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">
-            {staffInitials(staff)}
-          </div>
+          <UserAvatar
+            src={staff.membership.user.profileUrl}
+            alt={staffFullName(staff)}
+            initials={staffInitials(staff)}
+            className="h-10 w-10"
+          />
           <div className="min-w-0">
             <div className="truncate font-semibold text-foreground">
               {staffFullName(staff)}

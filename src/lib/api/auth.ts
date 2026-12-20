@@ -39,6 +39,7 @@ export type LoginResult = {
     lastName: string;
     email: string;
     hasChangePassword: boolean;
+    profileUrl?: string | null;
   };
   tenant: {
     id: string;
@@ -251,6 +252,14 @@ export async function ChangeUserPassword(payload: {
   return apiClient.post("/auth/change-password", payload);
 }
 
+export async function updateProfileImage(
+  profileUrl: string,
+): Promise<{ profileUrl: string }> {
+  return unwrapApiResponse<{ profileUrl: string }>(
+    apiClient.patch("/auth/profile-image", { profileUrl }),
+  );
+}
+
 export const AuthApi = {
   identifyUser,
   loginUser,
@@ -262,4 +271,5 @@ export const AuthApi = {
   forgetPassword,
   resetPassword,
   ChangeUserPassword,
+  updateProfileImage,
 };

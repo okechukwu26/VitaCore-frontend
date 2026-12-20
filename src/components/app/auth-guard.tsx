@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ProfileAvatarUpload } from "@/components/dashboard/_components/profile-avatar-upload";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRolesQuery } from "@/hooks";
 import { useAttendanceSSE } from "@/hooks/useAttendanceSSE";
@@ -257,13 +258,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/"
               className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hidden md:inline-block"
             >
               Marketing site
             </Link>
+
+            <ProfileAvatarUpload variant="header" />
 
             {/* Icon-only on mobile, label appears from sm breakpoint up */}
             <Button
