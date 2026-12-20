@@ -7,9 +7,19 @@ import {
   FileText,
   FlaskConical,
   Pencil,
+  ShieldAlert,
+  ShieldCheck,
   Stethoscope,
   Trash2,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { usePatientConsentsQuery } from "@/hooks/query/compliance";
+import {
+  useCaptureConsentMutation,
+  useWithdrawConsentMutation,
+} from "@/hooks/mutation/compliance";
+import { BreakGlassDialog } from "../compliance/BreakGlassDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -143,6 +153,14 @@ export function PatientDetailsDialog({
   onInvitePortal,
 }: PatientDetailsDialogProps) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [breakGlassOpen, setBreakGlassOpen] = useState(false);
+  const [consentPurpose, setConsentPurpose] = useState("");
+  const [consentScope, setConsentScope] = useState("");
+
+  const { data: consents = [], refetch: refetchConsents } =
+    usePatientConsentsQuery(patient?.id, Boolean(open && patient?.id));
+  const captureConsentMutation = useCaptureConsentMutation();
+  const withdrawConsentMutation = useWithdrawConsentMutation();
 
   const { data: appointments = [] } = usePatientAppointmentsQuery(
     patient?.id,
@@ -272,6 +290,9 @@ export function PatientDetailsDialog({
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {prescriptions.length + labReports.length}
                 </span>
+              </TabsTrigger>
+              <TabsTrigger value="privacy" className={`${TAB_TRIGGER} gap-2`}>
+                Privacy &amp; consents
               </TabsTrigger>
             </TabsList>
 
@@ -514,9 +535,155 @@ export function PatientDetailsDialog({
                 )}
               </div>
             </TabsContent>
+
+            <TabsContent
+              value="privacy"
+              className="w-full min-w-0 flex-none space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
+                <div>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                    <ShieldAlert className="h-4 w-4 text-destructive" />
+                    Emergency break-glass access
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Temporarily unlock restricted clinical categories for urgent
+                    care. Fully audited and alerts administrators.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => setBreakGlassOpen(true)}
+                >
+                  Break-glass access
+                </Button>
+              </div>
+
+              <Section title="Patient consents (NDPA)">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!consentPurpose.trim() || !consentScope.trim()) return;
+                    captureConsentMutation.mutate(
+                      {
+                        patientId: patient.id,
+                        purpose: consentPurpose.trim(),
+                        scope: consentScope.trim(),
+                      },
+                      {
+                        onSuccess: () => {
+                          setConsentPurpose("");
+                          setConsentScope("");
+                          refetchConsents();
+                        },
+                      },
+                    );
+                  }}
+                  className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
+                >
+                  <div className="space-y-1">
+                    <Label htmlFor="cPurpose" className="text-xs">
+                      Purpose
+                    </Label>
+                    <Input
+                      id="cPurpose"
+                      value={consentPurpose}
+                      onChange={(e) => setConsentPurpose(e.target.value)}
+                      placeholder="e.g. Treatment & diagnostics"
+                      className="h-9 text-xs"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="cScope" className="text-xs">
+                      Scope
+                    </Label>
+                    <Input
+                      id="cScope"
+                      value={consentScope}
+                      onChange={(e) => setConsentScope(e.target.value)}
+                      placeholder="e.g. EMR, Lab, Prescriptions"
+                      className="h-9 text-xs"
+                      required
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={captureConsentMutation.isPending}
+                      className="h-9 w-full gap-1.5"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Record consent
+                    </Button>
+                  </div>
+                </form>
+
+                {consents.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No consent records captured for this patient yet.
+                  </p>
+                ) : (
+                  <ul className="divide-y rounded-md border">
+                    {consents.map((c) => (
+                      <li
+                        key={c.id}
+                        className="flex items-center justify-between gap-3 p-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-medium text-foreground">
+                            {c.purpose}
+                          </p>
+                          <p className="text-muted-foreground">
+                            Scope: {c.scope} · Granted{" "}
+                            {new Date(c.grantedAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              CHIP,
+                              c.status === "GRANTED"
+                                ? "bg-success-subtle text-success"
+                                : "bg-destructive-subtle text-destructive",
+                            )}
+                          >
+                            {c.status}
+                          </span>
+                          {c.status === "GRANTED" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-xs"
+                              disabled={withdrawConsentMutation.isPending}
+                              onClick={() =>
+                                withdrawConsentMutation.mutate(
+                                  { id: c.id, patientId: patient.id },
+                                  { onSuccess: () => refetchConsents() },
+                                )
+                              }
+                            >
+                              Withdraw
+                            </Button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Section>
+            </TabsContent>
           </Tabs>
         </div>
       </DialogContent>
+      <BreakGlassDialog
+        open={breakGlassOpen}
+        patientId={patient.id}
+        patientName={getFullName(patient)}
+        onClose={() => setBreakGlassOpen(false)}
+      />
     </Dialog>
   );
 }

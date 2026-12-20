@@ -174,6 +174,7 @@ export async function loginUser(input: {
   tenantId: string;
   email: string;
   password: string;
+  mfaCode?: string;
 }): Promise<LoginResult> {
   return unwrapApiResponse(apiClient.post("/auth/login", input));
 }

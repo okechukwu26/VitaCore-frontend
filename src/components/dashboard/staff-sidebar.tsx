@@ -85,6 +85,7 @@ export type SidebarTabKey =
   | "roles"
   | "users"
   | "audit-log"
+  | "compliance"
   | "settings";
 
 export interface NavItemConfig {
@@ -396,6 +397,12 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         label: "Audit log",
         icon: FileText,
         requiredPermissions: ["audit:log:read"],
+      },
+      {
+        key: "compliance",
+        label: "Compliance & privacy",
+        icon: ShieldCheck,
+        requiredPermissions: ["system-settings:read", "audit:log:read"],
       },
       {
         key: "settings",

@@ -29,6 +29,7 @@ import {
   CredentialList,
   CredentialUploadForm,
 } from "./_components/staff/credentialsPanel";
+import { MfaSecurityCard } from "./_components/compliance/MfaSecurityCard";
 import {
   EMPLOYMENT_TYPES,
   formatDate,
@@ -281,6 +282,9 @@ export function MyCredentialsView() {
           )}
         </CardContent>
       </Card>
+
+      {/* Two-Factor Authentication */}
+      <MfaSecurityCard />
 
       {/* Credentials Upload & Tracking */}
       <Card className="border-border">

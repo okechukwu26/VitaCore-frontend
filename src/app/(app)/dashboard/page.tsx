@@ -41,6 +41,7 @@ import { CalendarView } from "@/components/dashboard/calendar-view";
 import { LeaveRequestsView } from "@/components/dashboard/leave-requests-view";
 import { ShiftSwapsView } from "@/components/dashboard/_components/rota/shift/ShiftSwapsView";
 import { AuditLogView } from "@/components/dashboard/audit-log-view";
+import { ComplianceView } from "@/components/dashboard/compliance-view";
 import { TenantSettingsView } from "@/components/dashboard/tenant-settings-view";
 import Users from "@/components/dashboard/user.invite";
 
@@ -173,6 +174,8 @@ export default function StaffDashboardPage() {
         return <Users defaultTab={usersDefaultTab} />;
       case "audit-log":
         return <AuditLogView />;
+      case "compliance":
+        return <ComplianceView />;
       case "settings":
         return <TenantSettingsView />;
 

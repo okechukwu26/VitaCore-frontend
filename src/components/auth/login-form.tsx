@@ -67,6 +67,11 @@ export function LoginForm() {
   const [tenants, setTenants] = useState<TenantSummary[]>([]);
   const [credentials, setCredentials] = useState<LoginFormValues | null>(null);
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [mfaChallenge, setMfaChallenge] = useState<{
+    tenantId: string;
+    values: LoginFormValues;
+  } | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   const [patientTenants, setPatientTenants] = useState<PatientTenantSummary[]>(
     [],
@@ -109,6 +114,7 @@ export function LoginForm() {
   async function completeStaffLogin(
     tenantId: string,
     values: LoginFormValues,
+    submittedMfaCode?: string,
   ): Promise<void> {
     setSelectedTenantId(tenantId);
     loginUserMutation.mutate(
@@ -116,9 +122,12 @@ export function LoginForm() {
         tenantId,
         email: values.email,
         password: values.password,
+        ...(submittedMfaCode ? { mfaCode: submittedMfaCode } : {}),
       },
       {
         onSuccess: (session) => {
+          setMfaChallenge(null);
+          setMfaCode("");
           if (!session?.user?.hasChangePassword) {
             router.push("/change-password");
             return;
@@ -142,8 +151,16 @@ export function LoginForm() {
             }
           }
         },
-        onError: () => {
+        onError: (err: unknown) => {
           setSelectedTenantId(null);
+          const msg = String(
+            (err as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message ?? "",
+          ).toLowerCase();
+          if (msg.includes("mfa code is required")) {
+            setShowTenantModal(false);
+            setMfaChallenge({ tenantId, values });
+          }
         },
       },
     );
@@ -457,6 +474,74 @@ export function LoginForm() {
               Cancel
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MFA verification modal */}
+      <Dialog
+        open={Boolean(mfaChallenge)}
+        onOpenChange={(open) => {
+          if (!open && !loginUserMutation.isPending) {
+            setMfaChallenge(null);
+            setMfaCode("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md shadow-lg">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">
+              Two-factor authentication
+            </DialogTitle>
+            <DialogDescription className="text-sm">
+              Enter the 6-digit code from your authenticator app or a backup
+              recovery code.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!mfaChallenge || !mfaCode.trim()) return;
+              completeStaffLogin(
+                mfaChallenge.tenantId,
+                mfaChallenge.values,
+                mfaCode.trim(),
+              );
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="loginMfaCode">Verification code</Label>
+              <Input
+                id="loginMfaCode"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                placeholder="123456"
+                autoComplete="one-time-code"
+                required
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loginUserMutation.isPending}
+                onClick={() => {
+                  setMfaChallenge(null);
+                  setMfaCode("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={loginUserMutation.isPending || !mfaCode.trim()}
+              >
+                {loginUserMutation.isPending ? "Verifying..." : "Verify & sign in"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

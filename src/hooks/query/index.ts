@@ -27,3 +27,4 @@ export * from "./calendar";
 export * from "./encounters";
 export * from "./staff-assignment";
 export * from "./staff-credential";
+export * from "./compliance";
