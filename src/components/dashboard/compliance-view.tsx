@@ -12,6 +12,7 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Timer,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,11 @@ import type {
   BreachStatus,
   DataSubjectRequestType,
 } from "@/lib/api/compliance";
+
+const tabTriggerClass =
+  "gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground " +
+  "data-[state=active]:bg-primary/10 data-[state=active]:text-primary " +
+  "data-[state=active]:shadow-none";
 
 export function ComplianceView() {
   const { data: dashboard, isLoading, refetch } = useComplianceDashboardQuery();
@@ -145,7 +151,8 @@ export function ComplianceView() {
   }
 
   return (
-    <div className="space-y-6">
+    // CHANGED: w-full min-w-0 so content can't overflow the header divider
+    <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground">
@@ -263,22 +270,36 @@ export function ComplianceView() {
         </Card>
       </div>
 
-      <Tabs defaultValue="dsr" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="dsr">Data subject requests</TabsTrigger>
-          <TabsTrigger value="retention">Retention policies</TabsTrigger>
-          <TabsTrigger value="breaches" className="gap-1.5">
-            Breach incidents
-            {(dashboard?.openBreaches ?? 0) > 0 && (
-              <Badge className="border-destructive bg-destructive-subtle px-1.5 py-0 text-xs text-destructive tabular-nums">
-                {dashboard?.openBreaches}
-              </Badge>
-            )}
-          </TabsTrigger>
-        </TabsList>
+      {/* CHANGED: explicit column layout + tab bar in its own block */}
+      <Tabs
+        defaultValue="dsr"
+        orientation="horizontal"
+        className="flex w-full min-w-0 flex-col gap-4"
+      >
+        <div className="w-full overflow-x-auto rounded-xl border border-border bg-card p-1.5">
+          <TabsList className="flex h-auto w-full min-w-max justify-start gap-1 bg-transparent p-0">
+            <TabsTrigger value="dsr" className={tabTriggerClass}>
+              <Database className="h-4 w-4" />
+              Data subject requests
+            </TabsTrigger>
+            <TabsTrigger value="retention" className={tabTriggerClass}>
+              <Timer className="h-4 w-4" />
+              Retention policies
+            </TabsTrigger>
+            <TabsTrigger value="breaches" className={tabTriggerClass}>
+              <AlertOctagon className="h-4 w-4" />
+              Breach incidents
+              {(dashboard?.openBreaches ?? 0) > 0 && (
+                <Badge className="ml-1 border-destructive bg-destructive-subtle px-1.5 py-0 text-xs text-destructive tabular-nums">
+                  {dashboard?.openBreaches}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* DSR Tab */}
-        <TabsContent value="dsr" className="space-y-4">
+        <TabsContent value="dsr" className="mt-0 space-y-4">
           <Card className="border-border">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
@@ -382,7 +403,7 @@ export function ComplianceView() {
                         <Badge
                           className={
                             d.status === "COMPLETED" ||
-                            d.status === "RESTRICTED_CLINICAL"
+                              d.status === "RESTRICTED_CLINICAL"
                               ? "border-success bg-success-subtle text-success"
                               : d.status === "REJECTED"
                                 ? "border-destructive bg-destructive-subtle text-destructive"
@@ -438,7 +459,7 @@ export function ComplianceView() {
         </TabsContent>
 
         {/* Retention Policies Tab */}
-        <TabsContent value="retention">
+        <TabsContent value="retention" className="mt-0">
           <Card className="border-border">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
@@ -533,7 +554,7 @@ export function ComplianceView() {
         </TabsContent>
 
         {/* Breaches Tab */}
-        <TabsContent value="breaches" className="space-y-4">
+        <TabsContent value="breaches" className="mt-0 space-y-4">
           <Card className="border-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base font-semibold">

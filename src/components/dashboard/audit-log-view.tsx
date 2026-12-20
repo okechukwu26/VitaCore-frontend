@@ -66,7 +66,7 @@ export function AuditLogView() {
     ...log,
     actor: log.actorUser
       ? `${log.actorUser.firstName || ""} ${log.actorUser.lastName || ""}`.trim() ||
-        log.actorUser.email
+      log.actorUser.email
       : log.actorUserId || "System",
     details: log.summary || "-",
     timestamp: log.createdAt,
@@ -355,9 +355,7 @@ export function AuditLogView() {
                         <div className="font-medium text-foreground">
                           {log.entityType}
                         </div>
-                        <div className="font-mono text-xs text-muted-foreground">
-                          {log.entityId}
-                        </div>
+
                       </td>
                       <td className="max-w-xs px-4 py-3 text-xs text-muted-foreground">
                         <div className="truncate text-foreground">

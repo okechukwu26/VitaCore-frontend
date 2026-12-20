@@ -19,7 +19,9 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnnouncementBanner } from "@/components/dashboard/_components/announcement-banner";
 import { ProfileAvatarUpload } from "@/components/dashboard/_components/profile-avatar-upload";
+import { useTicketNotificationsQuery } from "@/hooks/query/ticket-admin";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRolesQuery } from "@/hooks";
 import { useAttendanceSSE } from "@/hooks/useAttendanceSSE";
@@ -174,6 +176,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     (state) => state.getDisplayRoleLabel,
   );
   const isOwner = useAuthStore((state) => state.isOwner());
+  const canAccessAdminConsole = useAuthStore(
+    (state) =>
+      state.isOwnerOrAdmin() ||
+      state.hasAnyPermission([
+        "ticket:read",
+        "ticket:manage",
+        "admin:analytics:read",
+        "admin:audit:read",
+        "admin:announcement:manage",
+        "admin:feature-flag:manage",
+        "system:monitoring:read",
+      ]),
+  );
+  const { data: notifications = [] } = useTicketNotificationsQuery(true);
+  const unreadNotificationCount = notifications.filter((n) => !n.isRead).length;
 
   const displayLabel = getDisplayRoleLabel();
   const displayName = user
@@ -240,11 +257,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </span>
                 <Badge
                   variant="outline"
-                  className={`hidden xs:inline-flex shrink-0 text-xs sm:text-xs font-bold py-0 px-1.5 ${
-                    isOwner
-                      ? "bg-accent text-primary border-primary"
-                      : "bg-muted text-muted-foreground border-border"
-                  }`}
+                  className={`hidden xs:inline-flex shrink-0 text-xs sm:text-xs font-bold py-0 px-1.5 ${isOwner
+                    ? "bg-accent text-primary border-primary"
+                    : "bg-muted text-muted-foreground border-border"
+                    }`}
                 >
                   {isOwner && (
                     <ShieldCheck className="size-2.5 sm:size-3 mr-1" />
@@ -259,6 +275,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              href="/portal/feedback"
+              className="relative inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <span>Feedback</span>
+              {unreadNotificationCount > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                  {unreadNotificationCount}
+                </span>
+              )}
+            </Link>
+
+
+
             <Link
               href="/"
               className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hidden md:inline-block"
@@ -282,6 +312,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
+
+      <AnnouncementBanner />
 
       <div className="flex flex-1 overflow-hidden">{children}</div>
     </div>
