@@ -14,7 +14,6 @@ export interface SubscriptionSnapshot {
 export function isTrialExpired(
   subscription?: SubscriptionSnapshot | null,
 ): boolean {
-  console.log(subscription);
   if (!subscription) return false;
   const now = Date.now();
 

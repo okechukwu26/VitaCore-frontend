@@ -199,15 +199,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   useAttendanceSSE();
 
-  const { data: liveSub } = useGetCurrentSubscription();
-  const trialEndsAt =
-    liveSub?.trialEndsAt || tenant?.currentSubscription?.trialEndsAt;
+  const { data: liveSub } = useGetCurrentSubscription({
+    enabled: Boolean(user && tenant),
+  });
+  const activeSub = liveSub ?? tenant?.currentSubscription;
+  const subStatus = activeSub?.status;
+  const trialEndsAt = activeSub?.trialEndsAt;
 
   useEffect(() => {
-    if (liveSub?.status === "ACTIVE") {
+    // Only enforce trial countdown when the subscription is actually TRIALING.
+    // An ACTIVE (paid) subscription may still carry a historical trialEndsAt date.
+    if (subStatus !== "TRIALING" || !trialEndsAt) {
       return;
     }
-    if (!trialEndsAt) return;
 
     const expiryTime = new Date(trialEndsAt).getTime();
     if (isNaN(expiryTime)) return;
@@ -230,7 +234,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       }, remaining);
       return () => clearTimeout(timer);
     }
-  }, [trialEndsAt, router]);
+  }, [subStatus, trialEndsAt, router]);
 
   function handleSignOut() {
     clearSession();

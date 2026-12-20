@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
+import { Check, Copy, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,18 @@ export function MfaSecurityCard() {
   const [verifyCode, setVerifyCode] = useState("");
   const [disableCode, setDisableCode] = useState("");
   const [showDisable, setShowDisable] = useState(false);
+  const [copiedSecret, setCopiedSecret] = useState(false);
+
+  async function handleCopySecret(secret: string) {
+    try {
+      await navigator.clipboard.writeText(secret);
+      setCopiedSecret(true);
+      toast.success("Secret key copied");
+      setTimeout(() => setCopiedSecret(false), 2000);
+    } catch {
+      toast.error("Could not copy secret key");
+    }
+  }
 
   function handleStartSetup() {
     setupMutation.mutate(undefined, {
@@ -111,8 +124,27 @@ export function MfaSecurityCard() {
                   Use Google Authenticator, Authy, or 1Password with this manual
                   setup key:
                 </p>
-                <div className="mt-1 rounded-md border border-border bg-card px-3 py-2 font-mono text-xs text-foreground break-all">
-                  {setupData.secret}
+                <div className="mt-1 flex items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 font-mono text-xs text-foreground break-all">
+                  <span>{setupData.secret}</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleCopySecret(setupData.secret)}
+                    className="h-7 shrink-0 gap-1 px-2 text-xs"
+                  >
+                    {copiedSecret ? (
+                      <>
+                        <Check className="size-3.5 text-success" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
 
@@ -140,9 +172,14 @@ export function MfaSecurityCard() {
                   </Label>
                   <Input
                     id="mfaConfirmCode"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     value={verifyCode}
-                    onChange={(e) => setVerifyCode(e.target.value)}
+                    onChange={(e) =>
+                      setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
                     placeholder="123456"
+                    maxLength={6}
                     required
                   />
                 </div>

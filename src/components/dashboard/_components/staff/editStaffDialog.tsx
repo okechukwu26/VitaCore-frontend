@@ -40,21 +40,30 @@ import {
   type StaffProfile,
 } from "./types";
 
+type EditTab = "profile" | "assignments" | "credentials";
+
+const EDIT_FORM_ID = "edit-staff-form";
+
+const triggerClass =
+  "gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground " +
+  "data-[state=active]:bg-primary/10 data-[state=active]:text-primary " +
+  "data-[state=active]:shadow-none";
+
 const orNull = (v: string) => (v.trim() === "" ? null : v.trim());
 
 function ProfileTab({
   staff,
   canEdit,
+  updateMutation,
   onClose,
   refetch,
 }: {
   staff: StaffProfile;
   canEdit: boolean;
+  updateMutation: ReturnType<typeof useUpdateStaffProfileMutation>;
   onClose: () => void;
   refetch: () => void;
 }) {
-  const updateMutation = useUpdateStaffProfileMutation(staff.id);
-
   const [form, setForm] = useState({
     jobTitle: staff.jobTitle ?? "",
     specialty: staff.specialty ?? "",
@@ -174,18 +183,12 @@ function ProfileTab({
             </dd>
           </div>
         </dl>
-
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            Close
-          </Button>
-        </DialogFooter>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form id={EDIT_FORM_ID} onSubmit={handleSubmit} className="space-y-4">
       <LocationDepartmentSelect
         locationId={form.locationId}
         departmentId={form.departmentId}
@@ -269,15 +272,6 @@ function ProfileTab({
           </Select>
         </div>
       </div>
-
-      <DialogFooter className="pt-2">
-        <Button type="button" variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={updateMutation.isPending}>
-          {updateMutation.isPending ? "Updating..." : "Save changes"}
-        </Button>
-      </DialogFooter>
     </form>
   );
 }
@@ -349,13 +343,15 @@ export function EditStaffDialog({
   refetch,
 }: {
   staff: StaffProfile;
-  initialTab?: "profile" | "assignments" | "credentials";
+  initialTab?: EditTab;
   onClose: () => void;
   refetch: () => void;
 }) {
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const hasAnyPermission = useAuthStore((s) => s.hasAnyPermission);
   const member = useAuthStore((s) => s.member);
+
+  const updateMutation = useUpdateStaffProfileMutation(staff.id);
 
   const isOwnProfile = member?.id === staff.membership.id;
   const canEditProfile = hasPermission("staff-profile:update");
@@ -380,7 +376,7 @@ export function EditStaffDialog({
   const canUploadCredential = hasPermission("staff-credential:upload");
   const canApproveCredential = hasPermission("staff-credential:approve");
 
-  const resolvedDefaultTab =
+  const resolvedDefaultTab: EditTab =
     initialTab === "assignments" && canViewAssignments
       ? "assignments"
       : initialTab === "credentials" && canViewCredentials
@@ -393,10 +389,15 @@ export function EditStaffDialog({
               ? "credentials"
               : "profile";
 
+  const [activeTab, setActiveTab] = useState<EditTab>(resolvedDefaultTab);
+
+  // Save/Cancel only make sense on the editable profile form.
+  const showSave = canEditProfile && activeTab === "profile";
+
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto shadow-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90vh] w-full flex-col gap-0 overflow-hidden p-0 shadow-lg sm:max-w-2xl">
+        <DialogHeader className="px-6 pb-4 pt-6 pr-12">
           <DialogTitle>
             {canEditProfile ? "Manage staff profile" : "Staff record"}
           </DialogTitle>
@@ -407,46 +408,85 @@ export function EditStaffDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue={resolvedDefaultTab} className="mt-2">
-          <TabsList>
-            <TabsTrigger value="profile">Profile</TabsTrigger>
-            {canViewAssignments && (
-              <TabsTrigger value="assignments">Location assignments</TabsTrigger>
-            )}
-            {canViewCredentials && (
-              <TabsTrigger value="credentials">Credentials</TabsTrigger>
-            )}
-          </TabsList>
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as EditTab)}
+          orientation="horizontal"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          {/* Tab bar: own block at the top */}
+          <div className="overflow-x-auto border-b border-border px-6 pb-3">
+            <TabsList className="flex h-auto w-max min-w-full justify-start gap-1 bg-transparent p-0">
+              <TabsTrigger value="profile" className={triggerClass}>
+                Profile
+              </TabsTrigger>
+              {canViewAssignments && (
+                <TabsTrigger value="assignments" className={triggerClass}>
+                  Location assignments
+                </TabsTrigger>
+              )}
+              {canViewCredentials && (
+                <TabsTrigger value="credentials" className={triggerClass}>
+                  Credentials
+                </TabsTrigger>
+              )}
+            </TabsList>
+          </div>
 
-          <TabsContent value="profile" className="mt-4">
-            <ProfileTab
-              staff={staff}
-              canEdit={canEditProfile}
-              onClose={onClose}
-              refetch={refetch}
-            />
-          </TabsContent>
-
-          {canViewAssignments && (
-            <TabsContent value="assignments" className="mt-4">
-              <AssignmentsPanel
-                staffProfileId={staff.id}
-                canCreate={canCreateAssignment}
-                canUpdate={canUpdateAssignment}
-              />
-            </TabsContent>
-          )}
-
-          {canViewCredentials && (
-            <TabsContent value="credentials" className="mt-4">
-              <CredentialsTab
+          {/* Only this area scrolls */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+            <TabsContent value="profile" className="mt-0">
+              <ProfileTab
                 staff={staff}
-                canUpload={canUploadCredential}
-                canApprove={canApproveCredential}
+                canEdit={canEditProfile}
+                updateMutation={updateMutation}
+                onClose={onClose}
+                refetch={refetch}
               />
             </TabsContent>
-          )}
+
+            {canViewAssignments && (
+              <TabsContent value="assignments" className="mt-0">
+                <AssignmentsPanel
+                  staffProfileId={staff.id}
+                  canCreate={canCreateAssignment}
+                  canUpdate={canUpdateAssignment}
+                />
+              </TabsContent>
+            )}
+
+            {canViewCredentials && (
+              <TabsContent value="credentials" className="mt-0">
+                <CredentialsTab
+                  staff={staff}
+                  canUpload={canUploadCredential}
+                  canApprove={canApproveCredential}
+                />
+              </TabsContent>
+            )}
+          </div>
         </Tabs>
+
+        <DialogFooter className="border-t border-border px-6 py-4">
+          {showSave ? (
+            <>
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form={EDIT_FORM_ID}
+                disabled={updateMutation.isPending}
+              >
+                {updateMutation.isPending ? "Updating..." : "Save changes"}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="outline" onClick={onClose}>
+              Close
+            </Button>
+          )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

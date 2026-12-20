@@ -224,14 +224,16 @@ export function useHmoClaimsQuery(
 
 // Payroll
 export function usePayrollSummaryQuery(
+  cycleMonth?: string,
+  cycleYear?: string,
   options?: Omit<
     UseQueryOptions<PayrollSummary, Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["payroll", "summary"],
-    queryFn: PayrollApi.getSummary,
+    queryKey: ["payroll", "summary", cycleMonth ?? "", cycleYear ?? ""],
+    queryFn: () => PayrollApi.getSummary(cycleMonth, cycleYear),
     staleTime: 60 * 1000,
     ...options,
   });
