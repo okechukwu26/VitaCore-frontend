@@ -175,7 +175,7 @@ export function RoleManagementView() {
             <Button
               variant="destructive"
               size="sm"
-              disabled={deleteRoleMutation.isPending}
+              loading={deleteRoleMutation.isPending}
               onClick={handleDeleteRole}
               className="rounded-lg"
             >

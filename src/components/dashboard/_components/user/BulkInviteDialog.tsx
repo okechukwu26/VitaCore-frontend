@@ -85,7 +85,7 @@ export function BulkInviteDialog({
     setFileName(file.name);
 
     const buffer = await file.arrayBuffer();
-    const { rows: parsedRows, fileError: err } = parseInviteExcel(
+    const { rows: parsedRows, fileError: err } = await parseInviteExcel(
       buffer,
       roles,
     );
@@ -127,6 +127,7 @@ export function BulkInviteDialog({
   const canSubmit = rows.length > 0 && !hasErrors && !isSubmitting;
 
   const handleSubmit = () => {
+    if (isSubmitting || rows.length === 0 || hasErrors) return;
     submitInvites(
       rows.map((r) => ({
         firstName: r.firstName,
@@ -434,7 +435,8 @@ export function BulkInviteDialog({
             <Button
               type="button"
               onClick={handleSubmit}
-              disabled={!canSubmit}
+              loading={isSubmitting}
+              disabled={rows.length === 0 || hasErrors}
               className="h-10 rounded-lg px-5"
             >
               {isSubmitting

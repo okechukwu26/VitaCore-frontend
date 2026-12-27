@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 import {
   Radio,
   Microscope,
@@ -758,9 +759,9 @@ export function RadiologyView() {
                                 "Radiological examination authorized"}
                             </span>
                           </div>
-                          {rad.reportUrl && (
+                          {getSafeHttpUrl(rad.reportUrl) && (
                             <a
-                              href={rad.reportUrl}
+                              href={getSafeHttpUrl(rad.reportUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-info hover:underline flex items-center gap-1 font-semibold shrink-0"
@@ -896,7 +897,7 @@ export function RadiologyView() {
                       </span>
                     </div>
                     <a
-                      href={reportInput.reportUrl}
+                      href={getSafeHttpUrl(reportInput.reportUrl) ?? "#"}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline text-xs font-bold flex items-center gap-1 shrink-0"
@@ -1078,7 +1079,7 @@ export function RadiologyView() {
                       Captured Radiological Scan
                     </h4>
                     <a
-                      href={viewingReport.reportUrl}
+                      href={getSafeHttpUrl(viewingReport.reportUrl) ?? "#"}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs text-info hover:underline flex items-center gap-1 font-semibold"

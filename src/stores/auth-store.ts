@@ -54,6 +54,7 @@ export type AuthState = {
 
   updatePatientAccount: () => void;
   updateUser: () => void;
+  updateUserProfileImage: (profileUrl: string | null) => void;
   updateTenantSubscription: (subscription: any) => void;
   setPreviewRoleId: (roleId: string | null, permissions: string[]) => void;
   clearSession: () => void;
@@ -162,6 +163,10 @@ export const useAuthStore = create<AuthState>()(
           user: state.user
             ? { ...state.user, hasChangePassword: true }
             : state.user,
+        })),
+      updateUserProfileImage: (profileUrl: string | null) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, profileUrl } : state.user,
         })),
       updateTenantSubscription: (subscription: any) =>
         set((state) => ({

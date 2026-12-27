@@ -31,6 +31,7 @@ import { BillingInvoicesView } from "@/components/dashboard/billing-invoices-vie
 import { InsuranceHmoView } from "@/components/dashboard/insurance-hmo-view";
 import { PayrollView } from "@/components/dashboard/payroll-view";
 import { StaffDirectoryView } from "@/components/dashboard/staff-directory-view";
+import { MyCredentialsView } from "@/components/dashboard/my-credentials-view";
 import { RotaShiftsView } from "@/components/dashboard/rota-shifts-view";
 import { AttendanceLeaveView } from "@/components/dashboard/attendance-leave-view";
 import { MyEodView } from "@/components/dashboard/my-eod-view";
@@ -40,6 +41,7 @@ import { CalendarView } from "@/components/dashboard/calendar-view";
 import { LeaveRequestsView } from "@/components/dashboard/leave-requests-view";
 import { ShiftSwapsView } from "@/components/dashboard/_components/rota/shift/ShiftSwapsView";
 import { AuditLogView } from "@/components/dashboard/audit-log-view";
+import { ComplianceView } from "@/components/dashboard/compliance-view";
 import { TenantSettingsView } from "@/components/dashboard/tenant-settings-view";
 import Users from "@/components/dashboard/user.invite";
 
@@ -136,6 +138,8 @@ export default function StaffDashboardPage() {
       // Human Resources & Staff Management
       case "staff-directory":
         return <StaffDirectoryView />;
+      case "my-credentials":
+        return <MyCredentialsView />;
       case "my-calendar":
         return <CalendarView mine={true} />;
       case "facility-calendar":
@@ -170,6 +174,8 @@ export default function StaffDashboardPage() {
         return <Users defaultTab={usersDefaultTab} />;
       case "audit-log":
         return <AuditLogView />;
+      case "compliance":
+        return <ComplianceView />;
       case "settings":
         return <TenantSettingsView />;
 

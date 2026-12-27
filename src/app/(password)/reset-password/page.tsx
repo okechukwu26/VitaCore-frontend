@@ -127,11 +127,11 @@ const ResetPassword = () => {
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
         <a href="/" className="flex items-center gap-2.5">
           <VitalCoreMark size={32} />
-          <span className="text-lg font-bold text-gray-900">VitalCore</span>
+          <span className="text-lg font-semibold text-foreground">VitalCore</span>
         </a>
         <a
           href="/"
-          className="flex items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
+          className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft size={15} />
           Back to home
@@ -140,22 +140,22 @@ const ResetPassword = () => {
 
       {/* card */}
       <main className="flex items-start justify-center px-4 pb-16 pt-12 sm:pt-20">
-        <div className="w-full max-w-md rounded-lg border border-gray-100 bg-white p-8 shadow-lg sm:p-10">
+        <div className="w-full max-w-md rounded-lg border border-border bg-card p-8  sm:p-10">
           {done ? (
             <div className="text-center">
               <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
                 <CheckCircle2 size={28} className="text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-semibold text-foreground">
                 Password reset
               </h1>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Your password has been updated. You can now sign in with it.
               </p>
 
               <a
                 href="/login?tab=staff"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground  transition-opacity"
               >
                 Back to sign in
               </a>
@@ -170,17 +170,17 @@ const ResetPassword = () => {
                     strokeWidth={2.5}
                   />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-semibold text-foreground">
                   Reset password
                 </h1>
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-muted-foreground">
                   Enter the code we sent you and choose a new password.
                 </p>
               </div>
 
               <form onSubmit={handleSubmit} noValidate>
                 {/* OTP */}
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <label className="mb-2 block text-sm font-medium text-foreground">
                   Verification code
                 </label>
                 <div className="mb-1 flex justify-between gap-2">
@@ -197,7 +197,7 @@ const ResetPassword = () => {
                       onChange={(e) => handleOtpChange(i, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(i, e)}
                       onPaste={handleOtpPaste}
-                      className="h-12 w-12 rounded-lg border border-gray-200 bg-white text-center text-base font-semibold text-gray-800 outline-none transition-colors focus:border-success"
+                      className="h-12 w-12 rounded-lg border border-input bg-card text-center text-base font-semibold text-foreground outline-none transition-colors focus:border-primary"
                       aria-label={`Digit ${i + 1} of verification code`}
                     />
                   ))}
@@ -211,7 +211,7 @@ const ResetPassword = () => {
                 {/* New password */}
                 <label
                   htmlFor="password"
-                  className="mb-1.5 mt-5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 mt-5 block text-sm font-medium text-foreground"
                 >
                   New Password
                 </label>
@@ -223,12 +223,12 @@ const ResetPassword = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your new password"
-                    className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 pr-10 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors focus:border-success"
+                    className="w-full rounded-lg border border-input bg-card px-4 py-3 pr-10 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-muted-foreground"
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
@@ -245,7 +245,7 @@ const ResetPassword = () => {
                         <li
                           key={rule.label}
                           className={`flex items-center gap-1.5 text-xs ${
-                            passed ? "text-success" : "text-gray-400"
+                            passed ? "text-success" : "text-muted-foreground"
                           }`}
                         >
                           <CheckCircle2
@@ -262,7 +262,7 @@ const ResetPassword = () => {
                 {/* Confirm password */}
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-1.5 mt-5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 mt-5 block text-sm font-medium text-foreground"
                 >
                   Confirm New Password
                 </label>
@@ -275,10 +275,10 @@ const ResetPassword = () => {
                   onBlur={() => setTouched(true)}
                   placeholder="Re-enter your new password"
                   aria-invalid={!!confirmError}
-                  className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors ${
+                  className={`w-full rounded-lg border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors ${
                     confirmError
                       ? "border-destructive focus:border-destructive"
-                      : "border-gray-200 focus:border-success"
+                      : "border-input focus:border-primary"
                   }`}
                 />
                 {confirmError && (
@@ -294,7 +294,7 @@ const ResetPassword = () => {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground  transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPending && <Loader2 size={16} className="animate-spin" />}
                   {isPending ? "Resetting..." : "Reset Password"}

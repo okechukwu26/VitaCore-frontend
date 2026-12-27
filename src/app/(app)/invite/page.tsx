@@ -123,8 +123,8 @@ const InviteConfirmation = () => {
         {view === "verifying" && (
           <div className="flex flex-col items-center py-8 text-center">
             <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
-            <p className="font-medium text-slate-900">Verifying your invite…</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="font-medium text-foreground">Verifying your invite…</p>
+            <p className="mt-1 text-sm text-muted-foreground">
               This will only take a moment.
             </p>
           </div>
@@ -136,10 +136,10 @@ const InviteConfirmation = () => {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
               <ShieldAlert className="h-6 w-6 text-destructive" />
             </div>
-            <p className="font-semibold text-slate-900">
+            <p className="font-semibold text-foreground">
               {!token ? "Invalid invite link" : "This invite isn't valid"}
             </p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               {!token
                 ? "The link you followed is missing required information."
                 : (err?.response?.data.message ??
@@ -162,40 +162,40 @@ const InviteConfirmation = () => {
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent">
                 <MailCheck className="h-6 w-6 text-primary" />
               </div>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 You've been invited
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {data.invitedBy.firstName} invited you to join
               </p>
             </div>
 
-            <div className="space-y-3 rounded-lg border bg-slate-50/60 p-4">
+            <div className="space-y-3 rounded-lg border bg-muted/40 p-4">
               <div className="flex items-center gap-3">
-                <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
+                <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-500">Organization</p>
-                  <p className="truncate text-sm font-medium text-slate-900">
+                  <p className="text-xs text-muted-foreground">Organization</p>
+                  <p className="truncate text-sm font-medium text-foreground">
                     {data.tenant.name}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <UserCircle className="h-4 w-4 shrink-0 text-slate-400" />
+                <UserCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-500">Role</p>
-                  <p className="truncate text-sm font-medium text-slate-900">
+                  <p className="text-xs text-muted-foreground">Role</p>
+                  <p className="truncate text-sm font-medium text-foreground">
                     {data?.roles?.[0]?.role?.name}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <Clock className="h-4 w-4 shrink-0 text-slate-400" />
+                <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-500">Expires</p>
-                  <p className="truncate text-sm font-medium text-slate-900">
+                  <p className="text-xs text-muted-foreground">Expires</p>
+                  <p className="truncate text-sm font-medium text-foreground">
                     {formatDistanceToNow(new Date(data.expiresAt), {
                       addSuffix: true,
                     })}
@@ -204,7 +204,7 @@ const InviteConfirmation = () => {
               </div>
             </div>
 
-            <p className="mt-4 text-center text-xs text-slate-400">
+            <p className="mt-4 text-center text-xs text-muted-foreground">
               Invited as {data.email}
             </p>
 
@@ -237,7 +237,7 @@ const InviteConfirmation = () => {
           <div>
             <button
               onClick={() => setView("review")}
-              className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+              className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
@@ -247,10 +247,10 @@ const InviteConfirmation = () => {
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent">
                 <Lock className="h-6 w-6 text-primary" />
               </div>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-foreground">
                 Create your password
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Set a password to finish joining {data.tenant.name}.
               </p>
             </div>
@@ -275,7 +275,7 @@ const InviteConfirmation = () => {
                           <button
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-slate-600"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                             tabIndex={-1}
                           >
                             {showPassword ? (
@@ -314,7 +314,7 @@ const InviteConfirmation = () => {
                             onClick={() =>
                               setShowConfirmPassword((prev) => !prev)
                             }
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-slate-600"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                             tabIndex={-1}
                           >
                             {showConfirmPassword ? (
@@ -357,11 +357,11 @@ const InviteConfirmation = () => {
         {/* Declined */}
         {view === "declined" && (
           <div className="flex flex-col items-center py-4 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-              <XCircle className="h-6 w-6 text-slate-400" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <XCircle className="h-6 w-6 text-muted-foreground" />
             </div>
-            <p className="font-semibold text-slate-900">Invite declined</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="font-semibold text-foreground">Invite declined</p>
+            <p className="mt-1 text-sm text-muted-foreground">
               You've declined this invitation. No action is needed.
             </p>
             <Button
@@ -385,7 +385,7 @@ export default function InvitePage() {
         <div className="flex min-h-screen items-center justify-center bg-background px-4">
           <div className="flex flex-col items-center py-8 text-center">
             <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
-            <p className="font-medium text-slate-900">Loading invite details…</p>
+            <p className="font-medium text-foreground">Loading invite details…</p>
           </div>
         </div>
       }

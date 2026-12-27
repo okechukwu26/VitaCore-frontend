@@ -44,7 +44,7 @@ function StatCard({
   }[tone];
 
   return (
-    <Card className={`${toneClasses.card} shadow-xs`}>
+    <Card className={toneClasses.card}>
       <CardHeader className="pb-2">
         <CardDescription
           className={`flex items-center justify-between text-xs ${toneClasses.text}`}
@@ -52,7 +52,7 @@ function StatCard({
           <span>{label}</span>
           <Icon className={`h-4 w-4 ${toneClasses.icon}`} />
         </CardDescription>
-        <CardTitle className={`text-2xl font-bold ${toneClasses.text}`}>
+        <CardTitle className={`text-2xl font-semibold ${toneClasses.text}`}>
           {value}
         </CardTitle>
       </CardHeader>

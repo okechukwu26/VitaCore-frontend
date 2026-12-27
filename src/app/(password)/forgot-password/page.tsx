@@ -62,11 +62,11 @@ const ForgotPassword = () => {
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
         <a href="/" className="flex items-center gap-2.5">
           <VitalCoreMark size={32} />
-          <span className="text-lg font-bold text-gray-900">VitalCore</span>
+          <span className="text-lg font-semibold text-foreground">VitalCore</span>
         </a>
         <a
           href="/"
-          className="flex items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
+          className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft size={15} />
           Back to home
@@ -75,24 +75,24 @@ const ForgotPassword = () => {
 
       {/* card */}
       <main className="flex items-start justify-center px-4 pb-16 pt-12 sm:pt-20">
-        <div className="w-full max-w-md rounded-lg border border-gray-100 bg-white p-8 shadow-lg sm:p-10">
+        <div className="w-full max-w-md rounded-lg border border-border bg-card p-8  sm:p-10">
           {sent ? (
             <div className="text-center">
               <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
                 <CheckCircle2 size={28} className="text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-semibold text-foreground">
                 Check your inbox
               </h1>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-muted-foreground">
                 We sent a one-time code to{" "}
-                <span className="font-medium text-gray-700">{email}</span>. It
+                <span className="font-medium text-foreground">{email}</span>. It
                 expires shortly, so use it soon.
               </p>
 
               <a
                 href="/reset-password"
-                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity"
+                className="mt-8 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground  transition-opacity"
               >
                 Enter code
               </a>
@@ -100,7 +100,7 @@ const ForgotPassword = () => {
               <button
                 type="button"
                 onClick={() => setSent(false)}
-                className="mt-4 text-sm font-medium text-gray-500 transition-colors hover:text-gray-700"
+                className="mt-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Use a different email
               </button>
@@ -115,10 +115,10 @@ const ForgotPassword = () => {
                     strokeWidth={2.5}
                   />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-semibold text-foreground">
                   Forgot password?
                 </h1>
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-muted-foreground">
                   Enter the email linked to your VitalCore account and we'll
                   send you a code to reset it.
                 </p>
@@ -127,7 +127,7 @@ const ForgotPassword = () => {
               <form onSubmit={handleSubmit} noValidate>
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Work Email
                 </label>
@@ -143,10 +143,10 @@ const ForgotPassword = () => {
                   placeholder="doctor@hospital.com"
                   aria-invalid={!!emailError}
                   aria-describedby={emailError ? "email-error" : undefined}
-                  className={`w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none transition-colors ${
+                  className={`w-full rounded-lg border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors ${
                     emailError
                       ? "border-destructive focus:border-destructive"
-                      : "border-gray-200 focus:border-success"
+                      : "border-input focus:border-primary"
                   }`}
                 />
                 {emailError && (
@@ -164,14 +164,14 @@ const ForgotPassword = () => {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground  transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPending && <Loader2 size={16} className="animate-spin" />}
                   {isPending ? "Sending code..." : "Send reset code"}
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-sm text-gray-500">
+              <p className="mt-6 text-center text-sm text-muted-foreground">
                 Remembered it?{" "}
                 <a
                   href="/login?tab=staff"

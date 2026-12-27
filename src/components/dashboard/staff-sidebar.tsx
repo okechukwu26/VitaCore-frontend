@@ -5,6 +5,7 @@ import {
   Activity,
   Ambulance,
   ArrowLeftRight,
+  Award,
   BedDouble,
   Boxes,
   Building2,
@@ -67,6 +68,7 @@ export type SidebarTabKey =
   | "insurance-hmo"
   | "payroll"
   | "staff-directory"
+  | "my-credentials"
   | "my-calendar"
   | "facility-calendar"
   | "leave-requests"
@@ -83,6 +85,7 @@ export type SidebarTabKey =
   | "roles"
   | "users"
   | "audit-log"
+  | "compliance"
   | "settings";
 
 export interface NavItemConfig {
@@ -283,7 +286,21 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         key: "staff-directory",
         label: "Staff directory",
         icon: UserCog,
-        requiredPermissions: ["org:staff:read", "staff-profile:read"],
+        requiredPermissions: [
+          "org:staff:read",
+          "staff-profile:read",
+          "staff-profile:update",
+          "staff-assignment:read",
+          "staff-assignment:create",
+          "staff-assignment:update",
+          "staff-credential:approve",
+        ],
+      },
+      {
+        key: "my-credentials",
+        label: "My profile & credentials",
+        icon: Award,
+        requiredPermissions: [],
       },
       {
         key: "my-calendar",
@@ -380,6 +397,12 @@ const NAVIGATION_CATEGORIES: NavCategoryConfig[] = [
         label: "Audit log",
         icon: FileText,
         requiredPermissions: ["audit:log:read"],
+      },
+      {
+        key: "compliance",
+        label: "Compliance & privacy",
+        icon: ShieldCheck,
+        requiredPermissions: ["system-settings:read", "audit:log:read"],
       },
       {
         key: "settings",

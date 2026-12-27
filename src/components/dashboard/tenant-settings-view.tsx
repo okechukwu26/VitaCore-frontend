@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
+import { getSafeHttpUrl } from "@/lib/safe-url";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,10 @@ import {
   getTierBadgeStyle,
 } from "@/components/shared/subscription-status";
 import type { SubscriptionPlan, PlanPrice } from "@/lib/api/plans";
-import type { PaymentProvider } from "@/lib/api/payment";
+import {
+  PAYMENT_PROVIDER_CONFIG,
+  type PaymentProvider,
+} from "@/lib/api/payment";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -252,9 +256,12 @@ export function TenantSettingsView() {
       },
       {
         onSuccess: (data) => {
-          if (data.authorizationUrl) {
+          const safeUrl = getSafeHttpUrl(data.authorizationUrl);
+          if (safeUrl) {
             toast.success("Redirecting to payment checkout…");
-            window.location.href = data.authorizationUrl;
+            window.location.href = safeUrl;
+          } else if (data.authorizationUrl) {
+            toast.error("Invalid payment checkout URL received.");
           } else {
             toast.info(
               data.message || "Subscription updated.",
@@ -712,11 +719,19 @@ export function TenantSettingsView() {
                               "FLUTTERWAVE",
                               "STRIPE",
                             ] as PaymentProvider[]
-                          ).map((p) => (
-                            <SelectItem key={p} value={p}>
-                              {PROVIDER_LABELS[p]}
-                            </SelectItem>
-                          ))}
+                          ).map((p) => {
+                            const cfg = PAYMENT_PROVIDER_CONFIG[p];
+                            return (
+                              <SelectItem
+                                key={p}
+                                value={p}
+                                disabled={!cfg.enabled}
+                              >
+                                {PROVIDER_LABELS[p]}
+                                {!cfg.enabled ? " (Coming soon)" : ""}
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                     </div>

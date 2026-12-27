@@ -3,10 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -35,15 +32,23 @@ import {
   Layers,
   MapPin,
   Plus,
+  Search,
   Send,
   ShieldAlert,
   ShieldCheck,
-  XCircle
+  XCircle,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { getShiftTypeBadge } from "./shift-badges";
 import { ShiftSwapModal } from "./ShiftSwapModal";
+
+type SwapTab = "INCOMING" | "SENT" | "APPROVALS" | "ALL";
+
+const tabTriggerClass =
+  "gap-1.5 rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground " +
+  "data-[state=active]:bg-primary/10 data-[state=active]:text-primary " +
+  "data-[state=active]:shadow-none";
 
 export function ShiftSwapsView() {
   const currentUserId = useAuthStore((state) => state.user?.id);
@@ -61,9 +66,7 @@ export function ShiftSwapsView() {
       "*",
     ]);
 
-  const [activeTab, setActiveTab] = useState<
-    "INCOMING" | "SENT" | "APPROVALS" | "ALL"
-  >("INCOMING");
+  const [activeTab, setActiveTab] = useState<SwapTab>("INCOMING");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [rejectModalSwap, setRejectModalSwap] =
@@ -207,7 +210,7 @@ export function ShiftSwapsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -231,70 +234,62 @@ export function ShiftSwapsView() {
         </Button>
       </div>
 
-      {/* Tabs Control */}
+      {/* CHANGED: explicit column layout, tab bar + search in their own block */}
       <Tabs
         value={activeTab}
-        onValueChange={(val) => setActiveTab(val as any)}
-        className="space-y-4"
+        onValueChange={(val) => setActiveTab(val as SwapTab)}
+        orientation="horizontal"
+        className="flex w-full min-w-0 flex-col gap-4"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-3">
-          <TabsList className="bg-muted p-1 rounded-lg">
-            <TabsTrigger
-              value="INCOMING"
-              className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-            >
-              <Inbox className="h-3.5 w-3.5" />
-              <span>Incoming For Me</span>
-              {incomingSwaps.length > 0 && (
-                <span className="ml-1 rounded-full bg-warning-subtle text-warning px-1.5 py-0.2 text-xs font-bold">
-                  {incomingSwaps.length}
-                </span>
-              )}
-            </TabsTrigger>
-
-            <TabsTrigger
-              value="SENT"
-              className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-            >
-              <Send className="h-3.5 w-3.5" />
-              <span>My Sent Requests</span>
-              {sentSwaps.length > 0 && (
-                <span className="ml-1 rounded-full bg-muted text-foreground px-1.5 py-0.2 text-xs font-bold">
-                  {sentSwaps.length}
-                </span>
-              )}
-            </TabsTrigger>
-
-            {canApprove && (
-              <TabsTrigger
-                value="APPROVALS"
-                className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Supervisor Approval Queue</span>
-                {approvalSwaps.length > 0 && (
-                  <span className="ml-1 rounded-full bg-info-subtle text-info px-1.5 py-0.2 text-xs font-bold">
-                    {approvalSwaps.length}
+        <div className="flex w-full flex-col gap-2 rounded-xl border border-border bg-card p-1.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 overflow-x-auto">
+            <TabsList className="flex h-auto w-max min-w-full justify-start gap-1 bg-transparent p-0">
+              <TabsTrigger value="INCOMING" className={tabTriggerClass}>
+                <Inbox className="h-4 w-4" />
+                <span>Incoming For Me</span>
+                {incomingSwaps.length > 0 && (
+                  <span className="ml-1 rounded-full bg-warning-subtle px-1.5 py-0 text-xs font-bold text-warning">
+                    {incomingSwaps.length}
                   </span>
                 )}
               </TabsTrigger>
-            )}
 
-            <TabsTrigger
-              value="ALL"
-              className="rounded-lg text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-            >
-              <Layers className="h-3.5 w-3.5" />
-              <span>All Facility Swaps</span>
-            </TabsTrigger>
-          </TabsList>
+              <TabsTrigger value="SENT" className={tabTriggerClass}>
+                <Send className="h-4 w-4" />
+                <span>My Sent Requests</span>
+                {sentSwaps.length > 0 && (
+                  <span className="ml-1 rounded-full bg-muted px-1.5 py-0 text-xs font-bold text-foreground">
+                    {sentSwaps.length}
+                  </span>
+                )}
+              </TabsTrigger>
 
-          <div className="flex items-center gap-2">
+              {canApprove && (
+                <TabsTrigger value="APPROVALS" className={tabTriggerClass}>
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Supervisor Approval Queue</span>
+                  {approvalSwaps.length > 0 && (
+                    <span className="ml-1 rounded-full bg-info-subtle px-1.5 py-0 text-xs font-bold text-info">
+                      {approvalSwaps.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+              )}
+
+              <TabsTrigger value="ALL" className={tabTriggerClass}>
+                <Layers className="h-4 w-4" />
+                <span>All Facility Swaps</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
+
+          <div className="relative w-full shrink-0 lg:w-64">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search swaps by staff or reason…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 text-xs max-w-[240px]"
+              className="h-8 pl-8 text-xs"
             />
           </div>
         </div>

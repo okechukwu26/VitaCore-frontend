@@ -406,4 +406,33 @@ export const PatientApi = {
       })),
     );
   },
+
+  async getPatientPrivacy(): Promise<{
+    consents: Array<{
+      id: string;
+      purpose: string;
+      scope: string;
+      status: string;
+      grantedAt: string;
+    }>;
+    requests: Array<{
+      id: string;
+      type: string;
+      status: string;
+      details: string | null;
+      dueAt: string;
+      createdAt: string;
+    }>;
+  }> {
+    return unwrapApiResponse(apiClient.get("/patient-portal/privacy"));
+  },
+
+  async submitPatientDsr(input: {
+    type: "ACCESS" | "RECTIFICATION" | "RESTRICTION" | "ERASURE";
+    details?: string;
+  }) {
+    return unwrapApiResponse(
+      apiClient.post("/patient-portal/privacy/dsr", input),
+    );
+  },
 };

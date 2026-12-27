@@ -35,6 +35,10 @@ export interface StaffCredential {
     user: { id: string; firstName: string; lastName: string; email: string };
   } | null;
   staffProfile?: {
+    id?: string;
+    employeeNo?: string;
+    jobTitle?: string | null;
+    membershipId?: string;
     membership: {
       user: { id: string; firstName: string; lastName: string; email: string };
     };
@@ -52,6 +56,8 @@ export interface UploadCredentialInput {
   issuedDate?: string;
   expiryDate?: string;
 }
+
+export type UploadMyCredentialInput = Omit<UploadCredentialInput, "staffProfileId">;
 
 export interface ReviewCredentialInput {
   action: "approve" | "reject";
@@ -71,6 +77,16 @@ export const CREDENTIAL_TYPE_LABELS: Record<CredentialType, string> = {
 };
 
 export const StaffCredentialApi = {
+  getMine: () =>
+    apiClient
+      .get<{ data: StaffCredential[] }>("/staff-credentials/me")
+      .then((r) => r.data),
+
+  uploadMine: (input: UploadMyCredentialInput) =>
+    apiClient
+      .post<{ data: StaffCredential }>("/staff-credentials/me", input)
+      .then((r) => r.data),
+
   getByStaff: (staffProfileId: string) =>
     apiClient
       .get<{ data: StaffCredential[] }>(
@@ -78,7 +94,11 @@ export const StaffCredentialApi = {
       )
       .then((r) => r.data),
 
-  getPending: (page = 1, limit = 20) =>
+  getPending: (
+    page = 1,
+    limit = 20,
+    status: "PENDING" | "APPROVED" | "REJECTED" | "ALL" = "PENDING",
+  ) =>
     apiClient
       .get<{
         data: {
@@ -87,7 +107,7 @@ export const StaffCredentialApi = {
           totalInDb: number;
           totalPages: number;
         };
-      }>(`/staff-credentials/pending?page=${page}&limit=${limit}`)
+      }>(`/staff-credentials/pending?page=${page}&limit=${limit}&status=${status}`)
       .then((r) => r.data),
 
   upload: (input: UploadCredentialInput) =>
