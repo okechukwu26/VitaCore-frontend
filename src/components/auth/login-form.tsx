@@ -104,7 +104,6 @@ export function LoginForm() {
   const loginUserMutation = useLoginUserMutation();
   const loginPatientMutation = useLoginPatientMutation();
   const setSession = useAuthStore((state) => state.setSession);
-  const account = useAuthStore((state) => state.account);
 
   const staffForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -253,8 +252,8 @@ export function LoginForm() {
     loginPatientMutation.mutate(
       { ...patientCredentials, tenantId },
       {
-        onSuccess: () => {
-          if (!account?.hasChangePassword) {
+        onSuccess: (session) => {
+          if (!session.account.hasChangePassword) {
             router.push("/change-patient-password");
           } else {
             toast.success("Welcome to your Patient Portal!");
