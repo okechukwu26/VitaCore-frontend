@@ -118,11 +118,18 @@ export function InviteUserDialog({
   );
 
   const handleSubmit = form.handleSubmit((values) => {
+    if (isPending) return;
     createInvite(values);
   });
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && isPending) return;
+        setIsOpen(open);
+      }}
+    >
       {/* <DialogTrigger asChild>
         <span
           title={
@@ -499,14 +506,19 @@ export function InviteUserDialog({
                 type="button"
                 variant="outline"
                 className="h-10 rounded-lg"
+                disabled={isPending}
                 onClick={() => setIsOpen(false)}
               >
                 Cancel
               </Button>
 
-              <Button type="submit" className="h-10 gap-2 rounded-lg px-5">
-                <Mail className="h-4 w-4" />
-                Send invitation
+              <Button
+                type="submit"
+                loading={isPending}
+                className="h-10 gap-2 rounded-lg px-5"
+              >
+                {!isPending && <Mail className="h-4 w-4" />}
+                {isPending ? "Sending invitation..." : "Send invitation"}
               </Button>
             </DialogFooter>
           </form>

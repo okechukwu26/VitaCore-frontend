@@ -367,7 +367,7 @@ export function LoginForm() {
                 <Button
                   type="submit"
                   className="h-10 w-full"
-                  disabled={isSubmitting}
+                  loading={isSubmitting}
                 >
                   {isSubmitting ? "Signing in…" : "Sign in"}
                 </Button>
@@ -442,7 +442,7 @@ export function LoginForm() {
               <Button
                 type="submit"
                 className="h-10 w-full"
-                disabled={isSubmitting}
+                loading={isSubmitting}
               >
                 {isSubmitting ? "Verifying…" : "Continue"}
               </Button>
@@ -554,10 +554,12 @@ export function LoginForm() {
                   <Button
                     type="button"
                     className="w-full gap-2"
-                    disabled={verifyingPasskey || loginUserMutation.isPending}
+                    loading={verifyingPasskey || loginUserMutation.isPending}
                     onClick={() => void handlePasskeyVerify()}
                   >
-                    <Fingerprint className="h-4 w-4" />
+                    {!(verifyingPasskey || loginUserMutation.isPending) && (
+                      <Fingerprint className="h-4 w-4" />
+                    )}
                     {verifyingPasskey
                       ? "Waiting for device..."
                       : mfaChallenge.hasBiometric
@@ -594,9 +596,8 @@ export function LoginForm() {
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={
-                      loginUserMutation.isPending || !mfaPasswordInput.trim()
-                    }
+                    loading={loginUserMutation.isPending}
+                    disabled={!mfaPasswordInput.trim()}
                   >
                     {loginUserMutation.isPending
                       ? "Verifying..."
@@ -632,7 +633,8 @@ export function LoginForm() {
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={loginUserMutation.isPending || !mfaCode.trim()}
+                    loading={loginUserMutation.isPending}
+                    disabled={!mfaCode.trim()}
                   >
                     {loginUserMutation.isPending
                       ? "Verifying..."

@@ -295,7 +295,8 @@ const ChangePasswordContent = ({ userType }: ChangePasswordPageProps) => {
             <Button
               type="submit"
               className="w-full"
-              disabled={!isComplete || changePasswordMutation.isPending}
+              loading={changePasswordMutation.isPending}
+              disabled={!isComplete}
             >
               {changePasswordMutation.isPending
                 ? "Updating..."

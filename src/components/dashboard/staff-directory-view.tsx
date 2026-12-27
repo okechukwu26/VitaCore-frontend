@@ -13,6 +13,10 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  ListSkeleton,
+  TableRowsSkeleton,
+} from "@/components/ui/loading-skeletons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -249,10 +253,10 @@ function AssignStaffModal({
             </Button>
             <Button
               type="submit"
+              loading={createMutation.isPending}
               disabled={
                 form.staffProfileId === NONE ||
-                form.locationId === NONE ||
-                createMutation.isPending
+                form.locationId === NONE
               }
             >
               {createMutation.isPending ? "Assigning..." : "Create assignment"}
@@ -374,14 +378,7 @@ function LocationAssignmentsTab() {
               </thead>
               <tbody className="divide-y divide-border">
                 {isLoading ? (
-                  <tr>
-                    <td
-                      colSpan={canUpdate ? 6 : 5}
-                      className="px-4 py-8 text-center text-muted-foreground"
-                    >
-                      Loading assignments...
-                    </td>
-                  </tr>
+                  <TableRowsSkeleton rows={5} columns={canUpdate ? 6 : 5} />
                 ) : assignments.length === 0 ? (
                   <tr>
                     <td
@@ -817,9 +814,7 @@ export function StaffDirectoryView() {
                   {/* Mobile: cards */}
                   <div className="space-y-3 p-4 md:hidden">
                     {isLoading ? (
-                      <p className="py-8 text-center text-sm text-muted-foreground">
-                        Loading staff directory...
-                      </p>
+                      <ListSkeleton rows={4} />
                     ) : staff.length === 0 ? (
                       <p className="py-8 text-center text-sm text-muted-foreground">
                         No staff members found matching criteria.

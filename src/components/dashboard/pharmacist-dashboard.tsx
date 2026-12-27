@@ -49,6 +49,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
+import { ListSkeleton } from "@/components/ui/loading-skeletons";
 import { usePharmacyQueueQuery, usePharmacyStockQuery } from "@/hooks/query/pharmacy";
 import {
   useDispensePrescriptionMutation,
@@ -387,10 +388,7 @@ export function PharmacistDashboardView({
 
           <CardContent className="space-y-4 pt-2">
             {isQueueLoading ? (
-              <div className="py-16 text-center text-xs text-muted-foreground">
-                <RefreshCw className="size-6 mx-auto animate-spin text-muted-foreground mb-2" />
-                Loading physician prescriptions...
-              </div>
+              <ListSkeleton rows={4} />
             ) : filteredQueue.length === 0 ? (
               <div className="py-14 text-center text-xs text-muted-foreground border border-dashed rounded-lg border-border p-6">
                 <CheckCircle2 className="size-8 mx-auto text-success mb-2 opacity-80" />
@@ -533,9 +531,7 @@ export function PharmacistDashboardView({
 
           <CardContent className="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
             {isStockLoading ? (
-              <div className="py-12 text-center text-xs text-muted-foreground">
-                Loading stock...
-              </div>
+              <ListSkeleton rows={4} />
             ) : filteredStock.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted-foreground">
                 No medication stock found.
@@ -681,7 +677,8 @@ export function PharmacistDashboardView({
               type="button"
               className="bg-success-subtle hover:bg-success-subtle text-success font-semibold"
               onClick={handleConfirmDispense}
-              disabled={dispenseMutation.isPending || !confirmedSafety}
+              loading={dispenseMutation.isPending}
+              disabled={!confirmedSafety}
             >
               {dispenseMutation.isPending ? "Dispensing..." : "Confirm & Dispense Medication"}
             </Button>
@@ -724,7 +721,7 @@ export function PharmacistDashboardView({
             <Button
               type="button"
               variant="destructive"
-              disabled={cancelMutation.isPending}
+              loading={cancelMutation.isPending}
               onClick={handleConfirmCancel}
             >
               {cancelMutation.isPending ? "Cancelling..." : "Reject Order"}
@@ -804,7 +801,7 @@ export function PharmacistDashboardView({
               <Button type="button" variant="outline" onClick={() => setIsRestockOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={restockMutation.isPending} className="bg-primary text-primary-foreground">
+              <Button type="submit" loading={restockMutation.isPending} className="bg-primary text-primary-foreground">
                 {restockMutation.isPending ? "Recording Intake..." : "Receive Stock"}
               </Button>
             </DialogFooter>
@@ -872,7 +869,7 @@ export function PharmacistDashboardView({
               <Button type="button" variant="outline" onClick={() => setIsOtcOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={directDispenseMutation.isPending} className="bg-primary text-primary-foreground">
+              <Button type="submit" loading={directDispenseMutation.isPending} className="bg-primary text-primary-foreground">
                 {directDispenseMutation.isPending ? "Dispensing..." : "Dispense Item"}
               </Button>
             </DialogFooter>

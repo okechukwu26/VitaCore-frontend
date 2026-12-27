@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TableRowsSkeleton } from "@/components/ui/loading-skeletons";
 import {
   Card,
   CardContent,
@@ -114,10 +115,10 @@ export function AuditLogView() {
             variant="outline"
             size="sm"
             onClick={() => verifyMutation.mutate()}
-            disabled={verifyMutation.isPending}
+            loading={verifyMutation.isPending}
             className="gap-2"
           >
-            <UserCheck className="h-4 w-4" />
+            {!verifyMutation.isPending && <UserCheck className="h-4 w-4" />}
             {verifyMutation.isPending ? "Verifying..." : "Verify hash chain"}
           </Button>
           <Button
@@ -320,14 +321,7 @@ export function AuditLogView() {
               </thead>
               <tbody className="divide-y divide-border">
                 {isLoading || patientAccessLoading ? (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="px-4 py-8 text-center text-muted-foreground"
-                    >
-                      Loading audit logs...
-                    </td>
-                  </tr>
+                  <TableRowsSkeleton rows={5} columns={6} />
                 ) : filteredLogs.length === 0 ? (
                   <tr>
                     <td

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CardGridSkeleton } from "@/components/ui/loading-skeletons";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -442,10 +443,7 @@ export function AppointmentsView() {
         {/* Mobile Cards View */}
         <div className="block md:hidden p-4 space-y-3">
           {isLoading || isFetching ? (
-            <div className="p-8 text-center text-xs text-muted-foreground">
-              <div className="mx-auto size-7 animate-spin rounded-full border-2 border-primary border-t-transparent mb-2" />
-              Loading appointments...
-            </div>
+            <CardGridSkeleton count={3} />
           ) : appointments.length === 0 ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
               <CalendarCheck className="mx-auto size-8 text-muted-foreground/40 mb-2" />

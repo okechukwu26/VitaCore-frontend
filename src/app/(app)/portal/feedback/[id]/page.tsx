@@ -236,10 +236,10 @@ export default function FeedbackTicketDetailPage({
               <Button
                 type="submit"
                 size="sm"
-                disabled={replyMutation.isPending}
+                loading={replyMutation.isPending}
                 className="gap-1.5"
               >
-                <Send className="size-3.5" />
+                {!replyMutation.isPending && <Send className="size-3.5" />}
                 {replyMutation.isPending ? "Sending..." : "Send reply"}
               </Button>
             </div>

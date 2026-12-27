@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TableRowsSkeleton } from "@/components/ui/loading-skeletons";
 import {
   Card,
   CardContent,
@@ -387,14 +388,7 @@ export function PayrollView() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {isLoading ? (
-                  <tr>
-                    <td
-                      colSpan={8}
-                      className="px-4 py-8 text-center text-muted-foreground"
-                    >
-                      Loading staff payroll schedule...
-                    </td>
-                  </tr>
+                  <TableRowsSkeleton rows={5} columns={8} />
                 ) : filteredEntries.length === 0 ? (
                   <tr>
                     <td
@@ -607,7 +601,7 @@ export function PayrollView() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={setCompMutation.isPending}>
+              <Button type="submit" loading={setCompMutation.isPending}>
                 {setCompMutation.isPending ? "Saving..." : "Save Salary"}
               </Button>
             </DialogFooter>
@@ -652,7 +646,7 @@ export function PayrollView() {
               <Button
                 type="submit"
                 variant="destructive"
-                disabled={eligibilityMutation.isPending}
+                loading={eligibilityMutation.isPending}
               >
                 {eligibilityMutation.isPending
                   ? "Removing..."
@@ -695,10 +689,11 @@ export function PayrollView() {
               </Button>
               <Button
                 type="submit"
-                disabled={runMutation.isPending || isLocked}
+                loading={runMutation.isPending}
+                disabled={isLocked}
                 className="gap-2"
               >
-                <Play className="h-4 w-4" />
+                {!runMutation.isPending && <Play className="h-4 w-4" />}
                 {runMutation.isPending
                   ? "Executing Cycle..."
                   : "Process & Lock Cycle"}
