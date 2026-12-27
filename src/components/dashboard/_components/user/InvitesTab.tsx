@@ -18,12 +18,14 @@ import type { InviteQuery } from "@/hooks/query/invite";
 import { useResendInvite, useRevokeInvite } from "@/hooks/mutation/invite";
 import { InviteStatusBadge } from "./invitedStatusBadge";
 import { RoleBadgeList } from "./RoleBadgeList";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface InvitesTabProps {
   invites: InviteWithEmail[];
   query: InviteQuery;
   updateQuery: (updates: Partial<InviteQuery>) => void;
   refetch: () => void;
+  isLoading?: boolean;
 }
 
 export function InvitesTab({
@@ -31,6 +33,7 @@ export function InvitesTab({
   query,
   updateQuery,
   refetch,
+  isLoading = false,
 }: InvitesTabProps) {
   // Local, uncontrolled-feeling input so typing feels instant,
   // debounced before it hits the backend-driven query.
@@ -87,6 +90,30 @@ export function InvitesTab({
         </Select>
       </div>
 
+      {isLoading ? (
+        <div className="divide-y divide-slate-100" aria-busy="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-36 max-w-full" />
+                  <Skeleton className="h-3.5 w-48 max-w-full" />
+                  <Skeleton className="h-3 w-44 max-w-full" />
+                </div>
+              </div>
+              <div className="flex items-center gap-2 pl-14 sm:pl-0">
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="size-8 rounded-md" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="divide-y divide-slate-100">
         {invites.map((invite, index) => {
           const role = getInviteRole(invite);
@@ -180,6 +207,7 @@ export function InvitesTab({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

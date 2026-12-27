@@ -22,6 +22,7 @@ import { Role } from "@/interface/role";
 import { InitialsAvatar } from "./Avatar";
 import { MembershipQuery } from "@/hooks/query/membership";
 import { RoleBadgeList } from "./RoleBadgeList";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   Tooltip,
@@ -36,12 +37,14 @@ export function MembersTab({
   query,
   updateQuery,
   refetch,
+  isLoading = false,
 }: {
   members: MembershipWithUser[];
   roles: Role[];
   query: MembershipQuery;
   refetch: () => void;
   updateQuery: (updates: Partial<MembershipQuery>) => void;
+  isLoading?: boolean;
 }) {
   const [searchInput, setSearchInput] = useState(query.search);
   const debouncedSearch = useDebouncedValue(searchInput, 350);
@@ -105,6 +108,29 @@ export function MembersTab({
         </div>
       </div>
       <TooltipProvider>
+        {isLoading ? (
+          <div className="divide-y divide-slate-100" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <Skeleton className="size-10 shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Skeleton className="h-4 w-40 max-w-full" />
+                    <Skeleton className="h-3.5 w-52 max-w-full" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pl-14 sm:pl-0">
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                  <Skeleton className="size-8 rounded-md" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="divide-y divide-slate-100">
           {members.map((member, index) => {
             return (
@@ -207,6 +233,7 @@ export function MembersTab({
             </div>
           )}
         </div>
+        )}
       </TooltipProvider>
     </div>
   );

@@ -36,12 +36,16 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
     query: memberQuery,
     updateQuery: updateMemberQuery,
     refetch: memberRefetch,
+    isLoading: isMembersLoading,
+    isFetching: isMembersFetching,
   } = useGetMembeship();
   const {
     data: inviteData,
     query: inviteQuery,
     updateQuery: updateInviteQuery,
     refetch,
+    isLoading: isInvitesLoading,
+    isFetching: isInvitesFetching,
   } = useGetPaginatedInvite();
   const { data: subscription } = useGetCurrentSubscription();
   const { data: activeSeat, refetch: activeSeatRefetch } = useGetActiveSeat();
@@ -124,6 +128,7 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
             query={memberQuery}
             updateQuery={updateMemberQuery}
             refetch={handleRefetch}
+            isLoading={isMembersLoading || isMembersFetching}
           />
           <AppPagination
             page={memberQuery.page}
@@ -142,6 +147,7 @@ const UsersPage = ({ defaultTab = "users" }: UsersPageProps) => {
             query={inviteQuery}
             updateQuery={updateInviteQuery}
             refetch={handleRefetch}
+            isLoading={isInvitesLoading || isInvitesFetching}
           />
           <AppPagination
             page={inviteQuery.page}
