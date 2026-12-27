@@ -50,6 +50,8 @@ import {
   useVoidInvoiceMutation,
 } from "@/hooks/mutation/invoices";
 import type { Invoice } from "@/lib/api/invoices";
+import { useTenantSettingsQuery } from "@/hooks/query/operations";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 
 function formatCurrency(amount: number | undefined | null, currency: string = "NGN"): string {
   const num = typeof amount === "number" && !isNaN(amount) ? amount : 0;
@@ -101,6 +103,7 @@ export function BillingInvoicesView() {
 
   const { data: stats } = useInvoiceStatsQuery();
   const { data: patients = [] } = usePatientsQuery();
+  const { data: tenantSettings } = useTenantSettingsQuery();
 
   const createMutation = useCreateInvoiceMutation();
   const paymentMutation = useRecordPaymentMutation();
@@ -780,8 +783,8 @@ export function BillingInvoicesView() {
               <div className="flex justify-between items-start border-b pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Building2 className="h-6 w-6 text-primary" />
-                    <span className="font-bold text-lg text-foreground">VitalCore Medical Centre</span>
+                    <TenantLogo src={tenantSettings?.logoUrl} alt={tenantSettings?.facilityName ?? "Facility logo"} width={160} height={48} className="h-12 w-auto max-w-40" />
+                    <span className="font-bold text-lg text-foreground">{tenantSettings?.facilityName || "VitalCore Medical Centre"}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Official Revenue & Billing Directorate

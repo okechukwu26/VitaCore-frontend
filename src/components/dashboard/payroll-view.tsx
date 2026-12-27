@@ -54,6 +54,8 @@ import {
 } from "@/hooks/mutation/operations";
 import type { PayrollEntry } from "@/lib/api/payroll";
 import { useAuthStore } from "@/stores/auth-store";
+import { useTenantSettingsQuery } from "@/hooks/query/operations";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 
 const MONTHS = [
   "January",
@@ -103,6 +105,7 @@ function parseAmountInput(value: string): number {
 }
 
 export function PayrollView() {
+  const { data: tenantSettings } = useTenantSettingsQuery();
   const now = new Date();
   const [cycleMonth, setCycleMonth] = useState(
     MONTHS[now.getUTCMonth()] ?? "December",
@@ -721,9 +724,9 @@ export function PayrollView() {
               <div className="flex justify-between items-start border-b pb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Building2 className="h-5 w-5 text-primary" />
+                    <TenantLogo src={tenantSettings?.logoUrl} alt={tenantSettings?.facilityName ?? "Facility logo"} width={140} height={40} className="h-10 w-auto max-w-36" />
                     <span className="font-bold text-base text-foreground">
-                      VitalCore Medical Centre
+                      {tenantSettings?.facilityName || "VitalCore Medical Centre"}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">

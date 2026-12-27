@@ -19,6 +19,8 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { getSafeHttpUrl } from "@/lib/safe-url";
+import { uploadImage } from "@/lib/api/upload";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,6 +145,8 @@ export function TenantSettingsView() {
     timezone: "",
     emergencyHotline: "",
   });
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -157,6 +161,7 @@ export function TenantSettingsView() {
         timezone: settings.timezone || settings.defaultTimezone || "",
         emergencyHotline: settings.emergencyHotline ?? "",
       });
+      setLogoUrl(settings.logoUrl ?? null);
     }
   }, [settings]);
 
@@ -185,6 +190,7 @@ export function TenantSettingsView() {
     e.preventDefault();
     updateMutation.mutate({
       ...form,
+      logoUrl,
       taxRatePercent: Number(form.taxRatePercent) || 0,
     });
   }
@@ -814,6 +820,62 @@ export function TenantSettingsView() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="tenantLogo">Facility logo</Label>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex h-16 min-w-40 items-center justify-center rounded-md border bg-background px-3">
+                  <TenantLogo src={logoUrl} alt="Facility logo preview" width={160} height={48} className="max-h-12 max-w-40" />
+                </div>
+                <div className="space-y-1.5">
+                  <Input
+                    id="tenantLogo"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={!isOwnerOrAdmin || isUploadingLogo}
+                    onChange={async (event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = "";
+                      if (!file) return;
+                      if (file.size > 5 * 1024 * 1024) {
+                        toast.error("Choose an image smaller than 5 MB.");
+                        return;
+                      }
+                      setIsUploadingLogo(true);
+                      try {
+                        const uploaded = await uploadImage(file);
+                        await new Promise<void>((resolve, reject) => {
+                          updateMutation.mutate({ logoUrl: uploaded.url }, {
+                            onSuccess: () => resolve(),
+                            onError: reject,
+                          });
+                        });
+                        setLogoUrl(uploaded.url);
+                        toast.success("Facility logo updated.");
+                      } catch {
+                        toast.error("Unable to upload facility logo.");
+                      } finally {
+                        setIsUploadingLogo(false);
+                      }
+                    }}
+                    className="max-w-xs"
+                  />
+                  <p className="text-xs text-muted-foreground">PNG, JPEG, or WebP. Maximum 5 MB.</p>
+                </div>
+                {logoUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!isOwnerOrAdmin || isUploadingLogo}
+                    onClick={() => {
+                      setLogoUrl(null);
+                      updateMutation.mutate({ logoUrl: null });
+                    }}
+                  >
+                    Use VitalCore logo
+                  </Button>
+                )}
+              </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="facilityName">Hospital name</Label>

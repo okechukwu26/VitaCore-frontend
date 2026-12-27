@@ -49,6 +49,8 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
+import { useTenantSettingsQuery } from "@/hooks/query/operations";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 
 export type SidebarTabKey =
   | "overview"
@@ -485,6 +487,7 @@ export function StaffSidebar({
   className,
 }: StaffSidebarProps) {
   const { hasAnyPermission, isOwner, member } = useAuthStore();
+  const { data: tenantSettings } = useTenantSettingsQuery();
   const isAdmin = isOwner() || member?.type === "OWNER";
 
   const visibleCategories = isAdmin
@@ -590,12 +593,12 @@ export function StaffSidebar({
           <PanelLeftOpen className="size-4" aria-hidden="true" />
           <span className="text-[10px] font-medium leading-none">Menu</span>
         </button>
-        <div className="hidden size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground lg:flex">
-          <HeartPulse className="size-4" aria-hidden="true" />
+        <div className="hidden size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-background lg:flex">
+          <TenantLogo src={tenantSettings?.logoUrl} alt={tenantSettings?.facilityName ?? "Facility logo"} width={32} height={32} className="size-8" />
         </div>
         <div className={cn("hidden min-w-0", !isCollapsed && "lg:block")}>
           <p className="truncate text-sm font-semibold leading-tight">
-            VitalCore
+            {tenantSettings?.facilityName || "VitalCore"}
           </p>
           <p className="truncate text-xs text-muted-foreground">
             Clinical workspace
@@ -748,12 +751,12 @@ export function StaffSidebar({
       >
         <SheetHeader className="border-b px-4 py-4 text-left">
           <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <HeartPulse className="size-4" aria-hidden="true" />
+            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-background">
+              <TenantLogo src={tenantSettings?.logoUrl} alt={tenantSettings?.facilityName ?? "Facility logo"} width={32} height={32} className="size-8" />
             </div>
             <div>
               <SheetTitle className="text-sm font-semibold leading-tight">
-                VitalCore
+                {tenantSettings?.facilityName || "VitalCore"}
               </SheetTitle>
               <SheetDescription className="text-xs text-muted-foreground">
                 Clinical workspace

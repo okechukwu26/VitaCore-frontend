@@ -56,6 +56,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { useAuthStore } from "@/stores/auth-store";
+import { useTenantSettingsQuery } from "@/hooks/query/operations";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 import {
   useNurseTriageQueueQuery,
   useTenantVitalsQuery,
@@ -136,6 +138,7 @@ export function TriageVitalsView() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const tenant = useAuthStore((state) => state.tenant);
+  const { data: tenantSettings } = useTenantSettingsQuery();
 
   // Active view tab: "queue" | "history" | "alerts"
   const [activeTab, setActiveTab] = useState<"queue" | "history" | "alerts">("queue");
@@ -1393,9 +1396,9 @@ export function TriageVitalsView() {
           <DialogContent className="max-w-md rounded-lg p-6">
             <div id="vital-signs-slip" className="space-y-4">
               <div className="text-center border-b border-border pb-3 space-y-1">
-                <div className="flex items-center justify-center gap-1.5 text-primary font-semibold text-sm uppercase tracking-wider">
-                  <Activity className="size-4" />
-                  VitalCore Hospital System
+                <div className="flex flex-col items-center justify-center gap-1.5 text-primary font-semibold text-sm uppercase tracking-wider">
+                  <TenantLogo src={tenantSettings?.logoUrl ?? tenant?.logoUrl} alt={tenantSettings?.facilityName ?? tenant?.name ?? "Facility logo"} width={160} height={48} className="h-12 w-auto max-w-40" />
+                  {tenantSettings?.facilityName || tenant?.name || "VitalCore Hospital System"}
                 </div>
                 <h3 className="font-black text-base text-foreground">
                   Clinical Vital Signs Intake Slip

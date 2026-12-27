@@ -47,6 +47,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { useAuthStore } from "@/stores/auth-store";
+import { useTenantSettingsQuery } from "@/hooks/query/operations";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 import { useDebouncedValue } from "@/hooks/query/useDebounceSearch";
 import { AppPagination } from "@/components/dashboard/_components/AppPagination";
 import {
@@ -88,6 +90,7 @@ const TAB_INACTIVE_STYLE =
 
 export function RadiologyView() {
   const tenant = useAuthStore((state) => state.tenant);
+  const { data: tenantSettings } = useTenantSettingsQuery();
   const user = useAuthStore((state) => state.user);
 
   // Navigation, Search & Pagination State
@@ -1008,8 +1011,9 @@ export function RadiologyView() {
               {/* Header */}
               <div className="border-b border-border pb-4 flex justify-between items-start">
                 <div>
+                  <TenantLogo src={tenantSettings?.logoUrl ?? tenant?.logoUrl} alt={tenant?.name ?? "Facility logo"} width={160} height={48} className="mb-2 h-12 w-auto max-w-40" />
                   <h3 className="font-semibold text-base text-foreground tracking-tight">
-                    {tenant?.name || "VitalCore Medical Center"}
+                    {tenantSettings?.facilityName || tenant?.name || "VitalCore Medical Center"}
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     Department of Diagnostic & Interventional Radiology
