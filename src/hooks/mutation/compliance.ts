@@ -30,11 +30,69 @@ export function useEnableMfaMutation() {
   });
 }
 
+export function useEnablePasswordMfaMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (password: string) => ComplianceApi.enablePasswordMfa(password),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: complianceKeys.mfaStatus() });
+      queryClient.invalidateQueries({ queryKey: complianceKeys.dashboard() });
+      toast.success("Security password MFA enabled");
+    },
+    onError: (err) =>
+      toast.error(getApiErrorMessage(err, "Failed to save security password")),
+  });
+}
+
+export function useRegisterPasskeyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      credentialId: string;
+      publicKeySpki: string;
+      algorithm: number;
+      clientDataJSON: string;
+      mode: "BIOMETRIC" | "PASSKEY";
+      label?: string;
+    }) => ComplianceApi.verifyPasskeyRegistration(input),
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: complianceKeys.mfaStatus() });
+      queryClient.invalidateQueries({ queryKey: complianceKeys.dashboard() });
+      toast.success(
+        vars.mode === "BIOMETRIC"
+          ? "Device fingerprint / biometric MFA enabled"
+          : "Passkey MFA enabled",
+      );
+    },
+    onError: (err) =>
+      toast.error(getApiErrorMessage(err, "Failed to register passkey")),
+  });
+}
+
+export function useRemovePasskeyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => ComplianceApi.removePasskey(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: complianceKeys.mfaStatus() });
+      queryClient.invalidateQueries({ queryKey: complianceKeys.dashboard() });
+      toast.success("Passkey removed");
+    },
+    onError: (err) =>
+      toast.error(getApiErrorMessage(err, "Failed to remove passkey")),
+  });
+}
+
 export function useDisableMfaMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (code: string) => ComplianceApi.disableMfa(code),
+    mutationFn: (input: {
+      code?: string;
+      mfaPassword?: string;
+      mfaAssertion?: import("@/lib/webauthn").WebAuthnAssertionPayload;
+    }) => ComplianceApi.disableMfa(input),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: complianceKeys.mfaStatus() });
       queryClient.invalidateQueries({ queryKey: complianceKeys.dashboard() });
       toast.success("Two-factor authentication disabled");
     },

@@ -194,10 +194,10 @@ export function useFeatureFlagsQuery() {
   });
 }
 
-export function useActiveAnnouncementsQuery(enabled = true) {
+export function useActiveAnnouncementsQuery(enabled = true, tenantId?: string) {
   return useQuery({
-    queryKey: ["active-announcements"],
-    queryFn: () => AdminConsoleApi.listActiveAnnouncements(),
+    queryKey: ["active-announcements", tenantId ?? ""],
+    queryFn: () => AdminConsoleApi.listPublicAnnouncements(tenantId),
     enabled,
     staleTime: 60_000,
   });

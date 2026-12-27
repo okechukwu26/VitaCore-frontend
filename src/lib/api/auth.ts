@@ -30,6 +30,15 @@ export type IdentifyUserResult = {
   tenants: TenantSummary[];
 };
 
+export type LoginMfaRequiredResult = {
+  mfaRequired: true;
+  mfaMethod: string | null;
+  hasMfaPassword: boolean;
+  hasBiometric: boolean;
+  hasPasskey: boolean;
+  webauthnOptions: import("@/lib/webauthn").WebAuthnRequestOptionsJSON | null;
+};
+
 export type LoginResult = {
   token: string;
   refreshToken: string;
@@ -176,8 +185,25 @@ export async function loginUser(input: {
   email: string;
   password: string;
   mfaCode?: string;
-}): Promise<LoginResult> {
+  mfaPassword?: string;
+  mfaAssertion?: import("@/lib/webauthn").WebAuthnAssertionPayload;
+}): Promise<LoginResult | LoginMfaRequiredResult> {
   return unwrapApiResponse(apiClient.post("/auth/login", input));
+}
+
+export async function fetchMfaOptions(input: {
+  tenantId: string;
+  email: string;
+  password: string;
+}): Promise<{
+  mfaEnabled: boolean;
+  mfaMethod: string | null;
+  hasMfaPassword: boolean;
+  hasBiometric: boolean;
+  hasPasskey: boolean;
+  webauthnOptions: import("@/lib/webauthn").WebAuthnRequestOptionsJSON | null;
+}> {
+  return unwrapApiResponse(apiClient.post("/auth/mfa/options", input));
 }
 
 export async function signupTenant(input: {
@@ -263,6 +289,7 @@ export async function updateProfileImage(
 export const AuthApi = {
   identifyUser,
   loginUser,
+  fetchMfaOptions,
   signupTenant,
   fetchPublicTenants,
   registerPatient,

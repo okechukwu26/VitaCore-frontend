@@ -10,7 +10,7 @@ import { useAuthStore } from "@/stores/auth-store";
 export function AnnouncementBanner() {
   const tenantId = useAuthStore((s) => s.tenant?.id);
   const { data: flagsData } = usePublicFlagsQuery(tenantId);
-  const { data: announcements } = useActiveAnnouncementsQuery(true);
+  const { data: announcements } = useActiveAnnouncementsQuery(true, tenantId);
 
   const maintenanceMode = Boolean(flagsData?.maintenanceMode);
   const activeList = announcements ?? [];

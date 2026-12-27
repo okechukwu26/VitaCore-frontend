@@ -116,14 +116,57 @@ export const ComplianceApi = {
       backupCodes: string[];
     }>(apiClient.post("/compliance/mfa/setup")),
 
+  getMfaStatus: () =>
+    unwrapApiResponse<{
+      mfaEnabled: boolean;
+      mfaMethod: string | null;
+      hasMfaPassword: boolean;
+      hasBiometric: boolean;
+      hasPasskey: boolean;
+      passkeys: Array<{
+        id: string;
+        label: string;
+        deviceType: string;
+        createdAt: string;
+        lastUsedAt: string | null;
+      }>;
+    }>(apiClient.get("/compliance/mfa/status")),
+
+  enablePasswordMfa: (password: string) =>
+    unwrapApiResponse(apiClient.post("/compliance/mfa/password", { password })),
+
+  getPasskeyRegistrationOptions: (mode: "BIOMETRIC" | "PASSKEY") =>
+    unwrapApiResponse<import("@/lib/webauthn").WebAuthnCreationOptionsJSON>(
+      apiClient.post("/compliance/mfa/passkey/register/options", { mode }),
+    ),
+
+  verifyPasskeyRegistration: (input: {
+    credentialId: string;
+    publicKeySpki: string;
+    algorithm: number;
+    clientDataJSON: string;
+    mode: "BIOMETRIC" | "PASSKEY";
+    label?: string;
+  }) =>
+    unwrapApiResponse(
+      apiClient.post("/compliance/mfa/passkey/register/verify", input),
+    ),
+
+  removePasskey: (id: string) =>
+    unwrapApiResponse(apiClient.delete(`/compliance/mfa/passkey/${id}`)),
+
   enableMfa: (code: string) =>
     unwrapApiResponse<{ mfaEnabled: boolean }>(
       apiClient.post("/compliance/mfa/enable", { code }),
     ),
 
-  disableMfa: (code: string) =>
+  disableMfa: (input: {
+    code?: string;
+    mfaPassword?: string;
+    mfaAssertion?: import("@/lib/webauthn").WebAuthnAssertionPayload;
+  }) =>
     unwrapApiResponse<{ mfaEnabled: boolean }>(
-      apiClient.post("/compliance/mfa/disable", { code }),
+      apiClient.post("/compliance/mfa/disable", input),
     ),
 
   // Break-glass

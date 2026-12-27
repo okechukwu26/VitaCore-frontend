@@ -3,6 +3,7 @@ import { ComplianceApi } from "@/lib/api/compliance";
 
 export const complianceKeys = {
   all: ["compliance"] as const,
+  mfaStatus: () => [...complianceKeys.all, "mfa-status"] as const,
   dashboard: () => [...complianceKeys.all, "dashboard"] as const,
   auditLogs: (params?: Record<string, unknown>) =>
     [...complianceKeys.all, "audit-logs", params] as const,
@@ -14,6 +15,14 @@ export const complianceKeys = {
   dsrs: () => [...complianceKeys.all, "dsrs"] as const,
   breaches: () => [...complianceKeys.all, "breaches"] as const,
 };
+
+export function useMfaStatusQuery(enabled = true) {
+  return useQuery({
+    queryKey: complianceKeys.mfaStatus(),
+    queryFn: () => ComplianceApi.getMfaStatus(),
+    enabled,
+  });
+}
 
 export function useComplianceDashboardQuery(enabled = true) {
   return useQuery({

@@ -468,6 +468,13 @@ export const AdminConsoleApi = {
     );
   },
 
+  listPublicAnnouncements(tenantId?: string) {
+    const qs = tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : "";
+    return unwrapApiResponse<AnnouncementItem[]>(
+      apiClient.get(`/admin/operations/public/announcements${qs}`),
+    );
+  },
+
   listAnnouncements() {
     return unwrapApiResponse<AnnouncementItem[]>(
       apiClient.get("/admin/operations/announcements"),
