@@ -40,6 +40,13 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -422,6 +429,52 @@ interface StaffSidebarProps {
   className?: string;
 }
 
+const MOBILE_LABELS: Record<SidebarTabKey, string> = {
+  overview: "Home",
+  patients: "Patients",
+  "patient-portal": "Portal",
+  "patient-transfers": "Transfers",
+  appointments: "Appts",
+  "my-appointments": "My Appts",
+  queue: "Queue",
+  consultations: "Consults",
+  triage: "Triage",
+  admissions: "Admit",
+  "wards-beds": "Wards",
+  nursing: "Nursing",
+  pharmacy: "Pharmacy",
+  inventory: "Stock",
+  procurement: "Procure",
+  assets: "Assets",
+  laboratory: "Lab",
+  radiology: "Radiology",
+  theatre: "Theatre",
+  "blood-bank": "Blood",
+  billing: "Billing",
+  "insurance-hmo": "HMO",
+  payroll: "Payroll",
+  "staff-directory": "Staff",
+  "my-credentials": "Docs",
+  "my-calendar": "My Cal",
+  "facility-calendar": "Calendar",
+  "leave-requests": "Leave",
+  "shift-swaps": "Swaps",
+  "rota-shifts": "Rota",
+  "attendance-leave": "Time Off",
+  "my-attendance": "Clock In",
+  attendance: "Attend",
+  "my-eod": "My EOD",
+  eod: "EOD",
+  "my-timesheets": "My Hours",
+  timesheets: "Hours",
+  organization: "Org",
+  roles: "Roles",
+  users: "Users",
+  "audit-log": "Audit",
+  compliance: "Comply",
+  settings: "Settings",
+};
+
 const COLLAPSED_KEY = "vitalcore_sidebar_collapsed_categories";
 
 export function StaffSidebar({
@@ -445,6 +498,9 @@ export function StaffSidebar({
           hasAnyPermission(item.requiredPermissions),
       ),
     })).filter((cat) => cat.items.length > 0);
+
+  // Track mobile full-label drawer state
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   // Track collapsed state per category
   const [collapsedCategories, setCollapsedCategories] = useState<
@@ -508,10 +564,11 @@ export function StaffSidebar({
   };
 
   return (
+    <>
     <aside
       className={cn(
-        // Below lg: always icon-only. The collapsed state only applies at lg+.
-        "flex h-full w-16 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200",
+        // Below lg: compact rail with icon + short label underneath + expand button for full drawer.
+        "flex h-full w-20 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200",
         isCollapsed ? "lg:w-16" : "lg:w-64",
         className,
       )}
@@ -519,11 +576,21 @@ export function StaffSidebar({
       {/* Header — fixed */}
       <div
         className={cn(
-          "flex h-14 items-center justify-center gap-3 border-b px-3",
+          "flex h-14 items-center justify-center gap-3 border-b px-2 lg:px-3",
           !isCollapsed && "lg:justify-start",
         )}
       >
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(true)}
+          aria-label="Open full navigation menu"
+          title="View full menu labels"
+          className="flex flex-col items-center justify-center gap-0.5 rounded-md px-1.5 py-1 text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+        >
+          <PanelLeftOpen className="size-4" aria-hidden="true" />
+          <span className="text-[10px] font-medium leading-none">Menu</span>
+        </button>
+        <div className="hidden size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground lg:flex">
           <HeartPulse className="size-4" aria-hidden="true" />
         </div>
         <div className={cn("hidden min-w-0", !isCollapsed && "lg:block")}>
@@ -565,7 +632,7 @@ export function StaffSidebar({
       {/* Nav — the only scrollable region */}
       <nav
         aria-label="Workspace"
-        className="flex-1 space-y-3 overflow-y-auto px-3 py-3"
+        className="flex-1 space-y-2 overflow-y-auto px-1.5 py-2 lg:space-y-3 lg:px-3 lg:py-3"
       >
         {visibleCategories.map((cat) => {
           const isCatCollapsed = Boolean(collapsedCategories[cat.category]);
@@ -617,14 +684,18 @@ export function StaffSidebar({
                       title={item.label}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex h-10 w-full items-center justify-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        !isCollapsed && "lg:justify-start lg:px-3",
+                        "flex w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-10 lg:flex-row lg:gap-3 lg:py-0 lg:text-left lg:text-sm",
+                        !isCollapsed ? "lg:justify-start lg:px-3" : "lg:px-0",
                         isActive
                           ? "bg-accent font-medium text-primary"
                           : "text-sidebar-foreground hover:bg-muted",
                       )}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
+
+                      <span className="max-w-full truncate text-[10px] font-medium leading-tight lg:hidden">
+                        {MOBILE_LABELS[item.key] ?? item.label}
+                      </span>
 
                       <span
                         className={cn(
@@ -639,8 +710,6 @@ export function StaffSidebar({
                           </span>
                         )}
                       </span>
-
-                      <span className="sr-only lg:hidden">{item.label}</span>
                     </button>
                   );
                 })}
@@ -670,5 +739,75 @@ export function StaffSidebar({
         </Button>
       </div>
     </aside>
+
+    {/* Mobile full navigation drawer with complete category headers & descriptions */}
+    <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+      <SheetContent
+        side="left"
+        className="flex w-72 flex-col bg-sidebar p-0 text-sidebar-foreground"
+      >
+        <SheetHeader className="border-b px-4 py-4 text-left">
+          <div className="flex items-center gap-3">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <HeartPulse className="size-4" aria-hidden="true" />
+            </div>
+            <div>
+              <SheetTitle className="text-sm font-semibold leading-tight">
+                VitalCore
+              </SheetTitle>
+              <SheetDescription className="text-xs text-muted-foreground">
+                Clinical workspace
+              </SheetDescription>
+            </div>
+          </div>
+        </SheetHeader>
+
+        <nav
+          aria-label="Full mobile navigation"
+          className="flex-1 space-y-4 overflow-y-auto px-3 py-3"
+        >
+          {visibleCategories.map((cat) => (
+            <div key={cat.category} className="space-y-1">
+              <p className="px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {cat.category}
+              </p>
+              <div className="space-y-0.5">
+                {cat.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.key;
+
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        onSelectTab(item.key);
+                        setMobileDrawerOpen(false);
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "flex h-10 w-full items-center gap-3 rounded-md px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isActive
+                          ? "bg-accent font-medium text-primary"
+                          : "text-sidebar-foreground hover:bg-muted",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate flex-1">{item.label}</span>
+                      {item.badge && !isActive && (
+                        <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </SheetContent>
+    </Sheet>
+    </>
   );
 }
