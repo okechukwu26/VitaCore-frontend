@@ -1,6 +1,5 @@
 // lib/bulkInvite.ts
 import ExcelJS from "exceljs";
-import * as XLSX from "xlsx";
 import { Role } from "@/interface/role";
 import { MembershipType } from "@/components/dashboard/_components/user/invite.schema"; // adjust path
 
@@ -73,22 +72,42 @@ export async function buildInviteTemplate(roles: Role[]): Promise<Blob> {
   });
 }
 
-export function parseInviteExcel(
+export async function parseInviteExcel(
   arrayBuffer: ArrayBuffer,
   roles: Role[],
-): { rows: BulkInviteRow[]; fileError?: string } {
-  const workbook = XLSX.read(arrayBuffer, { type: "array" });
-  const sheet =
-    workbook.Sheets["Invites"] ?? workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet)
+): Promise<{ rows: BulkInviteRow[]; fileError?: string }> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(arrayBuffer);
+  const sheet = workbook.getWorksheet("Invites") ?? workbook.worksheets[0];
+  if (!sheet) {
     return {
       rows: [],
       fileError: "Could not find an 'Invites' sheet in this file.",
     };
+  }
 
-  const raw = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, {
-    defval: "",
+  const headers: string[] = [];
+  sheet.getRow(1).eachCell((cell, colNumber) => {
+    headers[colNumber] = String(cell.value ?? "").trim();
   });
+
+  const raw: Record<string, string>[] = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const record: Record<string, string> = {};
+    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      const header = headers[colNumber];
+      if (!header) return;
+      const value = cell.value;
+      if (value && typeof value === "object" && "text" in value) {
+        record[header] = String(value.text ?? "").trim();
+      } else {
+        record[header] = String(value ?? "").trim();
+      }
+    });
+    raw.push(record);
+  });
+
   const dataRows = raw.filter(
     (r) =>
       String(r["First Name"] ?? "").trim() ||

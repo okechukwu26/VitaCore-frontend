@@ -25,7 +25,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en" className={cn("h-full scroll-smooth antialiased", sans.variable, mono.variable)}>
       <body className="min-h-full flex flex-col font-sans">

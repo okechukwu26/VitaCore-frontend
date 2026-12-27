@@ -11,7 +11,9 @@ export const metadata = createPageMetadata({
 
 export default function DashboardLayout({
   children,
-}: LayoutProps<"/dashboard">) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <AuthGuard>
       <DashboardShell>{children}</DashboardShell>
