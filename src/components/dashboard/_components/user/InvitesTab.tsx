@@ -68,7 +68,7 @@ export function InvitesTab({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search invites..."
-            className="rounded-lg border-slate-200 bg-white pl-9"
+            className="rounded-lg border-border bg-card pl-9"
           />
         </div>
         <Select
@@ -77,7 +77,7 @@ export function InvitesTab({
             updateQuery({ status: value === "all" ? "" : value, page: 1 })
           }
         >
-          <SelectTrigger className="w-full rounded-lg border-slate-200 sm:w-40">
+          <SelectTrigger className="w-full rounded-lg border-border sm:w-40">
             <SelectValue placeholder="All status" />
           </SelectTrigger>
           <SelectContent>
@@ -128,7 +128,7 @@ export function InvitesTab({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate font-semibold text-slate-900">
+                    <p className="truncate font-semibold text-foreground">
                       {getInviteName(invite)}
                     </p>
                     {invite.status === "REVOKED" && (
@@ -138,11 +138,11 @@ export function InvitesTab({
                     )}
                   </div>
 
-                  <p className="truncate text-sm text-slate-500">
+                  <p className="truncate text-sm text-muted-foreground">
                     {invite.email ?? "—"}
                   </p>
 
-                  <p className="mt-0.5 truncate text-xs text-slate-400">
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     Invited by {invitedBy ?? "—"}
                     {invite.invitedAt ? ` · ${invite.invitedAt}` : ""}
                     {invite.status === "REVOKED" && invite.revokedBy && (
@@ -197,11 +197,11 @@ export function InvitesTab({
 
         {invites.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-              <Mail className="h-5 w-5 text-slate-400" />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <Mail className="h-5 w-5 text-muted-foreground" />
             </div>
-            <p className="font-medium text-slate-900">No invites found</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="font-medium text-foreground">No invites found</p>
+            <p className="mt-1 text-sm text-muted-foreground">
               Try a different search or status filter.
             </p>
           </div>

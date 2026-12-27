@@ -224,20 +224,32 @@ export function useHmoClaimsQuery(
 
 // Payroll
 export function usePayrollSummaryQuery(
+  cycleMonth?: string,
+  cycleYear?: string,
   options?: Omit<
     UseQueryOptions<PayrollSummary, Error>,
     "queryKey" | "queryFn"
   >,
 ) {
   return useQuery({
-    queryKey: ["payroll", "summary"],
-    queryFn: PayrollApi.getSummary,
+    queryKey: ["payroll", "summary", cycleMonth ?? "", cycleYear ?? ""],
+    queryFn: () => PayrollApi.getSummary(cycleMonth, cycleYear),
     staleTime: 60 * 1000,
     ...options,
   });
 }
 
 // Staff
+export function useMyStaffProfileQuery(
+  options?: Omit<UseQueryOptions<StaffProfile, Error>, "queryKey" | "queryFn">,
+) {
+  return useQuery<StaffProfile, Error>({
+    queryKey: ["staff-profile", "me"],
+    queryFn: () => StaffApi.getMyProfile(),
+    ...options,
+  });
+}
+
 export function useStaffProfilesQuery(
   options?: Omit<
     UseQueryOptions<PaginatedDataRes<StaffProfile>, Error>,

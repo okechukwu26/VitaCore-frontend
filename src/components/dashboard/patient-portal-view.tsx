@@ -500,7 +500,7 @@ export function PatientPortalView() {
               <Button
                 type="submit"
                 size="sm"
-                disabled={inviteMutation.isPending}
+                loading={inviteMutation.isPending}
                 className="rounded-lg bg-primary text-primary-foreground font-semibold"
               >
                 {inviteMutation.isPending ? "Sending..." : "Send Invitation"}

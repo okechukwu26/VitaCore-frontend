@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TableRowsSkeleton } from "@/components/ui/loading-skeletons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -344,11 +345,7 @@ export function BillingInvoicesView() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {isLoading ? (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
-                      Loading invoices and receipts...
-                    </td>
-                  </tr>
+                  <TableRowsSkeleton rows={5} columns={8} />
                 ) : invoices.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
@@ -687,7 +684,7 @@ export function BillingInvoicesView() {
               <Button type="button" variant="outline" onClick={() => setIsCreateModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createMutation.isPending}>
+              <Button type="submit" loading={createMutation.isPending}>
                 {createMutation.isPending ? "Generating..." : "Generate Invoice"}
               </Button>
             </DialogFooter>
@@ -753,8 +750,8 @@ export function BillingInvoicesView() {
               <Button type="button" variant="outline" onClick={() => setIsPaymentModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={paymentMutation.isPending} className="gap-2">
-                <Check className="h-4 w-4" />
+              <Button type="submit" loading={paymentMutation.isPending} className="gap-2">
+                {!paymentMutation.isPending && <Check className="h-4 w-4" />}
                 {paymentMutation.isPending ? "Recording..." : "Record & Issue Receipt"}
               </Button>
             </DialogFooter>

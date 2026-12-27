@@ -17,5 +17,6 @@ export const useGetCurrentSubscription = (
   return useQuery<Subscription, Error>({
     queryKey: subscriptionKey.curent_subscription,
     queryFn: SubscriptionApi.getCurrentSub,
+    ...optionS,
   });
 };

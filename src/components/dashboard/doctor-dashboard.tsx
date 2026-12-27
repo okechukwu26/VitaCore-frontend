@@ -41,6 +41,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth-store";
+import { ListSkeleton } from "@/components/ui/loading-skeletons";
 import { useDoctorQueueQuery } from "@/hooks/query/clinical";
 import { useQueueQuery } from "@/hooks/query/appointments";
 import { useEncountersQuery } from "@/hooks/query/encounters";
@@ -670,7 +671,9 @@ export function DoctorDashboardView() {
 
           <CardContent className="p-4 sm:p-5 space-y-3">
             {activeTab === "queue" ? (
-              filteredQueue.length === 0 ? (
+              isLoadingEncQueue || isLoadingAptQueue ? (
+                <ListSkeleton rows={5} />
+              ) : filteredQueue.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background">
                   <div className="flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground mb-3">
                     <Users className="size-6" />
@@ -764,10 +767,13 @@ export function DoctorDashboardView() {
                           <Button
                             size="sm"
                             className="rounded-lg text-xs font-semibold bg-primary text-primary-foreground shadow-xs h-8 gap-1"
+                            loading={startEncounterMutation.isPending}
                             onClick={() => handleStartConsultation(patient)}
                           >
                             <span>Start SOAP</span>
-                            <ChevronRight className="size-3.5" />
+                            {!startEncounterMutation.isPending && (
+                              <ChevronRight className="size-3.5" />
+                            )}
                           </Button>
                         </div>
                       </div>
@@ -777,7 +783,9 @@ export function DoctorDashboardView() {
               )
             ) : (
               /* Recent Encounters View */
-              encountersList.length === 0 ? (
+              isLoadingEncounters ? (
+                <ListSkeleton rows={4} />
+              ) : encountersList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-background">
                   <FileText className="size-6 text-muted-foreground mb-2" />
                   <p className="text-xs text-muted-foreground">No clinical encounters recorded yet today</p>

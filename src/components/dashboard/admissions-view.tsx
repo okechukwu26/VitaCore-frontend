@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TableRowsSkeleton } from "@/components/ui/loading-skeletons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -295,11 +296,7 @@ export function AdmissionsView() {
               </thead>
               <tbody className="divide-y divide-border/40">
                 {isLoading ? (
-                  <tr>
-                    <td colSpan={7} className="py-10 text-center text-muted-foreground">
-                      Loading admissions records...
-                    </td>
-                  </tr>
+                  <TableRowsSkeleton rows={5} columns={7} />
                 ) : filteredAdmissions.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-muted-foreground">
@@ -479,7 +476,7 @@ export function AdmissionsView() {
               <Button type="button" variant="outline" onClick={() => setIsAdmitOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={admitMutation.isPending}>
+              <Button type="submit" loading={admitMutation.isPending}>
                 {admitMutation.isPending ? "Admitting..." : "Confirm Admission"}
               </Button>
             </DialogFooter>
@@ -517,7 +514,7 @@ export function AdmissionsView() {
               <Button type="button" variant="outline" onClick={() => setIsDischargeOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="destructive" disabled={dischargeMutation.isPending}>
+              <Button type="submit" variant="destructive" loading={dischargeMutation.isPending}>
                 {dischargeMutation.isPending ? "Discharging..." : "Complete Discharge"}
               </Button>
             </DialogFooter>
@@ -570,7 +567,7 @@ export function AdmissionsView() {
               <Button type="button" variant="outline" onClick={() => setIsTransferOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={transferMutation.isPending}>
+              <Button type="submit" loading={transferMutation.isPending}>
                 {transferMutation.isPending ? "Transferring..." : "Execute Transfer"}
               </Button>
             </DialogFooter>

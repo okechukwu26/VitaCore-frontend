@@ -14,6 +14,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnnouncementBanner } from "@/components/dashboard/_components/announcement-banner";
 import { useAuthStore } from "@/stores/auth-store";
 
 export default function PatientLayout({
@@ -87,7 +88,7 @@ export default function PatientLayout({
                 </span>
                 <Badge
                   variant="outline"
-                  className="bg-success-subtle text-success dark:text-success border-success text-xs font-bold py-0"
+                  className="bg-success-subtle text-success dark:text-success border-success text-xs font-semibold py-0"
                 >
                   <ShieldCheck className="size-3 mr-1" />
                   Patient Portal
@@ -113,6 +114,8 @@ export default function PatientLayout({
           </div>
         </div>
       </header>
+
+      <AnnouncementBanner />
 
       {/* Main Content Area */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">

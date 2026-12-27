@@ -1,7 +1,7 @@
 // lib/bulkInvite.ts
 import ExcelJS from "exceljs";
 import { Role } from "@/interface/role";
-import { MembershipType } from "@/components/dashboard/_components/user/invite.schema"; // adjust path
+import { MembershipType } from "@/components/dashboard/_components/user/invite.schema";
 
 export const MAX_BULK_ROWS = 10;
 
@@ -110,9 +110,9 @@ export async function parseInviteExcel(
 
   const dataRows = raw.filter(
     (r) =>
-      String(r["First Name"] ?? "").trim() ||
-      String(r["Last Name"] ?? "").trim() ||
-      String(r["Email"] ?? "").trim(),
+      (r["First Name"] ?? "").trim() ||
+      (r["Last Name"] ?? "").trim() ||
+      (r["Email"] ?? "").trim(),
   );
 
   if (dataRows.length === 0) {
@@ -133,17 +133,15 @@ export async function parseInviteExcel(
   );
 
   const rows: BulkInviteRow[] = dataRows.map((r) => {
-    const roleName = String(r["Role"] ?? "").trim();
-    const type = String(r["Membership Type"] ?? "")
-      .trim()
-      .toUpperCase();
+    const roleName = (r["Role"] ?? "").trim();
+    const type = (r["Membership Type"] ?? "").trim().toUpperCase();
     const matchedRole = roleByName.get(roleName.toLowerCase());
 
     const row: BulkInviteRow = {
       id: crypto.randomUUID(),
-      firstName: String(r["First Name"] ?? "").trim(),
-      lastName: String(r["Last Name"] ?? "").trim(),
-      email: String(r["Email"] ?? "").trim(),
+      firstName: (r["First Name"] ?? "").trim(),
+      lastName: (r["Last Name"] ?? "").trim(),
+      email: (r["Email"] ?? "").trim(),
       roleId: matchedRole?.id ?? "",
       roleName: matchedRole?.name ?? roleName,
       type:

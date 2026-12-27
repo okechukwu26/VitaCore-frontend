@@ -167,15 +167,21 @@ apiClient.interceptors.response.use(
     }
 
     const isUnauthorized = status === 401;
-    const isRefreshCall =
-      originalRequest?.url?.includes("/auth/refresh") ||
-      originalRequest?.url?.includes("/patient-auth/refresh");
+    const reqUrl = originalRequest?.url ?? "";
+    const isAuthAttempt =
+      reqUrl.includes("/auth/refresh") ||
+      reqUrl.includes("/auth/login") ||
+      reqUrl.includes("/auth/identify") ||
+      reqUrl.includes("/auth/mfa/options") ||
+      reqUrl.includes("/patient-auth/refresh") ||
+      reqUrl.includes("/patient-auth/login") ||
+      reqUrl.includes("/patient-auth/identify");
 
     if (
       !isUnauthorized ||
       !originalRequest ||
       originalRequest._retry ||
-      isRefreshCall
+      isAuthAttempt
     ) {
       return Promise.reject(error);
     }

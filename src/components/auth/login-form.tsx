@@ -6,9 +6,18 @@ import { useState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Activity, Building2, ChevronRight } from "lucide-react";
+import { Activity, Building2, ChevronRight, Fingerprint } from "lucide-react";
 
-import { PatientTenantSummary, TenantSummary } from "@/lib/api/auth";
+import {
+  type LoginResult,
+  PatientTenantSummary,
+  TenantSummary,
+} from "@/lib/api/auth";
+import {
+  authenticatePasskey,
+  type WebAuthnAssertionPayload,
+  type WebAuthnRequestOptionsJSON,
+} from "@/lib/webauthn";
 import {
   LoginFormValues,
   loginSchema,
@@ -67,6 +76,17 @@ export function LoginForm() {
   const [tenants, setTenants] = useState<TenantSummary[]>([]);
   const [credentials, setCredentials] = useState<LoginFormValues | null>(null);
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [mfaChallenge, setMfaChallenge] = useState<{
+    tenantId: string;
+    values: LoginFormValues;
+    hasMfaPassword: boolean;
+    hasBiometric: boolean;
+    hasPasskey: boolean;
+    webauthnOptions: WebAuthnRequestOptionsJSON | null;
+  } | null>(null);
+  const [mfaPasswordInput, setMfaPasswordInput] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [verifyingPasskey, setVerifyingPasskey] = useState(false);
 
   const [patientTenants, setPatientTenants] = useState<PatientTenantSummary[]>(
     [],
@@ -109,6 +129,11 @@ export function LoginForm() {
   async function completeStaffLogin(
     tenantId: string,
     values: LoginFormValues,
+    mfaProof?: {
+      mfaCode?: string;
+      mfaPassword?: string;
+      mfaAssertion?: WebAuthnAssertionPayload;
+    },
   ): Promise<void> {
     setSelectedTenantId(tenantId);
     loginUserMutation.mutate(
@@ -116,17 +141,40 @@ export function LoginForm() {
         tenantId,
         email: values.email,
         password: values.password,
+        ...(mfaProof?.mfaCode ? { mfaCode: mfaProof.mfaCode } : {}),
+        ...(mfaProof?.mfaPassword ? { mfaPassword: mfaProof.mfaPassword } : {}),
+        ...(mfaProof?.mfaAssertion
+          ? { mfaAssertion: mfaProof.mfaAssertion }
+          : {}),
       },
       {
         onSuccess: (session) => {
-          if (!session?.user?.hasChangePassword) {
+          if ("mfaRequired" in session && session.mfaRequired) {
+            setSelectedTenantId(null);
+            setShowTenantModal(false);
+            setMfaChallenge({
+              tenantId,
+              values,
+              hasMfaPassword: session.hasMfaPassword,
+              hasBiometric: session.hasBiometric,
+              hasPasskey: session.hasPasskey,
+              webauthnOptions: session.webauthnOptions,
+            });
+            return;
+          }
+
+          const authSession = session as LoginResult;
+          setMfaChallenge(null);
+          setMfaCode("");
+          setMfaPasswordInput("");
+          if (!authSession?.user?.hasChangePassword) {
             router.push("/change-password");
             return;
           } else {
-            setSession(session);
+            setSession(authSession);
             setShowTenantModal(false);
 
-            const sub = session.tenant?.currentSubscription;
+            const sub = authSession.tenant?.currentSubscription;
             const hasTrialEnded = isTrialExpired(sub);
 
             if (hasTrialEnded) {
@@ -136,7 +184,7 @@ export function LoginForm() {
               router.push("/trial-expired");
             } else {
               toast.success(
-                `Welcome back${session.user.firstName ? `, ${session.user.firstName}` : ""}!`,
+                `Welcome back${authSession.user.firstName ? `, ${authSession.user.firstName}` : ""}!`,
               );
               router.push("/dashboard");
             }
@@ -147,6 +195,25 @@ export function LoginForm() {
         },
       },
     );
+  }
+
+  async function handlePasskeyVerify() {
+    if (!mfaChallenge?.webauthnOptions) return;
+    setVerifyingPasskey(true);
+    try {
+      const assertion = await authenticatePasskey(mfaChallenge.webauthnOptions);
+      await completeStaffLogin(mfaChallenge.tenantId, mfaChallenge.values, {
+        mfaAssertion: assertion,
+      });
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Passkey or fingerprint verification was cancelled.",
+      );
+    } finally {
+      setVerifyingPasskey(false);
+    }
   }
 
   async function onStaffSubmit(values: LoginFormValues) {
@@ -300,7 +367,7 @@ export function LoginForm() {
                 <Button
                   type="submit"
                   className="h-10 w-full"
-                  disabled={isSubmitting}
+                  loading={isSubmitting}
                 >
                   {isSubmitting ? "Signing in…" : "Sign in"}
                 </Button>
@@ -375,7 +442,7 @@ export function LoginForm() {
               <Button
                 type="submit"
                 className="h-10 w-full"
-                disabled={isSubmitting}
+                loading={isSubmitting}
               >
                 {isSubmitting ? "Verifying…" : "Continue"}
               </Button>
@@ -457,6 +524,140 @@ export function LoginForm() {
               Cancel
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MFA verification modal */}
+      <Dialog
+        open={Boolean(mfaChallenge)}
+        onOpenChange={(open) => {
+          if (!open && !loginUserMutation.isPending) {
+            setMfaChallenge(null);
+            setMfaCode("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md shadow-lg">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">
+              Two-factor authentication
+            </DialogTitle>
+            <DialogDescription className="text-sm">
+              Verify your sign-in using your fingerprint, saved passkey, or
+              security password.
+            </DialogDescription>
+          </DialogHeader>
+
+            <div className="space-y-4">
+              {mfaChallenge?.webauthnOptions && (
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    className="w-full gap-2"
+                    loading={verifyingPasskey || loginUserMutation.isPending}
+                    onClick={() => void handlePasskeyVerify()}
+                  >
+                    {!(verifyingPasskey || loginUserMutation.isPending) && (
+                      <Fingerprint className="h-4 w-4" />
+                    )}
+                    {verifyingPasskey
+                      ? "Waiting for device..."
+                      : mfaChallenge.hasBiometric
+                        ? "Verify with Fingerprint / Face ID"
+                        : "Verify with Saved Passkey"}
+                  </Button>
+                </div>
+              )}
+
+              {mfaChallenge?.hasMfaPassword && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!mfaChallenge || !mfaPasswordInput.trim()) return;
+                    void completeStaffLogin(
+                      mfaChallenge.tenantId,
+                      mfaChallenge.values,
+                      { mfaPassword: mfaPasswordInput.trim() },
+                    );
+                  }}
+                  className="space-y-3"
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor="loginMfaPassword">Security password / PIN</Label>
+                    <Input
+                      id="loginMfaPassword"
+                      type="password"
+                      value={mfaPasswordInput}
+                      onChange={(e) => setMfaPasswordInput(e.target.value)}
+                      placeholder="Enter your MFA password"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    loading={loginUserMutation.isPending}
+                    disabled={!mfaPasswordInput.trim()}
+                  >
+                    {loginUserMutation.isPending
+                      ? "Verifying..."
+                      : "Verify & sign in"}
+                  </Button>
+                </form>
+              )}
+
+              {!mfaChallenge?.webauthnOptions && !mfaChallenge?.hasMfaPassword && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!mfaChallenge || !mfaCode.trim()) return;
+                    void completeStaffLogin(
+                      mfaChallenge.tenantId,
+                      mfaChallenge.values,
+                      { mfaCode: mfaCode.trim() },
+                    );
+                  }}
+                  className="space-y-3"
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor="loginMfaCode">Verification code</Label>
+                    <Input
+                      id="loginMfaCode"
+                      value={mfaCode}
+                      onChange={(e) => setMfaCode(e.target.value)}
+                      placeholder="123456"
+                      autoComplete="one-time-code"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    loading={loginUserMutation.isPending}
+                    disabled={!mfaCode.trim()}
+                  >
+                    {loginUserMutation.isPending
+                      ? "Verifying..."
+                      : "Verify & sign in"}
+                  </Button>
+                </form>
+              )}
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={loginUserMutation.isPending || verifyingPasskey}
+                  onClick={() => {
+                    setMfaChallenge(null);
+                    setMfaCode("");
+                    setMfaPasswordInput("");
+                  }}
+                >
+                  Cancel
+                </Button>
+              </DialogFooter>
+            </div>
         </DialogContent>
       </Dialog>
 

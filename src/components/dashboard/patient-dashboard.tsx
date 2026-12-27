@@ -11,9 +11,12 @@ import {
   FileText,
   Heart,
   HeartHandshake,
+  KeyRound,
   Microscope,
   Pill,
+  ShieldCheck,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,7 +49,10 @@ import {
   useRespondToPatientAppointmentChangeMutation,
   usePatientBillingSummaryQuery,
   usePatientPortalProfileQuery,
+  usePatientPrivacyQuery,
+  useSubmitPatientDsrMutation,
 } from "@/hooks/query/patient";
+import { PortalApi } from "@/lib/api/portal";
 import type { PatientAppointment } from "@/lib/api/patient";
 const GRACE_MS = 60 * 60 * 1000;
 export function PatientDashboardView() {
@@ -75,6 +81,57 @@ export function PatientDashboardView() {
   const cancelAppointmentMutation = useCancelPatientAppointmentMutation();
   const respondToChangeMutation =
     useRespondToPatientAppointmentChangeMutation();
+
+  const { data: privacy } = usePatientPrivacyQuery();
+  const submitDsrMutation = useSubmitPatientDsrMutation();
+  const [dsrModalOpen, setDsrModalOpen] = useState(false);
+  const [dsrType, setDsrType] = useState<
+    "ACCESS" | "RECTIFICATION" | "RESTRICTION" | "ERASURE"
+  >("ACCESS");
+  const [dsrDetails, setDsrDetails] = useState("");
+
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  async function handlePasswordChange(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      toast.error("New password must be at least 8 characters");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await PortalApi.changePassword({
+        oldPassword: currentPassword,
+        newPassword,
+      });
+      toast.success("Password updated successfully");
+      setPasswordModalOpen(false);
+      setCurrentPassword("");
+      setNewPassword("");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to update password",
+      );
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
+  function handleDsrSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    submitDsrMutation.mutate(
+      { type: dsrType, details: dsrDetails.trim() || undefined },
+      {
+        onSuccess: () => {
+          setDsrModalOpen(false);
+          setDsrDetails("");
+        },
+      },
+    );
+  }
 
   function openChangeRequest(appointment: PatientAppointment) {
     setAppointmentForChange(appointment);
@@ -147,6 +204,17 @@ export function PatientDashboardView() {
                 {profile?.genotype || "—"}
               </p>
             </div>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setPasswordModalOpen(true)}
+              className="gap-1.5 bg-background"
+            >
+              <KeyRound className="size-3.5" />
+              Change Password
+            </Button>
           </div>
         </div>
       </div>
@@ -441,6 +509,187 @@ export function PatientDashboardView() {
           </div>
         </CardContent>
       </Card>
+
+      {/* NDPA Privacy & Data Rights */}
+      <Card className="border-border shadow-xs">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-sm font-bold">
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              Privacy & Data Rights (NDPA)
+            </CardTitle>
+            <CardDescription className="text-xs">
+              View your recorded data consents and submit data access or
+              correction requests.
+            </CardDescription>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDsrModalOpen(true)}
+          >
+            Request Data / Correction
+          </Button>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Active Consents ({privacy?.consents.length ?? 0})
+            </p>
+            {(privacy?.consents ?? []).length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No consent records recorded yet.
+              </p>
+            ) : (
+              privacy?.consents.slice(0, 4).map((c) => (
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between rounded-md border border-border p-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-foreground">{c.purpose}</p>
+                    <p className="text-muted-foreground">{c.scope}</p>
+                  </div>
+                  <Badge variant="outline">{c.status}</Badge>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              My Data Requests ({privacy?.requests.length ?? 0})
+            </p>
+            {(privacy?.requests ?? []).length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No data subject requests submitted.
+              </p>
+            ) : (
+              privacy?.requests.slice(0, 4).map((r) => (
+                <div
+                  key={r.id}
+                  className="flex items-center justify-between rounded-md border border-border p-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-foreground">{r.type}</p>
+                    <p className="text-muted-foreground">
+                      Due {new Date(r.dueAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Badge variant="outline">{r.status}</Badge>
+                </div>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Change Password Dialog */}
+      <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+        <DialogContent className="max-w-md rounded-lg">
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Change Portal Password</DialogTitle>
+              <DialogDescription>
+                Update your patient portal login password.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="patient-old-pw">Current password</Label>
+              <Input
+                id="patient-old-pw"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="patient-new-pw">New password</Label>
+              <Input
+                id="patient-new-pw"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={8}
+                required
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPasswordModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={savingPassword}>
+                {savingPassword ? "Updating..." : "Update password"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Data Subject Request Dialog */}
+      <Dialog open={dsrModalOpen} onOpenChange={setDsrModalOpen}>
+        <DialogContent className="max-w-md rounded-lg">
+          <form onSubmit={handleDsrSubmit} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Submit Privacy / Data Request</DialogTitle>
+              <DialogDescription>
+                Exercise your NDPA rights to access, correct, or restrict your
+                personal health data.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="dsr-type">Request type</Label>
+              <select
+                id="dsr-type"
+                value={dsrType}
+                onChange={(e) =>
+                  setDsrType(
+                    e.target.value as
+                      | "ACCESS"
+                      | "RECTIFICATION"
+                      | "RESTRICTION"
+                      | "ERASURE",
+                  )
+                }
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="ACCESS">Access / Export my records</option>
+                <option value="RECTIFICATION">Correct my details</option>
+                <option value="RESTRICTION">Restrict processing</option>
+                <option value="ERASURE">Request erasure</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="dsr-details">Details (optional)</Label>
+              <Textarea
+                id="dsr-details"
+                value={dsrDetails}
+                onChange={(e) => setDsrDetails(e.target.value)}
+                placeholder="Describe what data you would like exported or corrected."
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDsrModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={submitDsrMutation.isPending}>
+                {submitDsrMutation.isPending
+                  ? "Submitting..."
+                  : "Submit request"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={Boolean(appointmentForChange)}

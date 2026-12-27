@@ -26,6 +26,7 @@ export interface StaffProfile {
       firstName: string;
       lastName: string;
       email: string;
+      profileUrl?: string | null;
     };
   };
 }

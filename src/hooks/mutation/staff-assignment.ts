@@ -4,6 +4,7 @@ import {
   CreateStaffAssignmentInput,
 } from "@/lib/api/staff-assignment";
 import { staffAssignmentKeys } from "../query/staff-assignment";
+import { getApiErrorMessage } from "@/lib/api/client";
 import { toast } from "sonner";
 
 export function useCreateStaffAssignment() {
@@ -12,37 +13,15 @@ export function useCreateStaffAssignment() {
     mutationFn: (input: CreateStaffAssignmentInput) =>
       StaffAssignmentApi.create(input),
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: staffAssignmentKeys.all });
       queryClient.invalidateQueries({
         queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
       });
+      queryClient.invalidateQueries({ queryKey: ["staff-profiles"] });
       toast.success("Staff assignment created");
     },
-    onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || "Failed to create assignment",
-      );
-    },
-  });
-}
-
-export function useUpdateStaffAssignment() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      id,
-      ...input
-    }: { id: string; staffProfileId: string } & Partial<CreateStaffAssignmentInput>) =>
-      StaffAssignmentApi.update(id, input),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
-      });
-      toast.success("Staff assignment updated");
-    },
-    onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || "Failed to update assignment",
-      );
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, "Failed to create assignment"));
     },
   });
 }
@@ -50,17 +29,65 @@ export function useUpdateStaffAssignment() {
 export function useEndStaffAssignment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: { id: string; staffProfileId: string }) =>
+    mutationFn: ({ id }: { id: string; staffProfileId?: string }) =>
       StaffAssignmentApi.end(id),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
-      });
+      queryClient.invalidateQueries({ queryKey: staffAssignmentKeys.all });
+      if (variables.staffProfileId) {
+        queryClient.invalidateQueries({
+          queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ["staff-profiles"] });
       toast.success("Staff assignment ended");
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, "Failed to end assignment"));
+    },
+  });
+}
+
+export function useMakePrimaryAssignment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string; staffProfileId?: string }) =>
+      StaffAssignmentApi.makePrimary(id),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: staffAssignmentKeys.all });
+      if (variables.staffProfileId) {
+        queryClient.invalidateQueries({
+          queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ["staff-profiles"] });
+      toast.success("Primary location updated");
+    },
+    onError: (error: unknown) => {
       toast.error(
-        error?.response?.data?.message || "Failed to end assignment",
+        getApiErrorMessage(error, "Failed to set primary assignment"),
+      );
+    },
+  });
+}
+
+export function useMakeSecondaryAssignment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }: { id: string; staffProfileId?: string }) =>
+      StaffAssignmentApi.makeSecondary(id),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: staffAssignmentKeys.all });
+      if (variables.staffProfileId) {
+        queryClient.invalidateQueries({
+          queryKey: staffAssignmentKeys.byStaff(variables.staffProfileId),
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ["staff-profiles"] });
+      toast.success("Assignment set to secondary");
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        getApiErrorMessage(error, "Failed to update assignment priority"),
       );
     },
   });

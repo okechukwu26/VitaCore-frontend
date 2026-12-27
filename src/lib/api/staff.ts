@@ -29,6 +29,7 @@ export interface StaffProfile {
       firstName: string;
       lastName: string;
       email: string;
+      profileUrl?: string | null;
     };
   };
 }
@@ -38,6 +39,10 @@ export const StaffApi = {
     const queryString = buildQueryString(params);
     const data = await apiClient.get(`/staff-profile${queryString}`);
     return data?.data;
+  },
+
+  async getMyProfile(): Promise<StaffProfile> {
+    return unwrapApiResponse<StaffProfile>(apiClient.get("/staff-profile/me"));
   },
 
   async createStaffProfile(

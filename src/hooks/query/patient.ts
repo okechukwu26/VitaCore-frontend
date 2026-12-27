@@ -223,3 +223,28 @@ export function usePatientLabResultsQuery(
     staleTime: 60 * 1000,
   });
 }
+
+export function usePatientPrivacyQuery() {
+  return useQuery({
+    queryKey: ["patient-portal", "privacy"],
+    queryFn: () => PatientApi.getPatientPrivacy(),
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useSubmitPatientDsrMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      type: "ACCESS" | "RECTIFICATION" | "RESTRICTION" | "ERASURE";
+      details?: string;
+    }) => PatientApi.submitPatientDsr(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["patient-portal", "privacy"] });
+      toast.success("Privacy request submitted");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to submit privacy request");
+    },
+  });
+}

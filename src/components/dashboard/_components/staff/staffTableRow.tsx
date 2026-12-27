@@ -1,6 +1,7 @@
-import { Building2, Calendar, Edit2, Mail, MapPin } from "lucide-react";
+import { Building2, Calendar, Edit2, Eye, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/dashboard/_components/profile-avatar-upload";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   EMPLOYMENT_TYPES,
@@ -23,9 +24,21 @@ export function StaffTableRow({
   staff: StaffProfile;
   onEdit: (s: StaffProfile) => void;
 }) {
-  const canEdit = useAuthStore((s) =>
+  const canEditProfile = useAuthStore((s) =>
     s.hasPermission("staff-profile:update"),
   );
+  const canManageOtherTabs = useAuthStore((s) =>
+    s.hasAnyPermission([
+      "staff-assignment:read",
+      "staff-assignment:create",
+      "staff-assignment:update",
+      "staff-credential:read",
+      "staff-credential:upload",
+      "staff-credential:approve",
+    ]),
+  );
+  const canOpenActions = canEditProfile || canManageOtherTabs;
+
   const location = staffLocation(staff);
   const department = staffDepartment(staff);
   const roles = staff.membership.roles.map((r) => r.role.name);
@@ -34,13 +47,16 @@ export function StaffTableRow({
   )?.label;
 
   return (
-    <tr className="transition-colors hover:bg-muted">
+    <tr className="transition-colors hover:bg-muted/40">
       {/* Identity */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary">
-            {staffInitials(staff)}
-          </div>
+          <UserAvatar
+            src={staff.membership.user.profileUrl}
+            alt={staffFullName(staff)}
+            initials={staffInitials(staff)}
+            className="h-9 w-9"
+          />
           <div className="min-w-0">
             <div className="truncate font-semibold text-foreground">
               {staffFullName(staff)}
@@ -112,8 +128,8 @@ export function StaffTableRow({
         <Badge
           className={
             staff.isActive
-              ? "border-success bg-success-subtle text-success dark:text-success"
-              : "border-warning bg-warning-subtle text-warning dark:text-warning"
+              ? "border-success bg-success-subtle text-success"
+              : "border-warning bg-warning-subtle text-warning"
           }
         >
           {staff.isActive ? "Active" : "Inactive"}
@@ -126,19 +142,28 @@ export function StaffTableRow({
       </td>
 
       {/* Actions */}
-      <td className="px-4 py-3 text-right">
-        {canEdit && (
+      {canOpenActions && (
+        <td className="px-4 py-3 text-right">
           <Button
             variant="outline"
             size="sm"
             className="h-8 gap-1 text-xs"
             onClick={() => onEdit(staff)}
           >
-            <Edit2 className="h-3 w-3" />
-            Edit
+            {canEditProfile ? (
+              <>
+                <Edit2 className="h-3 w-3" />
+                Edit
+              </>
+            ) : (
+              <>
+                <Eye className="h-3 w-3" />
+                Manage
+              </>
+            )}
           </Button>
-        )}
-      </td>
+        </td>
+      )}
     </tr>
   );
 }

@@ -30,6 +30,15 @@ export type IdentifyUserResult = {
   tenants: TenantSummary[];
 };
 
+export type LoginMfaRequiredResult = {
+  mfaRequired: true;
+  mfaMethod: string | null;
+  hasMfaPassword: boolean;
+  hasBiometric: boolean;
+  hasPasskey: boolean;
+  webauthnOptions: import("@/lib/webauthn").WebAuthnRequestOptionsJSON | null;
+};
+
 export type LoginResult = {
   token: string;
   refreshToken: string;
@@ -39,6 +48,7 @@ export type LoginResult = {
     lastName: string;
     email: string;
     hasChangePassword: boolean;
+    profileUrl?: string | null;
   };
   tenant: {
     id: string;
@@ -174,8 +184,26 @@ export async function loginUser(input: {
   tenantId: string;
   email: string;
   password: string;
-}): Promise<LoginResult> {
+  mfaCode?: string;
+  mfaPassword?: string;
+  mfaAssertion?: import("@/lib/webauthn").WebAuthnAssertionPayload;
+}): Promise<LoginResult | LoginMfaRequiredResult> {
   return unwrapApiResponse(apiClient.post("/auth/login", input));
+}
+
+export async function fetchMfaOptions(input: {
+  tenantId: string;
+  email: string;
+  password: string;
+}): Promise<{
+  mfaEnabled: boolean;
+  mfaMethod: string | null;
+  hasMfaPassword: boolean;
+  hasBiometric: boolean;
+  hasPasskey: boolean;
+  webauthnOptions: import("@/lib/webauthn").WebAuthnRequestOptionsJSON | null;
+}> {
+  return unwrapApiResponse(apiClient.post("/auth/mfa/options", input));
 }
 
 export async function signupTenant(input: {
@@ -250,9 +278,18 @@ export async function ChangeUserPassword(payload: {
   return apiClient.post("/auth/change-password", payload);
 }
 
+export async function updateProfileImage(
+  profileUrl: string,
+): Promise<{ profileUrl: string }> {
+  return unwrapApiResponse<{ profileUrl: string }>(
+    apiClient.patch("/auth/profile-image", { profileUrl }),
+  );
+}
+
 export const AuthApi = {
   identifyUser,
   loginUser,
+  fetchMfaOptions,
   signupTenant,
   fetchPublicTenants,
   registerPatient,
@@ -261,4 +298,5 @@ export const AuthApi = {
   forgetPassword,
   resetPassword,
   ChangeUserPassword,
+  updateProfileImage,
 };

@@ -39,6 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
+import { CardGridSkeleton } from "@/components/ui/loading-skeletons";
 import { useBillingInvoicesQuery } from "@/hooks/query/billing";
 import { useCollectPaymentMutation } from "@/hooks/mutation/billing";
 import { useDispatchPatientMutation } from "@/hooks/mutation/clinical";
@@ -49,7 +50,7 @@ export function ReceptionistDashboardView() {
   const currencySymbol = tenant?.defaultCurrency === "NGN" ? "₦" : "$";
 
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: billingQueue = [] } = useBillingInvoicesQuery(tenant?.id);
+  const { data: billingQueue = [], isLoading: isBillingLoading } = useBillingInvoicesQuery(tenant?.id);
   const collectPaymentMutation = useCollectPaymentMutation();
   const dispatchPatientMutation = useDispatchPatientMutation();
 
@@ -203,6 +204,7 @@ export function ReceptionistDashboardView() {
                   <Button
                     size="sm"
                     className="h-8 rounded-lg bg-primary text-primary-foreground font-semibold text-xs shadow-xs"
+                    loading={dispatchPatientMutation.isPending}
                     disabled={!selectedDocs[p.id]}
                     onClick={() => {
                       const doctorRoom = selectedDocs[p.id];
@@ -267,6 +269,13 @@ export function ReceptionistDashboardView() {
           </div>
         </CardHeader>
         <CardContent>
+          {isBillingLoading ? (
+            <CardGridSkeleton count={3} />
+          ) : billingQueue.length === 0 ? (
+            <p className="py-8 text-center text-xs text-muted-foreground">
+              No unpaid invoices in the queue.
+            </p>
+          ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {billingQueue.map((inv) => (
               <div
@@ -285,15 +294,19 @@ export function ReceptionistDashboardView() {
                   <Button
                     size="sm"
                     className="h-8 rounded-lg bg-primary text-primary-foreground font-semibold text-xs shadow-xs"
+                    loading={collectPaymentMutation.isPending}
                     onClick={() => handleCollectPayment(inv.id, inv.patient, inv.amount)}
                   >
-                    <Receipt className="size-3 mr-1" />
+                    {!collectPaymentMutation.isPending && (
+                      <Receipt className="size-3 mr-1" />
+                    )}
                     Collect & Print
                   </Button>
                 </div>
               </div>
             ))}
           </div>
+          )}
         </CardContent>
       </Card>
     </div>

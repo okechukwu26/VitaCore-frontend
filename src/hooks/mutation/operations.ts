@@ -443,6 +443,59 @@ export function useRunPayrollMutation(
       toast.success("Payroll cycle executed successfully");
       if (options?.onSuccess) (options.onSuccess as any)(data, v, c);
     },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to execute payroll cycle");
+    },
+  });
+}
+
+export function useSetCompensationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      staffProfileId: string;
+      basicSalary: number;
+      allowances: number;
+      deductionRatePercent: number;
+    }) =>
+      PayrollApi.setCompensation(input.staffProfileId, {
+        basicSalary: input.basicSalary,
+        allowances: input.allowances,
+        deductionRatePercent: input.deductionRatePercent,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payroll", "summary"] });
+      toast.success("Staff salary updated");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to update salary");
+    },
+  });
+}
+
+export function useSetPayrollEligibilityMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      staffProfileId: string;
+      isPayrollEligible: boolean;
+      excludedReason?: string | null;
+    }) =>
+      PayrollApi.setEligibility(input.staffProfileId, {
+        isPayrollEligible: input.isPayrollEligible,
+        excludedReason: input.excludedReason,
+      }),
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["payroll", "summary"] });
+      toast.success(
+        vars.isPayrollEligible
+          ? "Staff restored to payroll"
+          : "Staff removed from payroll",
+      );
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to update payroll eligibility");
+    },
   });
 }
 

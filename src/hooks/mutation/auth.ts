@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   AuthApi,
   type IdentifyUserResult,
+  type LoginMfaRequiredResult,
   type LoginResult,
   type PatientLoginResult,
   type IdentifyPatientResult,
@@ -47,9 +48,16 @@ export function useIdentifyUserMutation(
 
 export function useLoginUserMutation(
   options?: UseMutationOptions<
-    LoginResult,
+    LoginResult | LoginMfaRequiredResult,
     Error,
-    { tenantId: string; email: string; password: string }
+    {
+      tenantId: string;
+      email: string;
+      password: string;
+      mfaCode?: string;
+      mfaPassword?: string;
+      mfaAssertion?: import("@/lib/webauthn").WebAuthnAssertionPayload;
+    }
   >,
 ) {
   const setSession = useAuthStore((state) => state.setSession);
@@ -59,7 +67,9 @@ export function useLoginUserMutation(
     mutationFn: AuthApi.loginUser,
     ...options,
     onSuccess: (data, variables, context) => {
-      setSession(data);
+      if (!("mfaRequired" in data && data.mfaRequired)) {
+        setSession(data as LoginResult);
+      }
       if (options?.onSuccess) {
         (options.onSuccess as any)(data, variables, context);
       }
